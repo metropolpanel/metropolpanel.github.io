@@ -128,6 +128,14 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 .as{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}.as i{color:#22a447;font-size:20px;flex:none}.as .m{font-size:11px}
 .as mark{background:rgba(34,164,71,.3);color:inherit;border-radius:3px}
 @media (min-width:760px){.ara,#araSonuc{max-width:900px}}
+.ayb{width:auto;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:24px}.ayb>i{font-size:20px;color:#9a9a9a}
+.av{width:34px;height:34px;border-radius:50%;background:#1b2a1f;color:#7bd88f;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-weight:600;font-size:13px;background-size:cover;background-position:center}
+.av.buyuk{width:84px;height:84px;font-size:28px;border:2px solid #22a447}
+.ayk{max-width:560px}.ayk>.cd{margin-bottom:12px}
+.nvAyar{display:none}
+@media (min-width:760px){.nvAyar{display:flex}.ayb{display:none}}
+body.acik .av{background:#e8f6ec;color:#167a34}
+#p-ana .hd .t1{white-space:nowrap}#selam{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -158,7 +166,7 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 <div class="sc">
 
 <div class="pg on" id="p-ana">
-  <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2">Kişisel kontrol merkezi</p></div></div>
+  <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2" id="selam">Kişisel kontrol merkezi</p></div><button class="ayb" onclick="git('ayar')" aria-label="Ayarlar"><span class="av" id="avKucuk"><i class="ti ti-user"></i></span><i class="ti ti-settings"></i></button></div>
   <div class="ara"><i class="ti ti-search"></i><input id="ara" type="search" placeholder="Ara: video, haber, reklam, PC, sayfa…" autocomplete="off"></div>
   <div id="araSonuc"></div>
   <span class="pl" id="plOfis"><span class="dt"></span><span>Ofis PC …</span></span>
@@ -233,10 +241,37 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
     <div class="m" style="margin-top:4px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner</div>
   </div>
   <div class="yon"><div class="m" style="margin:14px 0 6px">Kullanıcılar</div><div id="kullanicilar"></div></div>
-  <div class="m" style="margin:14px 0 6px">Tema</div>
-  <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
-  <div class="m" id="benKim" style="margin-top:16px"></div>
-  <button id="cikisBtn" style="margin-top:8px">Çıkış yap</button>
+</div>
+
+<div class="pg" id="p-ayar">
+  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> Ana</button>
+  <div class="hd"><img src="logo.png" alt=""><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
+  <div class="ayk">
+  <div class="cd">
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-id-badge-2" style="color:#22a447"></i> Profil</div>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
+      <label class="av buyuk" id="avBuyuk" style="cursor:pointer"><i class="ti ti-camera"></i><input type="file" accept="image/*" id="pFoto" style="display:none"></label>
+      <div class="m">Fotoğrafa dokunup değiştir.<br>Kare kırpılır, küçültülür.</div>
+    </div>
+    <input id="pAd" placeholder="İsim soyisim">
+    <input id="pUnvan" placeholder="Ünvan (örn. Kurgu sorumlusu)">
+    <button class="bg" id="pKaydet">Profili kaydet</button>
+    <div class="m" id="pDurum" style="margin-top:6px"></div>
+  </div>
+  <div class="cd">
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-lock" style="color:#22a447"></i> Şifre değiştir</div>
+    <input id="sEski" type="password" placeholder="Mevcut şifre" autocomplete="current-password">
+    <input id="sYeni" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password">
+    <input id="sYeni2" type="password" placeholder="Yeni şifre tekrar" autocomplete="new-password">
+    <button class="bg" id="sKaydet">Şifreyi değiştir</button>
+    <div class="m" id="sDurum" style="margin-top:6px"></div>
+  </div>
+  <div class="cd">
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-palette" style="color:#22a447"></i> Tema</div>
+    <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
+  </div>
+  <button id="cikisBtn" class="br">Çıkış yap</button>
+  </div>
 </div>
 
 </div>
@@ -247,6 +282,7 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
   <button class="nv" data-p="akademi"><i class="ti ti-school"></i>Akademi</button>
   <button class="nv" data-p="pc"><i class="ti ti-device-desktop"></i>PC</button>
+  <button class="nv nvAyar" data-p="ayar"><i class="ti ti-settings"></i>Ayarlar</button>
 </nav>
 </div>
 
@@ -287,7 +323,8 @@ async function rolBul(u) {
     return;
   }
   document.body.classList.toggle('personel', rol === 'personel');
-  $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
+  benimEposta = u.email; $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
+  profilYukle();
   baslat();
 }
 $('bekleCikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
@@ -440,7 +477,7 @@ async function kullanicilarYukle() {
   const yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
   const pcler = Object.values(cihazlar).filter(c => c.son_sinyal && c.id !== 'yayin');
   $('kullanicilar').innerHTML = (pr.data || []).map(u => { const r = yon.has(u.uid) ? 'Yönetici' : per[u.uid] ? 'Personel · ' + esc((cihazlar[per[u.uid]] || {}).ad || per[u.uid]) : 'Onay bekliyor';
-    return `<div class="cd"><b style="font-size:14px">${esc(u.eposta)}</b><div class="m">${r}</div>${u.uid === benimId ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
+    return `<div class="cd"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="${u.foto ? `background-image:url(${u.foto})` : ''}">${u.foto ? '' : esc((u.ad || u.eposta || '?')[0].toLocaleUpperCase('tr'))}</span><div style="min-width:0"><b style="font-size:14px">${esc(u.ad || u.eposta)}</b><div class="m">${u.ad ? esc((u.unvan ? u.unvan + ' · ' : '') + u.eposta) : ''}</div></div></div><div class="m" style="margin-top:4px">${r}</div>${u.uid === benimId ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
     ${yon.has(u.uid) ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
     <select id="sec_${u.uid}">${pcler.map(c => `<option value="${esc(c.id)}"${per[u.uid] === c.id ? ' selected' : ''}>${esc(c.ad || c.id)}</option>`).join('')}</select>
     <button onclick="rolVer('${u.uid}','personel')">Personel yap</button>
@@ -550,6 +587,48 @@ function ara() {
   }, 350);
 }
 $('ara').oninput = ara;
+
+// Profil ve şifre
+let benimEposta = '', pFoto = null;
+function avatarCiz(p) {
+  const ad = (p && p.ad) || '', harf = ad ? ad.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr') : '';
+  [['avKucuk', 'ti-user'], ['avBuyuk', 'ti-camera']].forEach(([id, ik]) => { const e = $(id), inp = e.querySelector('input');
+    e.style.backgroundImage = p && p.foto ? `url(${p.foto})` : ''; e.innerHTML = p && p.foto ? '' : (harf ? esc(harf) : `<i class="ti ${ik}"></i>`); if (inp) e.appendChild(inp); });
+  $('selam').textContent = ad ? `Merhaba ${ad.split(' ')[0]}${p.unvan ? ' · ' + p.unvan : ''}` : 'Kişisel kontrol merkezi';
+}
+async function profilYukle() {
+  const { data } = await sb.from('profil').select('ad,unvan,foto').eq('uid', benimId).maybeSingle();
+  if (data) { $('pAd').value = data.ad || ''; $('pUnvan').value = data.unvan || ''; pFoto = data.foto || null; }
+  avatarCiz(data || {});
+}
+$('pFoto').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { const k = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320;
+    c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, 320, 320); pFoto = c.toDataURL('image/jpeg', .82);
+    avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); $('pDurum').textContent = 'Kaydetmeyi unutma.'; };
+  img.src = URL.createObjectURL(f);
+};
+$('pKaydet').onclick = async () => {
+  const ad = $('pAd').value.trim(), unvan = $('pUnvan').value.trim();
+  if (!ad) { $('pDurum').textContent = 'İsim soyisim yaz.'; return; }
+  $('pDurum').textContent = 'Kaydediliyor…';
+  const { data, error } = await sb.from('profil').update({ ad, unvan, foto: pFoto }).eq('uid', benimId).select('uid');
+  $('pDurum').textContent = error ? 'Kaydedilemedi: ' + error.message : !data || !data.length ? 'Profil kaydı bulunamadı, yöneticine haber ver.' : 'Profil kaydedildi.';
+  if (!error) { avatarCiz({ ad, unvan, foto: pFoto }); kullanicilarYukle(); }
+};
+$('sKaydet').onclick = async () => {
+  const e = $('sEski').value, y = $('sYeni').value, y2 = $('sYeni2').value, d = $('sDurum');
+  if (!e) return d.textContent = 'Mevcut şifreni yaz.';
+  if (y.length < 6) return d.textContent = 'Yeni şifre en az 6 karakter olmalı.';
+  if (y !== y2) return d.textContent = 'Yeni şifreler aynı değil.';
+  if (y === e) return d.textContent = 'Yeni şifre eskisiyle aynı olamaz.';
+  d.textContent = 'Kontrol ediliyor…';
+  const k = await sb.auth.signInWithPassword({ email: benimEposta, password: e });
+  if (k.error) return d.textContent = 'Mevcut şifre yanlış.';
+  const { error } = await sb.auth.updateUser({ password: y });
+  if (error) return d.textContent = 'Değiştirilemedi: ' + error.message;
+  ['sEski', 'sYeni', 'sYeni2'].forEach(i => $(i).value = ''); d.textContent = 'Şifren değişti.';
+};
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 oturum();
 </script>
