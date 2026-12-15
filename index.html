@@ -213,6 +213,31 @@ body.acik .mt .n{background:linear-gradient(180deg,#151515,#167a34);-webkit-back
 body.acik .nav{background:rgba(255,255,255,.85);border-color:#e3e3e3}
 body.acik input,body.acik textarea,body.acik select{background:#fff}
 body.acik .m{color:#6b6b6b}
+#pcListe2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pct{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-left:4px solid #e5484d;transition:transform .12s}
+.pct.on{border-left-color:#22a447}.pct:active{transform:scale(.98)}
+.pce{position:relative;width:96px;height:60px;flex:none;border-radius:10px;overflow:hidden;background:#0d0d0d;display:flex;align-items:center;justify-content:center;color:#444;font-size:26px}
+.pce img{width:100%;height:100%;object-fit:cover}.pce.eski img{filter:grayscale(1) brightness(.45)}
+.pce span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;color:#bbb}
+.pcb{flex:1;min-width:0}.pcb b{display:block;font-size:15px}.pcok{color:#6b6b6b;font-size:20px}
+#pcd{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#pcd.acik{opacity:1;pointer-events:auto}
+.pcdK{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:#101310;border:1px solid rgba(255,255,255,.1);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#pcd.acik .pcdK{transform:none}
+.pcdUst{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}.pcdUst b{font-size:18px}
+.pcdX{width:38px;height:38px;padding:0;border-radius:50%;flex:none}
+.pcdE{position:relative;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.08)}.pcdE img{width:100%;display:block}
+.pcdE.eski img{filter:grayscale(1) brightness(.45)}
+.pcdZ{position:absolute;left:8px;bottom:8px;font-size:11px;background:rgba(0,0,0,.65);color:#ddd;padding:3px 8px;border-radius:8px}.pcdZ:empty{display:none}
+.pcdT{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;font-weight:700;color:#6f8f78;margin-bottom:6px}
+#pcdBtn button{font-size:13px;padding:10px 4px}
+@media (min-width:760px){#pcd{align-items:center}.pcdK{border-radius:22px}}
+body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#fff;border-color:#e2e6e2}
+@media (orientation:landscape) and (max-height:540px){
+  #p-canli.on .yt{position:fixed;inset:0;z-index:650;border-radius:0;aspect-ratio:auto;max-width:none;max-height:none;margin:0;border:none;background:#000}
+  #p-canli.on .yt .ytb{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+  body:has(#p-canli.on) .nav{display:none}
+}
 </style>
 </head>
 <body>
@@ -325,7 +350,7 @@ body.acik .m{color:#6b6b6b}
 </div>
 
 <div class="pg" id="p-pc">
-  <div class="hd"><span class="rz"><i class="ti ti-device-desktop"></i></span><div><p class="t1">PC ve dosyalar</p><p class="t2">Güç yönetimi · uzaktan indirme</p></div></div>
+  <div class="hd"><span class="rz"><i class="ti ti-device-desktop"></i></span><div><p class="t1">PC ve dosyalar</p><p class="t2">Bilgisayarım · dosya gönder · kullanıcılar</p></div></div>
   <div id="pcListe"></div>
   <div class="cd">
     <div class="m" style="margin-bottom:6px">Dosya indir · link yapıştır</div>
@@ -368,6 +393,18 @@ body.acik .m{color:#6b6b6b}
 </div>
 
 </div>
+<div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
+  <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+  <div id="pcdEkran" class="pcdE"></div>
+  <div class="g3" id="pcdBtn" style="margin:10px 0"></div>
+  <div class="m pcdT">Bu PC'ye link gönder</div>
+  <div class="row"><input id="pcdLink" placeholder="SendGB, Drive, WeTransfer linki" style="margin:0"><button class="bg" id="pcdIndir" style="flex:0 0 52px"><i class="ti ti-download"></i></button></div>
+  <label class="m" style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><input type="checkbox" id="pcdMontaj" checked style="width:auto;margin:0"> İnince montaja başla</label>
+  <div class="m pcdT">Bu PC'deki Claude'a yaz</div>
+  <textarea id="pcdYazi" placeholder="Örn: masaüstündeki röportajı montajla" style="min-height:64px"></textarea>
+  <button class="bg" id="pcdGonder">Gönder</button>
+  <div class="m" id="pcdNot" style="margin-top:8px;text-align:center"></div>
+</div></div>
 <nav class="nav">
   <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
   <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturumlar</button>
@@ -465,20 +502,38 @@ async function komut(tur, veri = {}, cihaz) {
 }
 $('gonderBtn').onclick = () => { const t = $('komutYazi').value.trim(); if (!t) return; komut('claude', { metin: t }); $('komutYazi').value = ''; };
 $('yeniSohbetBtn').onclick = () => komut('yeni_sohbet');
-window.pcEkran = id => { ekranlar[id] = { bekliyor: true }; pcCiz(); komut('ekran', {}, id); };
+window.pcEkran = id => { ekranlar[id] = { ...(ekranlar[id] || {}), bekliyor: true }; pcCiz(); komut('ekran', {}, id); };
 window.pcYeniden = (id, ad) => confirm(ad + ' yeniden başlatılsın mı?') && komut('yeniden', {}, id);
 window.pcKapat = (id, ad) => confirm(ad + ' KAPATILSIN mı? Uzaktan geri açılamaz.') && komut('kapat', {}, id);
 let ekranlar = {};
 const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
+function pcKart(c, tam) { const a = acikMi(c), b = c.bilgi || {};
+  return `<div class="m ${a ? 'pcAcik' : 'pcKapali'}"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Açık · ${Math.floor((b.acik_sn || 0) / 3600)} saattir` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>`; }
 function pcCiz() {
-  const l = Object.values(cihazlar).filter(c => c.son_sinyal).sort((a, b) => (a.id === 'ofis' ? -1 : b.id === 'ofis' ? 1 : (a.ad || '').localeCompare(b.ad || '')));
-  const pcH = l.map(c => { const a = acikMi(c), b = c.bilgi || {}, e = ekranlar[c.id] || {}; return `<div class="cd pc${a ? ' on' : ''}">
-    <div style="font-weight:600"><i class="ti ti-device-desktop"></i> ${esc(c.ad || c.id)}</div>
-    <div class="m ${a ? 'pcAcik' : 'pcKapali'}"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Çevrimiçi · ${Math.floor((b.acik_sn || 0) / 3600)} saattir açık` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>
-    ${a ? `<div class="g3"><button onclick="pcEkran('${esc(c.id)}')">Ekran</button><button onclick="pcYeniden('${esc(c.id)}','${esc(c.ad)}')">Yeniden</button><button class="br" onclick="pcKapat('${esc(c.id)}','${esc(c.ad)}')">Kapat</button></div>` : ''}
-    ${e.bekliyor ? '<div class="m">Ekran isteniyor…</div>' : ''}${e.resim ? `<img src="${e.resim}" style="width:100%;border-radius:10px;margin-top:8px"><div class="m">Ekran · ${saat(e.zaman)}</div>` : ''}</div>`; }).join('') || '<div class="cd m">Bağlı bilgisayar yok.</div>';
-  $('pcListe').innerHTML = pcH; if ($('pcListe2')) $('pcListe2').innerHTML = pcH;
+  const l = Object.values(cihazlar).filter(c => c.son_sinyal).sort((a, b) => (acikMi(b) - acikMi(a)) || (a.id === 'ofis' ? -1 : b.id === 'ofis' ? 1 : (a.ad || '').localeCompare(b.ad || '')));
+  if ($('pcListe2')) $('pcListe2').innerHTML = l.map(c => { const a = acikMi(c), e = ekranlar[c.id] || {};
+    return `<div class="pct${a ? ' on' : ''}" onclick="pcAc('${esc(c.id)}')"><div class="pce${a ? '' : ' eski'}">${e.resim ? `<img src="${e.resim}" alt="">` : '<i class="ti ti-device-desktop"></i>'}${!a && e.resim ? '<span>Son görüntü</span>' : ''}</div>
+      <div class="pcb"><b>${esc(c.ad || c.id)}</b>${pcKart(c)}</div><i class="ti ti-chevron-right pcok"></i></div>`; }).join('') || '<div class="cd m">Bağlı bilgisayar yok.</div>';
+  const o = cihazlar[benimCihaz];
+  $('pcListe').innerHTML = o && o.son_sinyal ? `<div class="cd pc${acikMi(o) ? ' on' : ''}"><div style="font-weight:600"><i class="ti ti-device-desktop"></i> ${esc(o.ad || o.id)} <span class="m" style="font-weight:400">· benim bilgisayarım</span></div>${pcKart(o)}${rol === 'yonetici' ? `<button style="margin-top:10px" onclick="pcAc('${esc(o.id)}')">Kontrol et</button>` : ''}</div>` : '';
+  if (seciliPc) pcDetayCiz();
 }
+// PC detay paneli (Oturumlar)
+let seciliPc = null, pcYenileZ = null;
+window.pcAc = id => { seciliPc = id; $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
+  clearInterval(pcYenileZ); pcYenileZ = setInterval(() => seciliPc && acikMi(cihazlar[seciliPc]) && !document.hidden && komut('ekran', {}, seciliPc), 10000); };
+window.pcKapa = () => { seciliPc = null; $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
+function pcDetayCiz() {
+  const c = cihazlar[seciliPc]; if (!c) return; const a = acikMi(c), e = ekranlar[c.id] || {}, id = esc(c.id), ad = esc(c.ad || c.id);
+  $('pcdBas').innerHTML = `<b>${ad}</b>${pcKart(c)}`;
+  $('pcdEkran').className = 'pcdE' + (a ? '' : ' eski');
+  $('pcdEkran').innerHTML = (e.resim ? `<img src="${e.resim}" alt="">` : `<div class="m" style="padding:40px;text-align:center">${a ? 'Ekran isteniyor…' : 'PC kapalı'}</div>`) + `<div class="pcdZ">${e.bekliyor ? 'Yenileniyor…' : e.zaman ? (a ? 'Canlı · ' : 'Son görüntü · ') + saat(e.zaman) : ''}</div>`;
+  $('pcdBtn').innerHTML = a ? `<button onclick="pcEkran('${id}')"><i class="ti ti-refresh"></i> Ekran</button><button onclick="pcYeniden('${id}','${ad}')"><i class="ti ti-rotate-clockwise"></i> Yeniden</button><button class="br" onclick="pcKapat('${id}','${ad}')"><i class="ti ti-power"></i> Kapat</button>`
+    : `<button class="bg" onclick="komut('ac',{},'${id}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Aç (Wake on LAN)</button>`;
+}
+$('pcdIndir').onclick = () => { const u = $('pcdLink').value.trim(); if (!/^https?:\/\//.test(u)) return alert('Geçerli bir link yapıştır');
+  komut('indir', { url: u, montaj: $('pcdMontaj').checked }, seciliPc); $('pcdLink').value = ''; $('pcdNot').textContent = 'Link ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
+$('pcdGonder').onclick = () => { const t = $('pcdYazi').value.trim(); if (!t) return; komut('claude', { metin: t }, seciliPc); $('pcdYazi').value = ''; $('pcdNot').textContent = 'Komut ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
 $('indirBtn').onclick = () => { const u = $('link').value.trim(); if (!/^https?:\/\//.test(u)) return alert('Geçerli bir link yapıştır'); komut('indir', { url: u, montaj: $('montajla').checked }); $('link').value = ''; };
 
 function durumCiz() {
@@ -641,6 +696,7 @@ function canliAc() {
 }
 function canliKapat() { const i = $('yt').querySelector('iframe'); if (i) i.remove(); $('yt').classList.remove('tam'); }
 $('sesBtn').onclick = () => { sesAcik = !sesAcik; ytKomut(sesAcik ? 'unMute' : 'mute'); ytKomut('playVideo'); $('sesBtn').innerHTML = sesAcik ? '<i class="ti ti-volume"></i> Ses' : '<i class="ti ti-volume-off"></i> Ses'; };
+document.querySelector('#yt .kalkan').onclick = () => $('tamBtn').click();
 $('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); $('tamBtn').innerHTML = t ? '<i class="ti ti-minimize"></i>' : '<i class="ti ti-maximize"></i>';
   try { if (t && y.requestFullscreen) y.requestFullscreen().catch(() => {}); else if (!t && document.fullscreenElement) document.exitFullscreen(); } catch {} };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('yt').classList.contains('tam')) { $('yt').classList.remove('tam'); $('tamBtn').innerHTML = '<i class="ti ti-maximize"></i>'; } });
