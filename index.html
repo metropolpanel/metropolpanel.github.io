@@ -161,6 +161,19 @@ body.acik .yk2.canli .ySure{color:#151515}
 .pfl input{margin:0;font-size:13px}
 .ssm{font-size:12px;color:#9a9a9a;margin-bottom:8px;line-height:1.4}
 .pfs.sec .pfl{max-height:140px}
+@property --aci{syntax:"<angle>";inherits:false;initial-value:0deg}
+.ssb{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;margin:4px 0 14px;border-radius:16px;text-decoration:none;color:#fff;isolation:isolate;overflow:hidden;background:#140708}
+.ssb:before{content:"";position:absolute;inset:-2px;z-index:-2;border-radius:18px;background:conic-gradient(from var(--aci),#ff3b30,#ff9f0a,#22a447,#ff3b30 40%,#140708 55%,#ff3b30);animation:ssDon 3s linear infinite}
+.ssb:after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:14px;background:radial-gradient(circle at 15% 50%,rgba(255,59,48,.35),transparent 55%),linear-gradient(120deg,#1a0909,#0d0d0d 60%,#0c1a10)}
+.ssb-ic{width:48px;height:48px;flex:none;border-radius:13px;background:#ff3b30;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:ssNab 1.8s infinite}
+.ssb-y{flex:1;display:flex;flex-direction:column;gap:3px}.ssb-y b{font-size:17px;letter-spacing:.02em;text-shadow:0 0 10px rgba(255,59,48,.8)}
+.ssb-y small{white-space:nowrap;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#7bd88f;letter-spacing:.06em}
+.ssb-ok{font-size:20px;color:#ff9f9a}
+.ssb .isik{position:absolute;top:0;bottom:0;width:40%;left:-50%;z-index:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);animation:ssIsik 2.6s ease-in-out infinite}
+.ssb:active{transform:scale(.98)}
+@keyframes ssDon{to{--aci:360deg}}
+@keyframes ssNab{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 14px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+@keyframes ssIsik{0%{left:-50%}60%,100%{left:120%}}
 </style>
 </head>
 <body>
@@ -236,6 +249,11 @@ body.acik .yk2.canli .ySure{color:#151515}
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
       <div class="m" id="canliDurum" style="text-align:right">Yayın PC kapalı</div></div>
     <input id="yBaslik" placeholder="Yayın başlığı (örn. Denizli ekonomi gündemi)">
+    <a class="ssb" href="https://socialsmart.tv/login.php" target="_blank" rel="noopener">
+      <span class="isik"></span><span class="ssb-ic"><i class="ti ti-brand-youtube"></i></span>
+      <span class="ssb-y"><b>Social Smart YouTube</b><small>vMix → YouTube · giriş yap</small></span>
+      <i class="ti ti-external-link ssb-ok"></i>
+    </a>
     <div class="pf" id="pfListe"></div>
     <button class="yBas" id="yBas"><i class="ti ti-broadcast"></i> Hepsinde canlıya geç</button>
     <button class="yBit" id="yBit"><i class="ti ti-player-stop"></i> Tümünü kapat</button>
@@ -601,7 +619,7 @@ function canliDurumCiz() {
   const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; yayinCiz();
 }
 // Çoklu canlı yayın
-const PLATFORM = [['socialsmart','YouTube · SocialSmart','ti-brand-youtube','#ff3b30'],['facebook','Facebook','ti-brand-facebook','#1877f2'],['instagram','Instagram','ti-brand-instagram','#e1306c'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['x','X (Twitter)','ti-brand-x','#e7e7e7'],['youtube','YouTube (manuel link)','ti-link','#ff3b30']];
+const PLATFORM = [['facebook','Facebook','ti-brand-facebook','#1877f2'],['instagram','Instagram','ti-brand-instagram','#e1306c'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['x','X (Twitter)','ti-brand-x','#e7e7e7'],['youtube','YouTube (manuel link)','ti-link','#ff3b30']];
 const LINKSIZ = { socialsmart: 1 };
 let pfSecili = []; try { pfSecili = JSON.parse(localStorage.getItem('pfSecili')) || pfSecili; } catch {}
 let yBaslangic = null, ySayac = null;
