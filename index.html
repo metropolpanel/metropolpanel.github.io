@@ -46,9 +46,55 @@ textarea{min-height:80px;resize:vertical}
 a{color:#7bd88f}
 body.personel .yon{display:none!important}
 select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:10px;padding:8px}
+
+html,body{overscroll-behavior-y:contain}
+#acilis{position:fixed;inset:0;z-index:999;background:#0b0b0b;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+#acilis.git{opacity:0;pointer-events:none}
+#acilis img{width:170px;position:relative;z-index:2;animation:logoGel 1.3s cubic-bezier(.2,.8,.2,1) both}
+#acilis .hal{position:absolute;width:170px;height:170px;border-radius:50%;border:2px solid #22a447;animation:hal 1.5s ease-out .35s both}
+#acilis .hal.h2{animation-delay:.6s}
+@keyframes logoGel{0%{opacity:0;transform:scale(.55);filter:blur(10px)}60%{opacity:1;transform:scale(1.07);filter:blur(0) drop-shadow(0 0 26px #22a447)}100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(34,164,71,.45))}}
+@keyframes hal{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+#yenile{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;z-index:400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#161616;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;color:#22a447;font-size:20px;opacity:0;transform:translateY(-50px);pointer-events:none}
+#yenile.don i{animation:don .8s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+.yt{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:8px}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt .kalkan{position:absolute;inset:0;z-index:2}
+.yt.tam{position:fixed;inset:0;z-index:600;border-radius:0;aspect-ratio:auto;margin:0}
+.yt .ytb{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:8px}
+.yt .ytb button{width:auto;padding:8px 12px;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff;font-size:13px}
+.canliEt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#f09595;margin-bottom:8px}
+.canliEt .dt{background:#e5484d;animation:nab 1.2s infinite}
+@keyframes nab{50%{opacity:.25}}
+.rk{display:flex;gap:12px;align-items:center}
+.rkf{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,#22a447,#0e5c26);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.dongu{position:relative;overflow:hidden;background:#07120a;border:1px solid #1d3a24;border-radius:14px;padding:12px 0;margin-bottom:10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.dongu .iz{display:flex;width:max-content;animation:kay var(--sure,30s) linear infinite}
+.dongu .iz.ters{animation-direction:reverse;margin-top:8px}
+.dongu span{display:inline-flex;align-items:center;gap:7px;margin-right:10px;padding:6px 12px;border-radius:8px;border:1px solid #1f4a2b;background:#0c1f12;color:#7bd88f;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;white-space:nowrap;text-shadow:0 0 8px rgba(34,164,71,.6)}
+.dongu span:before{content:"";width:6px;height:6px;border-radius:50%;background:#22a447;box-shadow:0 0 6px #22a447}
+@keyframes kay{to{transform:translateX(-50%)}}
+body.acik{background:#f3f4f3;color:#151515}
+body.acik #acilis{background:#f3f4f3}
+body.acik .cd,body.acik .pl,body.acik button,body.acik .b,body.acik .chip,body.acik #yenile{background:#fff;border-color:#dedede;color:#151515}
+body.acik .bg,body.acik .chip.on{background:#22a447;border-color:#22a447;color:#fff}
+body.acik .br{background:#fdeeee;border-color:#f0c4c4;color:#b42318}
+body.acik input,body.acik textarea,body.acik select{background:#fff;border-color:#dedede;color:#151515}
+body.acik .nav{background:#fff;border-color:#e3e3e3}
+body.acik .nv,body.acik .geri{background:none;border:none;color:#8a8a8a}
+body.acik .nv.on{color:#151515}
+body.acik .m,body.acik .t2{color:#6b6b6b}
+body.acik .st{background:#eee}
+body.acik .dongu{background:#eef7f0;border-color:#cfe6d5}
+body.acik .dongu span{background:#fff;border-color:#cfe6d5;color:#167a34;text-shadow:none}
+body.acik .yt .ytb button{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
+@media (prefers-reduced-motion:reduce){.dongu .iz{animation-duration:120s}}
 </style>
 </head>
 <body>
+<div id="acilis"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div>
+<div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
   <div class="g2" id="girisTur" style="margin-bottom:14px">
@@ -109,14 +155,17 @@ select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;borde
   <div id="haberListe"></div>
 </div>
 
-<div class="pg" id="p-canli"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Canlı yayın</p><p class="t2">Yayın PC · vMix</p></div></div>
+<div class="pg" id="p-canli"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
+  <div class="canliEt"><span class="dt"></span> CANLI</div>
+  <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
+  <div class="m" style="margin-bottom:12px">Kanalda yayın başlayınca burada kendiliğinden açılır. Yayın yoksa YouTube "çevrimdışı" gösterir.</div>
   <div class="cd"><div style="font-weight:600"><i class="ti ti-device-desktop"></i> Yayın PC (vMix)</div><div class="m" id="canliDurum">Kapalı</div></div>
   <div class="cd m">Yayını başlat/bitir ve Yayın PC'yi uzaktan açma, Yayın PC'ye küçük bir ajan kurulunca açılacak (Wake-on-LAN + vMix bağlantısı).</div>
 </div>
 <div class="pg" id="p-reklam"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
   <div class="g3"><div class="cd"><div class="n" id="rTur">–</div><div class="m">Tur</div></div><div class="cd"><div class="n" id="rKul">–</div><div class="m">Bu turda girdi</div></div><div class="cd"><div class="n" id="rKal">–</div><div class="m">Sırada</div></div></div>
+  <div class="m" style="margin:12px 0 6px">Bu turda henüz girmeyenler</div><div class="dongu" id="rKalan"></div>
   <div class="m" style="margin:6px 0">Son videolardaki reklamlar</div><div id="rSon"></div>
-  <div class="m" style="margin:12px 0 6px">Bu turda henüz girmeyenler</div><div class="cd kl" id="rKalan"></div>
 </div>
 <div class="pg" id="p-kapak"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Kapak paneli</p><p class="t2">1600×1066 · yaz, kapak otomatik</p></div></div>
   <textarea id="kBaslik" placeholder="Başlık: Ök: esnafa 92 milyar, ihracata 65 milyar lira" style="min-height:60px"></textarea>
@@ -139,6 +188,8 @@ select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;borde
     <div class="m" style="margin-top:4px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner</div>
   </div>
   <div class="yon"><div class="m" style="margin:14px 0 6px">Kullanıcılar</div><div id="kullanicilar"></div></div>
+  <div class="m" style="margin:14px 0 6px">Tema</div>
+  <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
   <div class="m" id="benKim" style="margin-top:16px"></div>
   <button id="cikisBtn" style="margin-top:8px">Çıkış yap</button>
 </div>
@@ -165,6 +216,7 @@ function git(sayfa) {
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector('.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
+  sayfa === 'canli' ? canliAc() : canliKapat();
 }
 document.querySelectorAll('.nv').forEach(b => b.onclick = () => git(b.dataset.p));
 document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dataset.git));
@@ -299,8 +351,9 @@ function veriCiz() {
   if (r) {
     const kalan = r.hepsi.filter(a => !r.kullanilan.includes(a));
     $('rTur').textContent = r.tur; $('rKul').textContent = r.kullanilan.length; $('rKal').textContent = kalan.length;
-    $('rKalan').textContent = kalan.map(a => a.replace(/\.(mov|mp4)$/i, '')).join(' · ');
-    $('rSon').innerHTML = r.son.map(g => `<div class="cd"><b style="font-size:13px">${esc(g.video.replace(/\.mp4$/, ''))}</b><div class="m">${esc(g.reklamlar.map(a => a.replace(/\.(mov|mp4)$/i, '')).join(' · '))}</div></div>`).join('');
+    dongu(kalan.map(a => a.replace(/\.(mov|mp4)$/i, '')));
+    $('rSon').innerHTML = r.son.map(g => { const ad = g.video.replace(/\.mp4$/, ''), foto = g.foto || g.resim, z = g.zaman || g.tarih;
+      return `<div class="cd rk">${foto ? `<img class="rkf" src="${esc(foto)}" alt="">` : `<div class="rkf">${esc(basHarf(ad))}</div>`}<div style="flex:1;min-width:0"><b style="font-size:13px">${esc(ad)}</b><div class="m">${esc(g.reklamlar.map(a => a.replace(/\.(mov|mp4)$/i, '')).join(' · '))}</div><div class="m" style="font-size:11px;margin-top:2px"><i class="ti ti-calendar"></i> ${z ? tarih(z) : tarihAd(ad)}</div></div></div>`; }).join('');
   }
   const y = cihazlar.yayin; $('canliDurum').textContent = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000 ? 'Açık' : 'Kapalı · ajan kurulu değil';
 }
@@ -366,6 +419,57 @@ function baslat() {
     .subscribe();
   setInterval(durumCiz, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
+}
+
+// Açılış animasyonu
+setTimeout(() => { $('acilis').classList.add('git'); setTimeout(() => $('acilis').remove(), 600); }, 1600);
+// Tema
+function temaUygula(t) {
+  document.body.classList.toggle('acik', t === 'acik');
+  document.querySelectorAll('.tm').forEach(b => b.classList.toggle('bg', b.dataset.tema === t));
+  document.querySelector('meta[name=theme-color]').content = t === 'acik' ? '#f3f4f3' : '#0b0b0b';
+}
+let tema = 'koyu'; try { tema = localStorage.getItem('tema') || 'koyu'; } catch {}
+temaUygula(tema);
+document.querySelectorAll('.tm').forEach(b => b.onclick = () => { tema = b.dataset.tema; try { localStorage.setItem('tema', tema); } catch {} temaUygula(tema); });
+// Aşağı çekip yenileme
+let cekY = null, cekM = 0, yenileniyor = false;
+const yi = $('yenile');
+addEventListener('touchstart', e => { cekY = (!yenileniyor && scrollY <= 0 && $('uyg').style.display !== 'none' && !document.querySelector('.yt.tam')) ? e.touches[0].clientY : null; cekM = 0; }, { passive: true });
+addEventListener('touchmove', e => { if (cekY === null) return; cekM = Math.max(0, e.touches[0].clientY - cekY); const d = Math.min(cekM / 2, 70);
+  yi.style.transition = 'none'; yi.style.opacity = Math.min(1, cekM / 120); yi.style.transform = `translateY(${d}px) rotate(${cekM * 2}deg)`; }, { passive: true });
+addEventListener('touchend', async () => {
+  if (cekY === null) return; cekY = null; yi.style.transition = 'transform .25s,opacity .25s';
+  if (cekM < 130) { yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; return; }
+  yenileniyor = true; yi.style.transform = 'translateY(60px)'; yi.classList.add('don');
+  try { await Promise.all([cihazYukle(), komutlariYukle(), ekranYukle(), ...(rol === 'yonetici' ? [olaylariYukle(), veriYukle(), kapakYukle()] : [])]); kullanicilarYukle(); } catch {}
+  setTimeout(() => { yi.classList.remove('don'); yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; yenileniyor = false; }, 400);
+});
+// Canlı yayın (kanal: @metropoltvcanli)
+const KANAL = 'UCp106ndY-3ysK0t2UKs4fuw';
+let sesAcik = false;
+function ytKomut(f) { const i = $('yt').querySelector('iframe'); i && i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), '*'); }
+function canliAc() {
+  if ($('yt').querySelector('iframe')) return;
+  const i = document.createElement('iframe');
+  i.src = `https://www.youtube.com/embed/live_stream?channel=${KANAL}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
+  i.allow = 'autoplay; encrypted-media; picture-in-picture'; $('yt').prepend(i);
+  sesAcik = false; $('sesBtn').innerHTML = '<i class="ti ti-volume-off"></i> Ses';
+}
+function canliKapat() { const i = $('yt').querySelector('iframe'); if (i) i.remove(); $('yt').classList.remove('tam'); }
+$('sesBtn').onclick = () => { sesAcik = !sesAcik; ytKomut(sesAcik ? 'unMute' : 'mute'); ytKomut('playVideo'); $('sesBtn').innerHTML = sesAcik ? '<i class="ti ti-volume"></i> Ses' : '<i class="ti ti-volume-off"></i> Ses'; };
+$('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); $('tamBtn').innerHTML = t ? '<i class="ti ti-minimize"></i>' : '<i class="ti ti-maximize"></i>';
+  try { if (t && y.requestFullscreen) y.requestFullscreen().catch(() => {}); else if (!t && document.fullscreenElement) document.exitFullscreen(); } catch {} };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('yt').classList.contains('tam')) { $('yt').classList.remove('tam'); $('tamBtn').innerHTML = '<i class="ti ti-maximize"></i>'; } });
+// Reklam yardımcıları
+const basHarf = s => (s.match(/[A-Za-zÇĞİÖŞÜçğıöşü]+/g) || ['M']).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
+const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+function tarihAd(ad) { const m = ad.match(/(\d{1,2})[._-](\d{1,2})[._-](\d{2,4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : 'Tarih yok'; }
+function dongu(l) {
+  if (!l.length) { $('rKalan').innerHTML = '<div style="text-align:center;color:#7bd88f;font-size:13px">Bu turda hepsi girdi ✓</div>'; return; }
+  const yarim = Math.ceil(l.length / 2), a = l.slice(0, yarim), b = l.slice(yarim).length ? l.slice(yarim) : l;
+  const iz = (x, ters) => { const h = x.map(t => `<span>${esc(t)}</span>`).join(''); return `<div class="iz${ters ? ' ters' : ''}" style="--sure:${Math.max(14, x.length * 4)}s">${h}${h}</div>`; };
+  $('rKalan').innerHTML = iz(a) + (l.length > 3 ? iz(b, true) : '');
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 oturum();
