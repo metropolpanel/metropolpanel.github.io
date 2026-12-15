@@ -142,18 +142,23 @@ body.acik .av{background:#e8f6ec;color:#167a34}
 .yDurum{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.06em;color:#9a9a9a}
 .yk2.canli .yDurum{color:#ff6b6f}.yk2.canli .yDurum .dt{background:#e5484d;animation:nab 1.2s infinite}
 .ySure{font:700 30px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:4px;color:#5a5a5a}.yk2.canli .ySure{color:#f2f2f2}
-.pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:4px 0 12px}
-.pfk{position:relative;border:1px solid #2a2a2a;background:#161616;border-radius:14px;padding:12px 6px 10px;text-align:center;cursor:pointer;user-select:none;transition:border-color .2s,background .2s}
-.pfk i{font-size:28px;display:block;margin-bottom:4px;color:#6b6b6b;transition:color .2s}
-.pfk .pa{font-size:12px;font-weight:600}.pfk .pd{font-size:10px;color:#8a8a8a;margin-top:2px}
-.pfk.sec{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,#161616)}.pfk.sec i{color:var(--r)}
-.pfk.yayinda:after{content:"CANLI";position:absolute;top:6px;right:6px;font-size:8px;font-weight:700;background:#e5484d;color:#fff;padding:2px 5px;border-radius:5px;animation:nab 1.2s infinite}
 .yBas{background:#e5484d;border-color:#e5484d;color:#fff;font-weight:700;font-size:16px;padding:14px;border-radius:14px}
 .yBit{margin-top:8px;border-color:#5a2222;color:#f09595;background:#1d1212}
 .yk2.canli .yBas{opacity:.45}
-body.acik .yk2{background:#fff;border-color:#dedede}body.acik .pfk{background:#fff;border-color:#dedede}body.acik .pfk.sec{background:color-mix(in srgb,var(--r) 10%,#fff)}
+body.acik .yk2{background:#fff;border-color:#dedede}body.acik .pfs{background:#fff;border-color:#dedede}body.acik .pfs.sec{background:color-mix(in srgb,var(--r) 8%,#fff)}
 body.acik .yk2.canli .ySure{color:#151515}
 @media (min-width:760px){#p-ana .yt{max-width:900px}#pcListe2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}#pcListe2>.cd{margin:0}}
+.pf{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.pfs{border:1px solid #2a2a2a;background:#161616;border-radius:14px;overflow:hidden;transition:border-color .25s,background .25s}
+.pfs.sec{border-color:var(--r);background:color-mix(in srgb,var(--r) 9%,#161616)}
+.pfk{position:relative;display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+.pfk>i:first-child{font-size:26px;color:#6b6b6b;transition:color .25s}.pfs.sec .pfk>i:first-child{color:var(--r)}
+.pfk>div{flex:1}.pa{font-size:14px;font-weight:600}.pd{font-size:11px;color:#8a8a8a}
+.pfk .ok{color:#6b6b6b;transition:transform .25s}.pfs.sec .ok{transform:rotate(180deg);color:var(--r)}
+.pfs.yayinda .pfk:after{content:"CANLI";position:absolute;right:42px;font-size:9px;font-weight:700;background:#e5484d;color:#fff;padding:3px 6px;border-radius:5px;animation:nab 1.2s infinite}
+.pfl{max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s;padding:0 12px}
+.pfs.sec .pfl{max-height:80px;padding:0 12px 12px}
+.pfl input{margin:0;font-size:13px}
 </style>
 </head>
 <body>
@@ -592,13 +597,20 @@ function canliDurumCiz() {
 }
 // Çoklu canlı yayın
 const PLATFORM = [['youtube','YouTube','ti-brand-youtube','#ff3b30'],['facebook','Facebook','ti-brand-facebook','#1877f2'],['instagram','Instagram','ti-brand-instagram','#e1306c'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['x','X (Twitter)','ti-brand-x','#e7e7e7']];
-let pfSecili = PLATFORM.map(p => p[0]); try { pfSecili = JSON.parse(localStorage.getItem('pfSecili')) || pfSecili; } catch {}
+let pfSecili = []; try { pfSecili = JSON.parse(localStorage.getItem('pfSecili')) || pfSecili; } catch {}
 let yBaslangic = null, ySayac = null;
-window.pfDegis = k => { pfSecili = pfSecili.includes(k) ? pfSecili.filter(x => x !== k) : pfSecili.concat(k); try { localStorage.setItem('pfSecili', JSON.stringify(pfSecili)); } catch {} yayinCiz(); };
+let pfLink = {}; try { pfLink = JSON.parse(localStorage.getItem('pfLink')) || {}; } catch {}
+const pfKaydet = () => { try { localStorage.setItem('pfSecili', JSON.stringify(pfSecili)); localStorage.setItem('pfLink', JSON.stringify(pfLink)); } catch {} };
+$('pfListe').innerHTML = PLATFORM.map(([k, ad, ik, renk]) => `<div class="pfs" id="pf_${k}" style="--r:${renk}">
+  <div class="pfk" onclick="pfDegis('${k}')"><i class="ti ${ik}"></i><div><div class="pa">${ad}</div><div class="pd"></div></div><i class="ti ti-chevron-down ok"></i></div>
+  <div class="pfl"><input placeholder="${ad} yayın linki veya yayın anahtarı" value="${esc(pfLink[k] || '')}" oninput="pfLink['${k}']=this.value.trim();pfKaydet();yayinCiz()"></div></div>`).join('');
+window.pfDegis = k => { pfSecili = pfSecili.includes(k) ? pfSecili.filter(x => x !== k) : pfSecili.concat(k); pfKaydet(); yayinCiz();
+  if (pfSecili.includes(k)) { const i = $('pf_' + k).querySelector('input'); if (!i.value) setTimeout(() => i.focus(), 200); } };
 function yayinCiz() {
   if (!$('pfListe')) return;
   const y = cihazlar.yayin, b = (y && y.bilgi) || {}, ak = (b.yayin || {}), canli = PLATFORM.some(p => ak[p[0]]);
-  $('pfListe').innerHTML = PLATFORM.map(([k, ad, ik, renk]) => `<div class="pfk${pfSecili.includes(k) ? ' sec' : ''}${ak[k] ? ' yayinda' : ''}" style="--r:${renk}" onclick="pfDegis('${k}')"><i class="ti ${ik}"></i><div class="pa">${ad}</div><div class="pd">${ak[k] ? 'Yayında' : pfSecili.includes(k) ? 'Seçili' : 'Kapalı'}</div></div>`).join('');
+  PLATFORM.forEach(([k]) => { const e = $('pf_' + k), sec = pfSecili.includes(k); e.classList.toggle('sec', sec); e.classList.toggle('yayinda', !!ak[k]);
+    e.querySelector('.pd').textContent = ak[k] ? 'Yayında' : sec ? (pfLink[k] ? 'Hazır' : 'Link bekleniyor') : 'Kapalı'; });
   $('ykart').classList.toggle('canli', canli);
   $('yDurum').lastChild.textContent = canli ? ' YAYINDA' : ' Yayında değil';
   yBaslangic = canli && b.yayin_baslangic ? new Date(b.yayin_baslangic) : null;
@@ -607,9 +619,11 @@ function yayinCiz() {
 }
 $('yBas').onclick = () => {
   if (!pfSecili.length) { $('yNot').textContent = 'En az bir platform seç.'; return; }
+  const eksik = PLATFORM.filter(p => pfSecili.includes(p[0]) && !pfLink[p[0]]).map(p => p[1]);
+  if (eksik.length && !confirm(`Link girilmeyen platformlar: ${eksik.join(', ')}\nYayın PC'deki kayıtlı ayarla devam edilsin mi?`)) return;
   const ad = PLATFORM.filter(p => pfSecili.includes(p[0])).map(p => p[1]).join(', ');
   if (!confirm(`Canlı yayın başlasın mı?\n${ad}`)) return;
-  komut('canli_baslat', { platformlar: pfSecili, baslik: $('yBaslik').value.trim() }, 'yayin');
+  komut('canli_baslat', { platformlar: pfSecili, linkler: Object.fromEntries(pfSecili.map(k => [k, pfLink[k] || ''])), baslik: $('yBaslik').value.trim() }, 'yayin');
   $('yNot').textContent = acikMi(cihazlar.yayin) ? 'Komut Yayın PC\'ye gönderildi…' : 'Komut sıraya alındı. Yayın PC ajanı kurulunca/açılınca uygulanır.';
 };
 $('yBit').onclick = () => { if (!confirm('Tüm platformlarda yayın kapatılsın mı?')) return; komut('canli_bitir', {}, 'yayin'); $('yNot').textContent = 'Kapatma komutu gönderildi…'; };
