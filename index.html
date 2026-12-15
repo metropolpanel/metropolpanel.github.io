@@ -48,13 +48,21 @@ body.personel .yon{display:none!important}
 select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:10px;padding:8px}
 
 html,body{overscroll-behavior-y:contain}
-#acilis{position:fixed;inset:0;z-index:999;background:#0b0b0b;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
-#acilis.git{opacity:0;pointer-events:none}
-#acilis img{width:170px;position:relative;z-index:2;animation:logoGel 1.3s cubic-bezier(.2,.8,.2,1) both}
-#acilis .hal{position:absolute;width:170px;height:170px;border-radius:50%;border:2px solid #22a447;animation:hal 1.5s ease-out .35s both}
-#acilis .hal.h2{animation-delay:.6s}
-@keyframes logoGel{0%{opacity:0;transform:scale(.55);filter:blur(10px)}60%{opacity:1;transform:scale(1.07);filter:blur(0) drop-shadow(0 0 26px #22a447)}100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(34,164,71,.45))}}
-@keyframes hal{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+#acilis{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 42%,#0f2416 0,#0b0b0b 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,transform .6s,filter .6s;overflow:hidden}
+#acilis.git{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
+#acilis .lg{position:relative;display:flex;align-items:center;justify-content:center;width:min(82vw,380px)}
+#acilis img{width:100%;position:relative;z-index:2;animation:logoGel 1.3s cubic-bezier(.2,.8,.2,1) both}
+#acilis .hal{position:absolute;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #22a447;animation:hal 1.6s ease-out .35s both}
+#acilis .hal.h2{animation-delay:.65s}
+#acilis .hos{font-size:clamp(18px,5.4vw,24px);font-weight:600;color:#f2f2f2;opacity:0;animation:yukari .7s ease-out 1s both;text-align:center}
+#acilis .yz{font:700 clamp(13px,3.9vw,16px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;color:#22a447;text-shadow:0 0 12px rgba(34,164,71,.9);min-height:18px;text-align:center}
+#acilis .yz b{display:inline-block;opacity:0;animation:harf .35s ease-out both}
+#acilis .tara{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#22a447,transparent);box-shadow:0 0 18px #22a447;top:-4px;animation:tara 1.4s ease-in-out 1.9s both}
+@keyframes logoGel{0%{opacity:0;transform:scale(.55);filter:blur(10px)}60%{opacity:1;transform:scale(1.06);filter:blur(0) drop-shadow(0 0 30px #22a447)}100%{transform:scale(1);filter:drop-shadow(0 0 14px rgba(34,164,71,.5))}}
+@keyframes hal{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes yukari{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes harf{0%{opacity:0;transform:translateY(-6px) scale(1.6);filter:blur(4px);color:#fff}100%{opacity:1;transform:none;filter:none}}
+@keyframes tara{0%{top:-4px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
 #yenile{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;z-index:400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#161616;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;color:#22a447;font-size:20px;opacity:0;transform:translateY(-50px);pointer-events:none}
 #yenile.don i{animation:don .8s linear infinite}
 @keyframes don{to{transform:rotate(360deg)}}
@@ -93,7 +101,7 @@ body.acik .yt .ytb button{background:rgba(0,0,0,.6);border-color:rgba(255,255,25
 </style>
 </head>
 <body>
-<div id="acilis"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div>
+<div id="acilis"><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -422,7 +430,10 @@ function baslat() {
 }
 
 // Açılış animasyonu
-setTimeout(() => { $('acilis').classList.add('git'); setTimeout(() => $('acilis').remove(), 600); }, 1600);
+$('yz').innerHTML = [...'2027 · YAPAY ZEKÂ DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+let acilisBitti = false;
+function acilisKapat() { if (acilisBitti) return; acilisBitti = true; const a = $('acilis'); a.classList.add('git'); setTimeout(() => a.remove(), 650); }
+setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat;
 // Tema
 function temaUygula(t) {
   document.body.classList.toggle('acik', t === 'acik');
