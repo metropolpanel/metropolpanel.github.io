@@ -47,6 +47,8 @@ textarea{min-height:80px;resize:vertical}
   <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password">
   <div class="hata" id="girisHata"></div>
   <button class="bg" id="girBtn">Giriş yap</button>
+  <p class="m" style="margin-top:12px"><a href="#" id="unuttumBtn" style="color:#9a9a9a">Şifremi unuttum</a></p>
+  <div id="yeniSifreKutu" style="display:none;margin-top:16px"><input id="yeniSifre" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password"><button class="bg" id="yeniSifreBtn">Şifreyi kaydet</button></div>
   <p class="m" style="margin-top:18px">İlk kez mi? Bilgilerini yazıp <a href="#" id="kayitBtn" style="color:#7bd88f">hesap oluştur</a>. İlk açılan hesap yönetici olur, sonrakiler panele erişemez.</p>
 </div>
 
@@ -135,10 +137,24 @@ $('girBtn').onclick = async () => {
 };
 $('kayitBtn').onclick = async e => {
   e.preventDefault(); $('girisHata').textContent = '';
-  const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value });
+  const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value, options: { emailRedirectTo: location.origin + location.pathname } });
   if (error) $('girisHata').textContent = error.message;
   else if (!data.session) $('girisHata').textContent = 'E-postana gelen onay linkine bas, sonra giriş yap.';
   else oturum();
+};
+const geri = location.origin + location.pathname;
+$('unuttumBtn').onclick = async e => {
+  e.preventDefault(); const m = $('eposta').value.trim();
+  if (!m) { $('girisHata').textContent = 'Önce e-postanı yaz.'; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(m, { redirectTo: geri });
+  $('girisHata').textContent = error ? error.message : 'Şifre yenileme linki e-postana gönderildi.';
+};
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'PASSWORD_RECOVERY') { $('uyg').style.display = 'none'; $('giris').style.display = 'block'; $('yeniSifreKutu').style.display = 'block'; }
+});
+$('yeniSifreBtn').onclick = async () => {
+  const { error } = await sb.auth.updateUser({ password: $('yeniSifre').value });
+  if (error) $('girisHata').textContent = error.message; else { $('girisHata').textContent = 'Şifre değişti.'; $('yeniSifreKutu').style.display = 'none'; oturum(); }
 };
 $('cikisBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
