@@ -44,6 +44,8 @@ textarea{min-height:80px;resize:vertical}
 .hb{display:flex;gap:10px}.hb img{width:96px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:#222}
 .geri{background:none;border:none;color:#9a9a9a;width:auto;padding:0 0 10px;font-size:14px}
 a{color:#7bd88f}
+body.personel .yon{display:none!important}
+select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:10px;padding:8px}
 </style>
 </head>
 <body>
@@ -58,20 +60,26 @@ a{color:#7bd88f}
   <p class="m" style="margin-top:18px">İlk kez mi? Bilgilerini yazıp <a href="#" id="kayitBtn" style="color:#7bd88f">hesap oluştur</a>. İlk açılan hesap yönetici olur, sonrakiler panele erişemez.</p>
 </div>
 
+<div id="bekle" style="display:none;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">
+  <img src="logo.png" alt="" style="height:56px;margin-bottom:20px">
+  <p class="t1">Hesabın onay bekliyor</p>
+  <p class="m" style="margin:10px 0 20px">Yönetici seni personel olarak ekleyip bilgisayarını atayınca panel açılacak.</p>
+  <button id="bekleCikis">Çıkış yap</button>
+</div>
 <div id="uyg" style="display:none">
 <div class="sc">
 
 <div class="pg on" id="p-ana">
   <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2">Kişisel kontrol merkezi</p></div></div>
   <span class="pl" id="plOfis"><span class="dt"></span><span>Ofis PC …</span></span>
-  <span class="pl" id="plYayin"><span class="dt"></span><span>Yayın PC …</span></span>
+  <span class="pl yon" id="plYayin"><span class="dt"></span><span>Yayın PC …</span></span>
   <span class="pl" id="plClaude"><span class="dt"></span><span>Claude …</span></span>
-  <div class="g3">
+  <div class="g3 yon">
     <div class="cd"><div class="n" id="mGonderilen">–</div><div class="m">Bugün gönderilen</div></div>
     <div class="cd"><div class="n" id="mOnay">–</div><div class="m">Onay bekliyor</div></div>
     <div class="cd"><div class="n" id="mSira">–</div><div class="m">Claude sırası</div></div>
   </div>
-  <div class="g2">
+  <div class="g2 yon">
     <div class="cd tik" data-git="video"><i class="ti ti-video ic"></i><div class="kb">Videolar</div><div class="m" id="kVideo">Onay ve montaj</div></div>
     <div class="cd tik" data-git="haber"><i class="ti ti-world ic"></i><div class="kb">Site haberleri</div><div class="m" id="kHaber">Yayında, pasif, revize</div></div>
   </div>
@@ -82,8 +90,8 @@ a{color:#7bd88f}
   </div>
   <div class="m" style="margin:14px 0 6px">Son komutlar</div>
   <div id="komutlar"></div>
-  <div class="m" style="margin:14px 0 6px">Son hareketler</div>
-  <div id="olaylar"></div>
+  <div class="yon"><div class="m" style="margin:14px 0 6px">Son hareketler</div>
+  <div id="olaylar"></div></div>
 </div>
 
 <div class="pg" id="p-video">
@@ -126,15 +134,17 @@ a{color:#7bd88f}
     <label class="m" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="montajla" checked style="width:auto;margin:0"> İnince röportaj montajına başla (KJ'yi sana sorar)</label>
     <div class="m" style="margin-top:4px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner</div>
   </div>
-  <button id="cikisBtn" style="margin-top:20px">Çıkış yap</button>
+  <div class="yon"><div class="m" style="margin:14px 0 6px">Kullanıcılar</div><div id="kullanicilar"></div></div>
+  <div class="m" id="benKim" style="margin-top:16px"></div>
+  <button id="cikisBtn" style="margin-top:8px">Çıkış yap</button>
 </div>
 
 </div>
 <nav class="nav">
   <button class="nv on" data-p="ana"><i class="ti ti-home"></i>Ana</button>
-  <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
-  <button class="nv" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
-  <button class="nv" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
+  <button class="nv yon" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
+  <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
+  <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
   <button class="nv" data-p="pc"><i class="ti ti-device-desktop"></i>PC</button>
 </nav>
 </div>
@@ -159,8 +169,20 @@ async function oturum() {
   const { data } = await sb.auth.getSession();
   $('giris').style.display = data.session ? 'none' : 'block';
   $('uyg').style.display = data.session ? 'block' : 'none';
-  if (data.session) baslat();
+  if (data.session) rolBul(data.session.user);
 }
+let rol = null, benimCihaz = 'ofis', benimId = null;
+async function rolBul(u) {
+  benimId = u.id;
+  const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle();
+  if (y.data) rol = 'yonetici';
+  else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { rol = 'personel'; benimCihaz = p.data.cihaz; } }
+  if (!rol) { $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
+  document.body.classList.toggle('personel', rol === 'personel');
+  $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
+  baslat();
+}
+$('bekleCikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $('girBtn').onclick = async () => {
   $('girisHata').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value });
@@ -189,7 +211,8 @@ $('yeniSifreBtn').onclick = async () => {
 };
 $('cikisBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
-async function komut(tur, veri = {}, cihaz = 'ofis') {
+async function komut(tur, veri = {}, cihaz) {
+  cihaz = cihaz || benimCihaz;
   const { error } = await sb.from('komut').insert({ tur, veri, cihaz });
   if (error) alert('Gönderilemedi: ' + error.message);
   komutlariYukle();
@@ -213,9 +236,9 @@ $('indirBtn').onclick = () => { const u = $('link').value.trim(); if (!/^https?:
 
 function durumCiz() {
   const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
-  const o = cihazlar.ofis, y = cihazlar.yayin, ob = (o && o.bilgi) || {};
+  const o = cihazlar[benimCihaz], y = cihazlar.yayin, ob = (o && o.bilgi) || {};
   const sa = ob.acik_sn ? Math.floor(ob.acik_sn / 3600) + ' sa' : '';
-  $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = acik(o) ? `Ofis PC açık · ${sa}` : 'Ofis PC kapalı';
+  $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = `${(o && o.ad) || 'PC'} ${acik(o) ? 'açık · ' + sa : 'kapalı'}`;
   $('plYayin').className = 'pl' + (acik(y) ? ' on' : ''); $('plYayin').lastElementChild.textContent = acik(y) ? 'Yayın PC açık' : 'Yayın PC kapalı';
   const cl = acik(o) && ob.claude;
   $('plClaude').className = 'pl' + (cl ? ' on' : ''); $('plClaude').lastElementChild.textContent = !acik(o) ? 'Claude ulaşılamıyor' : cl ? 'Claude çalışıyor' : 'Claude boşta';
@@ -295,10 +318,28 @@ async function kapakYukle() {
   if (data && data.resim) { kResim = data.resim; $('kOnizle').src = kResim; $('kOnizle').style.display = 'block'; $('kButon').style.display = 'flex'; $('kIndir').href = kResim; $('kDurum').textContent = 'Kapak · ' + saat(data.zaman); }
 }
 $('kTg').onclick = () => kResim && confirm('Kapak Telegram grubuna gönderilsin mi?') && komut('kapak_telegram', { resim: kResim, baslik: $('kBaslik').value.trim() });
+async function kullanicilarYukle() {
+  if (rol !== 'yonetici') return;
+  const [pr, yo, pe] = await Promise.all([sb.from('profil').select('*').order('olusturma'), sb.from('yonetici').select('uid'), sb.from('personel').select('*')]);
+  const yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
+  const pcler = Object.values(cihazlar).filter(c => c.son_sinyal && c.id !== 'yayin');
+  $('kullanicilar').innerHTML = (pr.data || []).map(u => { const r = yon.has(u.uid) ? 'Yönetici' : per[u.uid] ? 'Personel · ' + esc((cihazlar[per[u.uid]] || {}).ad || per[u.uid]) : 'Onay bekliyor';
+    return `<div class="cd"><b style="font-size:14px">${esc(u.eposta)}</b><div class="m">${r}</div>${u.uid === benimId ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
+    ${yon.has(u.uid) ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
+    <select id="sec_${u.uid}">${pcler.map(c => `<option value="${esc(c.id)}"${per[u.uid] === c.id ? ' selected' : ''}>${esc(c.ad || c.id)}</option>`).join('')}</select>
+    <button onclick="rolVer('${u.uid}','personel')">Personel yap</button>
+    ${yon.has(u.uid) || per[u.uid] ? `<button class="br" onclick="rolVer('${u.uid}','kaldir')">Yetkiyi al</button>` : ''}</div>`}</div>`; }).join('');
+}
+window.rolVer = async (uid, r) => {
+  await sb.from('yonetici').delete().eq('uid', uid); await sb.from('personel').delete().eq('uid', uid);
+  if (r === 'yonetici') await sb.from('yonetici').insert({ uid });
+  if (r === 'personel') await sb.from('personel').insert({ uid, cihaz: $('sec_' + uid).value });
+  kullanicilarYukle();
+};
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  cihazYukle(); komutlariYukle(); olaylariYukle(); ekranYukle(); veriYukle(); kapakYukle();
+  cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); } ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
