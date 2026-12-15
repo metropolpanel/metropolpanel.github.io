@@ -194,7 +194,7 @@ body.acik .yk2.canli .ySure{color:#151515}
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
   <div class="ara"><i class="ti ti-search"></i><input id="ara" type="search" placeholder="Ara: video, haber, reklam, PC, sayfa…" autocomplete="off"></div>
   <div id="araSonuc"></div>
-  <span class="pl" id="plOfis"><span class="dt"></span><span>Ofis PC …</span></span>
+  <span class="pl" id="plOfis"><span class="dt"></span><span>Tuna PC …</span></span>
   <span class="pl yon" id="plYayin"><span class="dt"></span><span>Yayın PC …</span></span>
   <span class="pl" id="plClaude"><span class="dt"></span><span>Claude …</span></span>
   <div class="g3 yon">
@@ -494,7 +494,7 @@ $('kFoto').onchange = e => {
 let kapakKomut = null;
 $('kYap').onclick = async () => {
   const b = $('kBaslik').value.trim(); if (!b) { $('kDurum').textContent = 'Önce başlık yaz.'; return; }
-  $('kDurum').textContent = 'Kapak hazırlanıyor… (Ofis PC)';
+  $('kDurum').textContent = 'Kapak hazırlanıyor… (Tuna PC)';
   const { data, error } = await sb.from('komut').insert({ tur: 'kapak', veri: { baslik: b, kategori: kKat.toLocaleUpperCase('tr'), kisi: $('kKisi').value.trim(), foto: kFoto } }).select('id').single();
   if (error) $('kDurum').textContent = 'Gönderilemedi: ' + error.message; else kapakKomut = data.id;
 };
