@@ -123,6 +123,11 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 .akd iframe{width:100%;height:100%;border:0}
 .nv{padding:0 3px}
 @media (min-width:760px){.akd{height:calc(100vh - 170px)}}
+.ara{position:relative;margin-bottom:10px}.ara i{position:absolute;left:13px;top:12px;color:#8a8a8a;font-size:18px}.ara input{padding-left:40px;margin:0}
+#araSonuc{margin-bottom:10px}#araSonuc:empty{display:none}
+.as{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}.as i{color:#22a447;font-size:20px;flex:none}.as .m{font-size:11px}
+.as mark{background:rgba(34,164,71,.3);color:inherit;border-radius:3px}
+@media (min-width:760px){.ara,#araSonuc{max-width:900px}}
 </style>
 </head>
 <body>
@@ -154,6 +159,8 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 
 <div class="pg on" id="p-ana">
   <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2">Kişisel kontrol merkezi</p></div></div>
+  <div class="ara"><i class="ti ti-search"></i><input id="ara" type="search" placeholder="Ara: video, haber, reklam, PC, sayfa…" autocomplete="off"></div>
+  <div id="araSonuc"></div>
   <span class="pl" id="plOfis"><span class="dt"></span><span>Ofis PC …</span></span>
   <span class="pl yon" id="plYayin"><span class="dt"></span><span>Yayın PC …</span></span>
   <span class="pl" id="plClaude"><span class="dt"></span><span>Claude …</span></span>
@@ -514,6 +521,35 @@ function dongu(l) {
   const iz = (x, ters) => { const h = x.map(t => `<span>${esc(t)}</span>`).join(''); return `<div class="iz${ters ? ' ters' : ''}" style="--sure:${Math.max(14, x.length * 4)}s">${h}${h}</div>`; };
   $('rKalan').innerHTML = iz(a) + (l.length > 3 ? iz(b, true) : '');
 }
+
+// Hızlı arama
+const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+const sayfalar = [['ana','Ana sayfa','ti-home'],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
+let araZ = null;
+window.araGit = (sy, odak) => { $('ara').value = ''; $('araSonuc').innerHTML = ''; git(sy); };
+function ara() {
+  const ham = $('ara').value.trim(), q = norm(ham);
+  if (q.length < 2) { $('araSonuc').innerHTML = ''; return; }
+  const s = [], ekle = (ikon, baslik, alt, sy) => s.push({ ikon, baslik, alt, sy });
+  sayfalar.filter(x => (!x[3] || rol === 'yonetici') && norm(x[1]).includes(q)).forEach(x => ekle(x[2], x[1], 'Sayfa', x[0]));
+  Object.values(cihazlar).filter(c => norm(c.ad || c.id).includes(q)).forEach(c => ekle('ti-device-desktop', c.ad || c.id, acikMi(c) ? 'PC · açık' : 'PC · kapalı', 'pc'));
+  (veri.videolar || []).filter(v => norm(v.ad + ' ' + (v.metin || '')).includes(q)).forEach(v => ekle('ti-video', v.ad, 'Video · onay bekliyor', 'video'));
+  (veri.haberler || []).filter(h => norm(h.manset + ' ' + (h.kategori || '')).includes(q)).forEach(h => ekle('ti-world', h.manset, 'Haber · ' + (durumAd[h.durum] || h.durum || ''), 'haber'));
+  const r = veri.reklamlar; if (r) {
+    r.hepsi.filter(a => norm(a).includes(q)).forEach(a => ekle('ti-ad', a.replace(/\.(mov|mp4)$/i, ''), 'Reklam · ' + (r.kullanilan.includes(a) ? 'bu turda girdi' : 'sırada'), 'reklam'));
+    r.son.filter(g => norm(g.video).includes(q)).forEach(g => ekle('ti-movie', g.video.replace(/\.mp4$/, ''), 'Reklamlı video', 'reklam'));
+  }
+  const ciz = (ek = []) => { const l = s.concat(ek).slice(0, 12);
+    $('araSonuc').innerHTML = `<div class="cd" style="padding:4px 2px">${l.map(x => `<div class="as" onclick="araGit('${x.sy}')"><i class="ti ${x.ikon}"></i><div style="min-width:0"><div class="kl" style="font-size:14px">${isaret(x.baslik, q)}</div><div class="m">${esc(x.alt)}</div></div></div>`).join('') || '<div class="m" style="padding:10px 12px">Sonuç yok.</div>'}</div>`; };
+  ciz();
+  clearTimeout(araZ); araZ = setTimeout(async () => {
+    const { data } = await sb.from('komut').select('tur,olusturma,metin:veri->>metin,url:veri->>url,baslik:veri->>baslik').or(`veri->>metin.ilike.%${ham.replace(/[%,()]/g, '')}%,veri->>baslik.ilike.%${ham.replace(/[%,()]/g, '')}%`).order('id', { ascending: false }).limit(5);
+    if ($('ara').value.trim() !== ham) return;
+    ciz((data || []).map(k => ({ ikon: 'ti-message-chatbot', baslik: k.metin || k.baslik || k.url || k.tur, alt: 'Komut · ' + new Date(k.olusturma).toLocaleDateString('tr-TR'), sy: 'ana' })));
+  }, 350);
+}
+$('ara').oninput = ara;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 oturum();
 </script>
