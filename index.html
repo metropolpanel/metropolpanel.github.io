@@ -20,7 +20,7 @@ body{margin:0;background:#0b0b0b;color:#f2f2f2;font:15px/1.45 -apple-system,Sego
 .t1{font-size:20px;font-weight:600;margin:0}.t2{font-size:12px;color:#9a9a9a;margin:0}
 .cd{background:#161616;border:1px solid #2a2a2a;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .pl{display:inline-flex;align-items:center;gap:6px;background:#161616;border:1px solid #2a2a2a;border-radius:20px;padding:5px 11px;font-size:12px;margin:0 4px 6px 0}
-.dt{width:8px;height:8px;border-radius:50%;display:inline-block;background:#e5484d;box-shadow:0 0 6px rgba(229,72,77,.7)}.on .dt,.dt.on{background:#22a447;box-shadow:0 0 6px rgba(34,164,71,.8)}
+.dt{width:8px;height:8px;border-radius:50%;display:inline-block;background:#e5484d;box-shadow:0 0 6px rgba(229,72,77,.7)}.pl.on .dt,.dt.on{background:#22a447;box-shadow:0 0 6px rgba(34,164,71,.8)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .n{font-size:26px;font-weight:600}.m{font-size:12px;color:#9a9a9a}
 button,.b{font:inherit;background:#161616;border:1px solid #2a2a2a;color:#f2f2f2;border-radius:12px;padding:11px;font-size:14px;text-align:center;cursor:pointer;width:100%}
@@ -98,6 +98,9 @@ body.acik .dongu{background:#eef7f0;border-color:#cfe6d5}
 body.acik .dongu span{background:#fff;border-color:#cfe6d5;color:#167a34;text-shadow:none}
 body.acik .yt .ytb button{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
 @media (prefers-reduced-motion:reduce){.dongu .iz{animation-duration:120s}}
+.dt{width:10px;height:10px}.pl{color:#f09595;border-color:#5a2222;background:#1d1212}.pl.on{color:#7bd88f;border-color:#1f5a2f;background:#0f2416}
+.pc{border-left:4px solid #e5484d}.pc.on{border-left-color:#22a447}.pcKapali{color:#f09595!important;font-weight:600}.pcAcik{color:#7bd88f!important;font-weight:600}
+body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .pl.on{background:#e8f6ec;border-color:#b6e0c2;color:#167a34}body.acik .pcKapali{color:#b42318!important}body.acik .pcAcik{color:#167a34!important}
 </style>
 </head>
 <body>
@@ -302,9 +305,9 @@ let ekranlar = {};
 const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
 function pcCiz() {
   const l = Object.values(cihazlar).filter(c => c.son_sinyal).sort((a, b) => (a.id === 'ofis' ? -1 : b.id === 'ofis' ? 1 : (a.ad || '').localeCompare(b.ad || '')));
-  $('pcListe').innerHTML = l.map(c => { const a = acikMi(c), b = c.bilgi || {}, e = ekranlar[c.id] || {}; return `<div class="cd">
+  $('pcListe').innerHTML = l.map(c => { const a = acikMi(c), b = c.bilgi || {}, e = ekranlar[c.id] || {}; return `<div class="cd pc${a ? ' on' : ''}">
     <div style="font-weight:600"><i class="ti ti-device-desktop"></i> ${esc(c.ad || c.id)}</div>
-    <div class="m"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Çevrimiçi · ${Math.floor((b.acik_sn || 0) / 3600)} saattir açık` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>
+    <div class="m ${a ? 'pcAcik' : 'pcKapali'}"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Çevrimiçi · ${Math.floor((b.acik_sn || 0) / 3600)} saattir açık` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>
     ${a ? `<div class="g3"><button onclick="pcEkran('${esc(c.id)}')">Ekran</button><button onclick="pcYeniden('${esc(c.id)}','${esc(c.ad)}')">Yeniden</button><button class="br" onclick="pcKapat('${esc(c.id)}','${esc(c.ad)}')">Kapat</button></div>` : ''}
     ${e.bekliyor ? '<div class="m">Ekran isteniyor…</div>' : ''}${e.resim ? `<img src="${e.resim}" style="width:100%;border-radius:10px;margin-top:8px"><div class="m">Ekran · ${saat(e.zaman)}</div>` : ''}</div>`; }).join('') || '<div class="cd m">Bağlı bilgisayar yok.</div>';
 }
@@ -363,7 +366,7 @@ function veriCiz() {
     $('rSon').innerHTML = r.son.map(g => { const ad = g.video.replace(/\.mp4$/, ''), foto = g.foto || g.resim, z = g.zaman || g.tarih;
       return `<div class="cd rk">${foto ? `<img class="rkf" src="${esc(foto)}" alt="">` : `<div class="rkf">${esc(basHarf(ad))}</div>`}<div style="flex:1;min-width:0"><b style="font-size:13px">${esc(ad)}</b><div class="m">${esc(g.reklamlar.map(a => a.replace(/\.(mov|mp4)$/i, '')).join(' · '))}</div><div class="m" style="font-size:11px;margin-top:2px"><i class="ti ti-calendar"></i> ${z ? tarih(z) : tarihAd(ad)}</div></div></div>`; }).join('');
   }
-  const y = cihazlar.yayin; $('canliDurum').textContent = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000 ? 'Açık' : 'Kapalı · ajan kurulu değil';
+  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Açık' : 'Kapalı · ajan kurulu değil'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali');
 }
 window.videoOnay = (k, ad) => confirm(`"${ad}" gruba gönderilsin mi? Haber metni WhatsApp'a da gider.`) && komut('video_ok', { kimlik: k });
 window.videoDuzelt = k => { const n = prompt('Ne düzeltilsin?'); if (n && n.trim()) komut('video_duzelt', { kimlik: k, not: n.trim() }); };
