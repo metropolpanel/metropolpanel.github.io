@@ -174,6 +174,45 @@ body.acik .yk2.canli .ySure{color:#151515}
 @keyframes ssDon{to{--aci:360deg}}
 @keyframes ssNab{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 14px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
 @keyframes ssIsik{0%{left:-50%}60%,100%{left:120%}}
+/* === Yeni görünüm v2 === */
+body{background:#070907;background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(34,164,71,.16),transparent 60%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 100%,22px 22px;background-attachment:fixed}
+.pg.on{animation:sayfaGel .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sayfaGel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hd{gap:14px;margin-bottom:18px}
+.rz{width:46px;height:46px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#7bd88f;background:linear-gradient(145deg,#173a22,#0c1a10);border:1px solid #23522f;box-shadow:0 0 22px rgba(34,164,71,.18),inset 0 1px 0 rgba(255,255,255,.06)}
+.t1{font-size:22px;font-weight:700;letter-spacing:-.01em}.t2{font-size:12px}
+.cd{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-radius:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cd.tik{transition:transform .15s,border-color .2s}.cd.tik:active{transform:scale(.97)}.cd.tik:hover{border-color:rgba(34,164,71,.5)}
+.cd.tik .ic{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:rgba(34,164,71,.14);font-size:22px;margin-bottom:6px}
+.mt{position:relative;overflow:hidden}.mt>i{position:absolute;right:10px;top:10px;font-size:18px;color:#22a447;opacity:.7}
+.mt .n{font-size:28px;font-weight:700;background:linear-gradient(180deg,#fff,#9fe7b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m{color:#8f978f}
+.m[style*="margin:14px 0 6px"],.m[style*="margin:12px 0 6px"],.m[style*="margin:6px 0"],.m[style*="margin:18px 0 6px"]{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;font-weight:700;color:#6f8f78}
+button,.b{border-radius:12px;transition:transform .12s,background .2s}button:active,.b:active{transform:scale(.97)}
+.bg{background:linear-gradient(180deg,#2bbf55,#1e9440);border-color:#2bbf55;box-shadow:0 6px 18px -8px rgba(34,164,71,.8)}
+input,textarea,select{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.09);border-radius:12px}
+input:focus,textarea:focus{outline:none;border-color:#22a447;box-shadow:0 0 0 3px rgba(34,164,71,.18)}
+.pl{border-radius:20px}
+.nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:rgba(14,18,15,.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
+.nv{flex:1;padding:6px 0;border-radius:16px;font-size:10px;transition:color .2s,background .2s}.nv i{font-size:21px;transition:transform .2s}
+.nv.on{color:#7bd88f;background:rgba(34,164,71,.14)}.nv.on i{transform:translateY(-1px) scale(1.08)}
+.sc{padding-bottom:110px}
+.yt{border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 40px -20px rgba(0,0,0,.9),0 0 0 1px rgba(34,164,71,.08)}
+.yk2{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01));border-color:rgba(255,255,255,.08)}
+.pc{border-left-width:4px}
+#araSonuc .cd{backdrop-filter:blur(14px)}
+@media (min-width:760px){
+  .nav{left:0;right:auto;top:0;bottom:0;border-radius:0;border:none;border-right:1px solid rgba(255,255,255,.07);box-shadow:none;padding:24px 12px}
+  .nv{flex:0 0 auto;font-size:15px;padding:11px 14px}.nv.on{background:rgba(34,164,71,.14)}
+  .sc{padding-bottom:40px}
+}
+body.acik{background:#f3f5f3;background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(34,164,71,.12),transparent 60%),radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px)}
+body.acik .cd,body.acik .yk2{background:#fff;border-color:#e2e6e2}
+body.acik .rz{background:linear-gradient(145deg,#e8f6ec,#d3eedb);border-color:#b6e0c2;color:#167a34;box-shadow:none}
+body.acik .mt .n{background:linear-gradient(180deg,#151515,#167a34);-webkit-background-clip:text;background-clip:text}
+body.acik .nav{background:rgba(255,255,255,.85);border-color:#e3e3e3}
+body.acik input,body.acik textarea,body.acik select{background:#fff}
+body.acik .m{color:#6b6b6b}
 </style>
 </head>
 <body>
@@ -204,16 +243,16 @@ body.acik .yk2.canli .ySure{color:#151515}
 <div class="sc">
 
 <div class="pg on" id="p-ana">
-  <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2" id="selam">Kişisel kontrol merkezi</p></div><button class="ayb" onclick="git('ayar')" aria-label="Ayarlar"><span class="av" id="avKucuk"><i class="ti ti-user"></i></span><i class="ti ti-settings"></i></button></div>
+  <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">İşler</p><p class="t2" id="selam">Kişisel kontrol merkezi</p></div><button class="ayb" onclick="git('ayar')" aria-label="Ayarlar"><span class="av" id="avKucuk"><i class="ti ti-user"></i></span><i class="ti ti-settings"></i></button></div>
   <div class="ara"><i class="ti ti-search"></i><input id="ara" type="search" placeholder="Ara: video, haber, reklam, PC, sayfa…" autocomplete="off"></div>
   <div id="araSonuc"></div>
   <span class="pl" id="plOfis"><span class="dt"></span><span>Tuna PC …</span></span>
   <span class="pl yon" id="plYayin"><span class="dt"></span><span>Yayın PC …</span></span>
   <span class="pl" id="plClaude"><span class="dt"></span><span>Claude …</span></span>
   <div class="g3 yon">
-    <div class="cd"><div class="n" id="mGonderilen">–</div><div class="m">Bugün gönderilen</div></div>
-    <div class="cd"><div class="n" id="mOnay">–</div><div class="m">Onay bekliyor</div></div>
-    <div class="cd"><div class="n" id="mSira">–</div><div class="m">Claude sırası</div></div>
+    <div class="cd mt"><i class="ti ti-send"></i><div class="n" id="mGonderilen">–</div><div class="m">Bugün gönderilen</div></div>
+    <div class="cd mt"><i class="ti ti-hourglass"></i><div class="n" id="mOnay">–</div><div class="m">Onay bekliyor</div></div>
+    <div class="cd mt"><i class="ti ti-list-numbers"></i><div class="n" id="mSira">–</div><div class="m">Claude sırası</div></div>
   </div>
   <div class="g2 yon">
     <div class="cd tik" data-git="video"><i class="ti ti-video ic"></i><div class="kb">Videolar</div><div class="m" id="kVideo">Onay ve montaj</div></div>
@@ -231,17 +270,17 @@ body.acik .yk2.canli .ySure{color:#151515}
 </div>
 
 <div class="pg" id="p-video">
-  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> Ana</button>
-  <div class="hd"><img src="logo.png" alt=""><div><p class="t1">Videolar</p><p class="t2">Onay bekleyen montajlar</p></div></div>
+  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
+  <div class="hd"><span class="rz"><i class="ti ti-video"></i></span><div><p class="t1">Videolar</p><p class="t2">Onay bekleyen montajlar</p></div></div>
   <div id="videoListe"></div>
 </div>
 <div class="pg" id="p-haber">
-  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> Ana</button>
-  <div class="hd"><img src="logo.png" alt=""><div><p class="t1">Site haberleri</p><p class="t2">denizlimetropol.com</p></div></div>
+  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
+  <div class="hd"><span class="rz"><i class="ti ti-world"></i></span><div><p class="t1">Site haberleri</p><p class="t2">denizlimetropol.com</p></div></div>
   <div id="haberListe"></div>
 </div>
 
-<div class="pg" id="p-canli"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
+<div class="pg" id="p-canli"><div class="hd"><span class="rz"><i class="ti ti-broadcast"></i></span><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
   <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
   <div class="yon">
@@ -261,15 +300,15 @@ body.acik .yk2.canli .ySure{color:#151515}
   </div>
   </div>
 </div>
-<div class="pg" id="p-oturum"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
+<div class="pg" id="p-oturum"><div class="hd"><span class="rz"><i class="ti ti-devices"></i></span><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
   <div id="pcListe2"></div>
 </div>
-<div class="pg" id="p-reklam"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
-  <div class="g3"><div class="cd"><div class="n" id="rTur">–</div><div class="m">Tur</div></div><div class="cd"><div class="n" id="rKul">–</div><div class="m">Bu turda girdi</div></div><div class="cd"><div class="n" id="rKal">–</div><div class="m">Sırada</div></div></div>
+<div class="pg" id="p-reklam"><div class="hd"><span class="rz"><i class="ti ti-ad"></i></span><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
+  <div class="g3"><div class="cd mt"><i class="ti ti-repeat"></i><div class="n" id="rTur">–</div><div class="m">Tur</div></div><div class="cd mt"><i class="ti ti-circle-check"></i><div class="n" id="rKul">–</div><div class="m">Bu turda girdi</div></div><div class="cd mt"><i class="ti ti-clock"></i><div class="n" id="rKal">–</div><div class="m">Sırada</div></div></div>
   <div class="m" style="margin:12px 0 6px">Bu turda henüz girmeyenler</div><div class="dongu" id="rKalan"></div>
   <div class="m" style="margin:6px 0">Son videolardaki reklamlar</div><div id="rSon"></div>
 </div>
-<div class="pg" id="p-kapak"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Kapak paneli</p><p class="t2">1600×1066 · yaz, kapak otomatik</p></div></div>
+<div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">1600×1066 · yaz, kapak otomatik</p></div></div>
   <textarea id="kBaslik" placeholder="Başlık: Ök: esnafa 92 milyar, ihracata 65 milyar lira" style="min-height:60px"></textarea>
   <div id="kKat"></div>
   <input id="kKisi" placeholder="Kişi adı (fotoğraf yoksa arşivden bulunur)">
@@ -280,13 +319,13 @@ body.acik .yk2.canli .ySure{color:#151515}
   <div class="row" id="kButon" style="display:none;margin-top:8px"><button id="kTg">Telegram'a gönder</button><a class="b" id="kIndir" download="kapak.jpg" style="text-decoration:none">İndir</a></div>
 </div>
 
-<div class="pg" id="p-akademi"><div class="hd"><img src="logo.png" alt=""><div style="flex:1"><p class="t1">Metropol Akademi</p><p class="t2">metropolacademy.vercel.app</p></div></div>
+<div class="pg" id="p-akademi"><div class="hd"><span class="rz"><i class="ti ti-school"></i></span><div style="flex:1"><p class="t1">Metropol Akademi</p><p class="t2">metropolacademy.vercel.app</p></div></div>
   <a class="b" href="https://metropolacademy.vercel.app" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:10px"><i class="ti ti-external-link"></i> Yeni sekmede aç</a>
   <div class="akd" id="akd"></div>
 </div>
 
 <div class="pg" id="p-pc">
-  <div class="hd"><img src="logo.png" alt=""><div><p class="t1">PC ve dosyalar</p><p class="t2">Güç yönetimi · uzaktan indirme</p></div></div>
+  <div class="hd"><span class="rz"><i class="ti ti-device-desktop"></i></span><div><p class="t1">PC ve dosyalar</p><p class="t2">Güç yönetimi · uzaktan indirme</p></div></div>
   <div id="pcListe"></div>
   <div class="cd">
     <div class="m" style="margin-bottom:6px">Dosya indir · link yapıştır</div>
@@ -298,8 +337,8 @@ body.acik .yk2.canli .ySure{color:#151515}
 </div>
 
 <div class="pg" id="p-ayar">
-  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> Ana</button>
-  <div class="hd"><img src="logo.png" alt=""><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
+  <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
+  <div class="hd"><span class="rz"><i class="ti ti-settings"></i></span><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
   <div class="ayk">
   <div class="cd">
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-id-badge-2" style="color:#22a447"></i> Profil</div>
@@ -332,7 +371,7 @@ body.acik .yk2.canli .ySure{color:#151515}
 <nav class="nav">
   <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
   <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturumlar</button>
-  <button class="nv on" data-p="ana"><i class="ti ti-home"></i>Ana</button>
+  <button class="nv on" data-p="ana"><i class="ti ti-layout-dashboard"></i>İşler</button>
   <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
   <button class="nv" data-p="akademi"><i class="ti ti-school"></i>Akademi</button>
@@ -495,7 +534,7 @@ function veriCiz() {
     $('rSon').innerHTML = r.son.map(g => { const ad = g.video.replace(/\.mp4$/, ''), foto = g.foto || g.resim, z = g.zaman || g.tarih;
       return `<div class="cd rk">${foto ? `<img class="rkf" src="${esc(foto)}" alt="">` : `<div class="rkf">${esc(basHarf(ad))}</div>`}<div style="flex:1;min-width:0"><b style="font-size:13px">${esc(ad)}</b><div class="m">${esc(g.reklamlar.map(a => a.replace(/\.(mov|mp4)$/i, '')).join(' · '))}</div><div class="m" style="font-size:11px;margin-top:2px"><i class="ti ti-calendar"></i> ${z ? tarih(z) : tarihAd(ad)}</div></div></div>`; }).join('');
   }
-  canliDurumCiz(); $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali');
+  canliDurumCiz();
 }
 window.videoOnay = (k, ad) => confirm(`"${ad}" gruba gönderilsin mi? Haber metni WhatsApp'a da gider.`) && komut('video_ok', { kimlik: k });
 window.videoDuzelt = k => { const n = prompt('Ne düzeltilsin?'); if (n && n.trim()) komut('video_duzelt', { kimlik: k, not: n.trim() }); };
@@ -618,7 +657,7 @@ function dongu(l) {
 
 
 function canliDurumCiz() {
-  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; yayinCiz();
+  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz();
 }
 // Çoklu canlı yayın
 const PLATFORM = [['facebook','Facebook','ti-brand-facebook','#1877f2'],['instagram','Instagram','ti-brand-instagram','#e1306c'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['x','X (Twitter)','ti-brand-x','#e7e7e7'],['youtube','YouTube (manuel link)','ti-link','#ff3b30']];
@@ -659,7 +698,7 @@ yayinCiz();
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-const sayfalar = [['ana','Ana sayfa','ti-home'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
+const sayfalar = [['ana','İşler','ti-layout-dashboard'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
 let araZ = null;
 window.araGit = (sy, odak) => { $('ara').value = ''; $('araSonuc').innerHTML = ''; git(sy); };
 function ara() {
