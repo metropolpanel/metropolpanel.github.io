@@ -259,9 +259,10 @@ body.acik .yk2.canli .ySure{color:#151515}
     <button class="yBit" id="yBit"><i class="ti ti-player-stop"></i> Tümünü kapat</button>
     <div class="m" id="yNot" style="margin-top:8px;text-align:center"></div>
   </div>
-  <div class="m" style="margin:18px 0 6px"><i class="ti ti-devices"></i> PC oturumları</div>
-  <div id="pcListe2"></div>
   </div>
+</div>
+<div class="pg" id="p-oturum"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
+  <div id="pcListe2"></div>
 </div>
 <div class="pg" id="p-reklam"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
   <div class="g3"><div class="cd"><div class="n" id="rTur">–</div><div class="m">Tur</div></div><div class="cd"><div class="n" id="rKul">–</div><div class="m">Bu turda girdi</div></div><div class="cd"><div class="n" id="rKal">–</div><div class="m">Sırada</div></div></div>
@@ -330,6 +331,7 @@ body.acik .yk2.canli .ySure{color:#151515}
 </div>
 <nav class="nav">
   <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
+  <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturumlar</button>
   <button class="nv on" data-p="ana"><i class="ti ti-home"></i>Ana</button>
   <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
@@ -657,7 +659,7 @@ yayinCiz();
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-const sayfalar = [['ana','Ana sayfa','ti-home'],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
+const sayfalar = [['ana','Ana sayfa','ti-home'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
 let araZ = null;
 window.araGit = (sy, odak) => { $('ara').value = ''; $('araSonuc').innerHTML = ''; git(sy); };
 function ara() {
