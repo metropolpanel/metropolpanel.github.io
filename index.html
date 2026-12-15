@@ -238,6 +238,14 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
   #p-canli.on .yt .ytb{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
   body:has(#p-canli.on) .nav{display:none}
 }
+.bt{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;font-weight:700;color:#6f8f78;margin:4px 0 8px}
+.fb{border-left:4px solid #e8c460}.fb.geldi{border-left-color:#22a447}
+.fbYok{width:96px;height:64px;flex:none;border-radius:8px;background:#1a1a12;display:flex;align-items:center;justify-content:center;color:#e8c460;font-size:26px}
+.fbBtn{display:block;margin-top:10px;text-align:center}
+.elle{margin-top:16px}.elle summary{cursor:pointer;list-style:none;padding:12px 14px;border:1px dashed rgba(255,255,255,.15);border-radius:12px;color:#9a9a9a;margin-bottom:10px}
+.elle summary::-webkit-details-marker{display:none}
+.nv{position:relative}.nv[data-rozet]:not([data-rozet=""]):after{content:attr(data-rozet);position:absolute;top:0;right:22%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8a400;color:#000;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+body.acik .fbYok{background:#fbf4e0}
 </style>
 </head>
 <body>
@@ -333,7 +341,10 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
   <div class="m" style="margin:12px 0 6px">Bu turda henüz girmeyenler</div><div class="dongu" id="rKalan"></div>
   <div class="m" style="margin:6px 0">Son videolardaki reklamlar</div><div id="rSon"></div>
 </div>
-<div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">1600×1066 · yaz, kapak otomatik</p></div></div>
+<div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">Fotoğrafı gönder, kapak ve site otomatik</p></div></div>
+  <div class="m bt"><i class="ti ti-camera-plus"></i> Fotoğraf bekleyen haberler</div>
+  <div id="fotoBekleyen"></div>
+  <details class="elle"><summary><i class="ti ti-pencil"></i> Elle kapak yap</summary>
   <textarea id="kBaslik" placeholder="Başlık: Ök: esnafa 92 milyar, ihracata 65 milyar lira" style="min-height:60px"></textarea>
   <div id="kKat"></div>
   <input id="kKisi" placeholder="Kişi adı (fotoğraf yoksa arşivden bulunur)">
@@ -342,6 +353,7 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
   <div class="m" id="kDurum" style="margin:8px 0"></div>
   <img id="kOnizle" style="width:100%;border-radius:12px;display:none">
   <div class="row" id="kButon" style="display:none;margin-top:8px"><button id="kTg">Telegram'a gönder</button><a class="b" id="kIndir" download="kapak.jpg" style="text-decoration:none">İndir</a></div>
+  </details>
 </div>
 
 <div class="pg" id="p-akademi"><div class="hd"><span class="rz"><i class="ti ti-school"></i></span><div style="flex:1"><p class="t1">Metropol Akademi</p><p class="t2">metropolacademy.vercel.app</p></div></div>
@@ -551,7 +563,7 @@ async function cihazYukle() { const { data } = await sb.from('cihaz').select('*'
 async function komutlariYukle() {
   let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not').order('id', { ascending: false }).limit(8);
   (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
-  const ad = { claude: 'Claude', indir: 'İndir', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat' };
+  const ad = { claude: 'Claude', indir: 'İndir', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat' };
   const dn = { bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
   $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad[k.tur] || k.tur)}</b><span><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
     ${k.veri && (k.veri.metin || k.veri.url || k.veri.manset || k.veri.baslik || k.veri.not) ? `<div class="m kl">${esc(k.veri.metin || k.veri.url || k.veri.not || k.veri.manset || k.veri.baslik)}</div>` : ''}
@@ -571,7 +583,7 @@ let veri = {};
 async function veriYukle() { const { data } = await sb.from('veri').select('*'); (data || []).forEach(v => veri[v.anahtar] = v.deger); veriCiz(); }
 const durumAd = { yayinda: '🟢 Yayında', yayinda_bildir: '🟢 Yayında', beklemede: '⏸ Pasif', duzeltme: '✏️ Revizede', hazirlaniyor: '⏳ Hazırlanıyor', foto_bekliyor: '📷 Foto bekliyor', foto_geldi: '📷 Foto geldi', gonderilecek: '⏳ Onay', onay_bekliyor: '⏳ Onay' };
 function veriCiz() {
-  const v = veri.videolar || [], h = veri.haberler || [], r = veri.reklamlar;
+  const v = veri.videolar || [], h = veri.haberler || [], r = veri.reklamlar; fotoBekleyenCiz();
   $('kVideo').textContent = v.length ? `${v.length} onay bekliyor` : 'Onay bekleyen yok';
   $('kHaber').textContent = `${h.filter(x => /yayinda/.test(x.durum)).length} yayında · ${h.length} kayıt`;
   $('videoListe').innerHTML = v.map(x => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.ad)}</b><span class="st ${x.durum === 'bekliyor' ? 'bekliyor' : 'hata'}">${x.durum === 'bekliyor' ? 'onay bekliyor' : esc(x.durum)}</span></div>
@@ -751,6 +763,27 @@ $('yBas').onclick = () => {
 };
 $('yBit').onclick = () => { if (!confirm('Tüm platformlarda yayın kapatılsın mı?')) return; komut('canli_bitir', {}, 'yayin'); $('yNot').textContent = 'Kapatma komutu gönderildi…'; };
 yayinCiz();
+
+// Fotoğraf bekleyen haberler (site + Telegram botu ortak)
+let fbGonderiliyor = {};
+function fotoBekleyenCiz() {
+  const h = (veri.haberler || []).filter(x => /foto_bekliyor|foto_geldi/.test(x.durum) || fbGonderiliyor[x.id]);
+  $('fotoBekleyen').innerHTML = h.map(x => { const geldi = x.durum === 'foto_geldi' || fbGonderiliyor[x.id];
+    return `<div class="cd fb${geldi ? ' geldi' : ''}"><div class="hb">${x.resim ? `<img src="${esc(x.resim)}" alt="">` : '<div class="fbYok"><i class="ti ti-photo-off"></i></div>'}<div style="flex:1;min-width:0">
+      <b style="font-size:14px">${esc(x.manset)}</b><div class="m">${esc(x.kategori || '')} · ${saat(x.zaman)} · ${geldi ? '📷 Fotoğraf geldi, kapak hazırlanıyor' : '⏸ Pasif · fotoğraf bekliyor'}</div></div></div>
+      ${geldi ? '' : `<label class="b bg fbBtn"><i class="ti ti-camera-plus"></i> Fotoğraf gönder<input type="file" accept="image/*" style="display:none" onchange="fotoGonder('${esc(x.id)}',this)"></label>`}</div>`; }).join('')
+    || '<div class="cd m" style="text-align:center"><i class="ti ti-circle-check" style="color:#22a447"></i> Fotoğraf bekleyen haber yok.</div>';
+  const n = (veri.haberler || []).filter(x => x.durum === 'foto_bekliyor').length;
+  const nb = document.querySelector('.nv[data-p="kapak"]'); if (nb) nb.dataset.rozet = n || '';
+}
+window.fotoGonder = (id, inp) => {
+  const f = inp.files[0]; if (!f) return; const x = (veri.haberler || []).find(h => String(h.id) === String(id)) || {};
+  const img = new Image(); img.onload = () => { const o = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * o; c.height = img.height * o; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    komut('haber_foto', { id, manset: x.manset, kategori: x.kategori, foto: c.toDataURL('image/jpeg', .85) }, 'ofis');
+    fbGonderiliyor[id] = 1; fotoBekleyenCiz(); };
+  img.src = URL.createObjectURL(f);
+};
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
