@@ -51,6 +51,10 @@ select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;borde
 <body>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
+  <div class="g2" id="girisTur" style="margin-bottom:14px">
+    <button data-t="yonetici" class="tur bg">Yönetici girişi</button>
+    <button data-t="personel" class="tur">Personel girişi</button>
+  </div>
   <input id="eposta" type="email" placeholder="E-posta" autocomplete="username">
   <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password">
   <div class="hata" id="girisHata"></div>
@@ -178,12 +182,24 @@ async function rolBul(u) {
   if (y.data) rol = 'yonetici';
   else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { rol = 'personel'; benimCihaz = p.data.cihaz; } }
   if (!rol) { $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
+  if (yeniGiris && rol !== girisTuru) {
+    await sb.auth.signOut(); rol = null; $('uyg').style.display = 'none'; $('giris').style.display = 'block';
+    $('girisHata').textContent = girisTuru === 'yonetici' ? 'Bu hesap yönetici değil. Personel girişini kullan.' : 'Bu hesap yönetici hesabı. Yönetici girişini kullan.';
+    return;
+  }
   document.body.classList.toggle('personel', rol === 'personel');
   $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
   baslat();
 }
 $('bekleCikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+let girisTuru = 'yonetici';
+try { girisTuru = localStorage.getItem('girisTuru') || 'yonetici'; } catch {}
+function turCiz() { document.querySelectorAll('.tur').forEach(b => b.classList.toggle('bg', b.dataset.t === girisTuru)); $('girBtn').textContent = girisTuru === 'yonetici' ? 'Yönetici olarak giriş yap' : 'Personel olarak giriş yap'; }
+document.querySelectorAll('.tur').forEach(b => b.onclick = () => { girisTuru = b.dataset.t; try { localStorage.setItem('girisTuru', girisTuru); } catch {} turCiz(); });
+turCiz();
+let yeniGiris = false;
 $('girBtn').onclick = async () => {
+  yeniGiris = true;
   $('girisHata').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value });
   if (error) $('girisHata').textContent = 'Giriş olmadı: ' + error.message; else oturum();
