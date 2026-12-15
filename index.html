@@ -132,8 +132,7 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 .av{width:34px;height:34px;border-radius:50%;background:#1b2a1f;color:#7bd88f;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-weight:600;font-size:13px;background-size:cover;background-position:center}
 .av.buyuk{width:84px;height:84px;font-size:28px;border:2px solid #22a447}
 .ayk{max-width:560px}.ayk>.cd{margin-bottom:12px}
-.nvAyar{display:none}
-@media (min-width:760px){.nvAyar{display:flex}.ayb{display:none}}
+@media (min-width:760px){.ayb{display:none}}
 body.acik .av{background:#e8f6ec;color:#167a34}
 #p-ana .hd .t1{white-space:nowrap}#selam{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p-canli .yt{margin-bottom:14px}
@@ -246,6 +245,7 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
 .elle summary::-webkit-details-marker{display:none}
 .nv{position:relative}.nv[data-rozet]:not([data-rozet=""]):after{content:attr(data-rozet);position:absolute;top:0;right:22%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8a400;color:#000;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 body.acik .fbYok{background:#fbf4e0}
+@media (max-width:759px){.nav{left:6px;right:6px;padding:5px 3px}.nv{font-size:9.5px;padding:6px 0;letter-spacing:-.01em}.nv i{font-size:20px}}
 </style>
 </head>
 <body>
@@ -419,7 +419,7 @@ body.acik .fbYok{background:#fbf4e0}
 </div></div>
 <nav class="nav">
   <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
-  <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturumlar</button>
+  <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturum</button>
   <button class="nv on" data-p="ana"><i class="ti ti-layout-dashboard"></i>İşler</button>
   <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
@@ -784,6 +784,26 @@ window.fotoGonder = (id, inp) => {
     fbGonderiliyor[id] = 1; fotoBekleyenCiz(); };
   img.src = URL.createObjectURL(f);
 };
+
+// Açılış sesi (tarayıcılar sesi ancak dokunuşla izin verir)
+function acilisSesi() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = new C(), t = a.currentTime;
+    const g = a.createGain(); g.connect(a.destination); g.gain.value = .5;
+    const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .7, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) ** 2;
+    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + .6); f.Q.value = 1.2;
+    const ng = a.createGain(); ng.gain.value = .35; n.buffer = b; n.connect(f).connect(ng).connect(g); n.start(t);
+    const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .5);
+    og.gain.setValueAtTime(.9, t); og.gain.exponentialRampToValueAtTime(.001, t + .7); o.connect(og).connect(g); o.start(t); o.stop(t + .8);
+    [[1046.5, .45], [1568, .62], [2093, .8]].forEach(([hz, d0]) => { const c = a.createOscillator(), cg = a.createGain(); c.frequency.value = hz;
+      cg.gain.setValueAtTime(0, t + d0); cg.gain.linearRampToValueAtTime(.18, t + d0 + .01); cg.gain.exponentialRampToValueAtTime(.001, t + d0 + 1.1); c.connect(cg).connect(g); c.start(t + d0); c.stop(t + d0 + 1.2); });
+    if (a.state === 'suspended') a.resume();
+  } catch {}
+}
+acilisSesi();
+if ($('acilis')) $('acilis').addEventListener('pointerdown', acilisSesi, { once: true });
+document.querySelectorAll('.hd img[src="logo.png"]').forEach(i => { i.style.cursor = 'pointer'; i.addEventListener('click', acilisSesi); });
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
