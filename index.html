@@ -136,7 +136,7 @@ body.acik .pl{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .p
 @media (min-width:760px){.nvAyar{display:flex}.ayb{display:none}}
 body.acik .av{background:#e8f6ec;color:#167a34}
 #p-ana .hd .t1{white-space:nowrap}#selam{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p-ana .yt{margin-bottom:12px}
+#p-canli .yt{margin-bottom:14px}
 .yk2{background:#121212;border:1px solid #2a2a2a;border-radius:18px;padding:16px;max-width:760px}
 .ykUst{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
 .yDurum{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.06em;color:#9a9a9a}
@@ -147,7 +147,7 @@ body.acik .av{background:#e8f6ec;color:#167a34}
 .yk2.canli .yBas{opacity:.45}
 body.acik .yk2{background:#fff;border-color:#dedede}body.acik .pfs{background:#fff;border-color:#dedede}body.acik .pfs.sec{background:color-mix(in srgb,var(--r) 8%,#fff)}
 body.acik .yk2.canli .ySure{color:#151515}
-@media (min-width:760px){#p-ana .yt{max-width:900px}#pcListe2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}#pcListe2>.cd{margin:0}}
+@media (min-width:760px){#p-canli .yt{max-width:1100px}#pcListe2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}#pcListe2>.cd{margin:0}}
 .pf{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
 .pfs{border:1px solid #2a2a2a;background:#161616;border-radius:14px;overflow:hidden;transition:border-color .25s,background .25s}
 .pfs.sec{border-color:var(--r);background:color-mix(in srgb,var(--r) 9%,#161616)}
@@ -192,8 +192,6 @@ body.acik .yk2.canli .ySure{color:#151515}
 
 <div class="pg on" id="p-ana">
   <div class="hd"><img src="logo.png" alt="Metropol TV"><div style="flex:1"><p class="t1">Metropol panel</p><p class="t2" id="selam">Kişisel kontrol merkezi</p></div><button class="ayb" onclick="git('ayar')" aria-label="Ayarlar"><span class="av" id="avKucuk"><i class="ti ti-user"></i></span><i class="ti ti-settings"></i></button></div>
-  <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
-  <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
   <div class="ara"><i class="ti ti-search"></i><input id="ara" type="search" placeholder="Ara: video, haber, reklam, PC, sayfa…" autocomplete="off"></div>
   <div id="araSonuc"></div>
   <span class="pl" id="plOfis"><span class="dt"></span><span>Tuna PC …</span></span>
@@ -231,6 +229,9 @@ body.acik .yk2.canli .ySure{color:#151515}
 </div>
 
 <div class="pg" id="p-canli"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
+  <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
+  <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
+  <div class="yon">
   <div class="yk2" id="ykart">
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
       <div class="m" id="canliDurum" style="text-align:right">Yayın PC kapalı</div></div>
@@ -242,6 +243,7 @@ body.acik .yk2.canli .ySure{color:#151515}
   </div>
   <div class="m" style="margin:18px 0 6px"><i class="ti ti-devices"></i> PC oturumları</div>
   <div id="pcListe2"></div>
+  </div>
 </div>
 <div class="pg" id="p-reklam"><div class="hd"><img src="logo.png" alt=""><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
   <div class="g3"><div class="cd"><div class="n" id="rTur">–</div><div class="m">Tur</div></div><div class="cd"><div class="n" id="rKul">–</div><div class="m">Bu turda girdi</div></div><div class="cd"><div class="n" id="rKal">–</div><div class="m">Sırada</div></div></div>
@@ -309,8 +311,8 @@ body.acik .yk2.canli .ySure{color:#151515}
 
 </div>
 <nav class="nav">
+  <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
   <button class="nv on" data-p="ana"><i class="ti ti-home"></i>Ana</button>
-  <button class="nv yon" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
   <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
   <button class="nv" data-p="akademi"><i class="ti ti-school"></i>Akademi</button>
@@ -331,7 +333,7 @@ function git(sayfa) {
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector('.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
-  sayfa === 'ana' ? canliAc() : canliKapat();
+  sayfa === 'canli' ? canliAc() : canliKapat();
   if (sayfa === 'akademi' && !$('akd').firstChild) $('akd').innerHTML = '<iframe src="https://metropolacademy.vercel.app" title="Metropol Akademi"></iframe>';
 }
 document.querySelectorAll('.nv').forEach(b => b.onclick = () => git(b.dataset.p));
@@ -425,7 +427,7 @@ function durumCiz() {
   const o = cihazlar[benimCihaz], y = cihazlar.yayin, ob = (o && o.bilgi) || {};
   const sa = ob.acik_sn ? Math.floor(ob.acik_sn / 3600) + ' sa' : '';
   $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = `${(o && o.ad) || 'PC'} ${acik(o) ? 'açık · ' + sa : 'kapalı'}`;
-  $('plYayin').className = 'pl' + (acik(y) ? ' on' : ''); $('plYayin').lastElementChild.textContent = acik(y) ? 'Yayın PC açık' : 'Yayın PC kapalı';
+  $('plYayin').className = 'pl yon' + (acik(y) ? ' on' : ''); $('plYayin').lastElementChild.textContent = acik(y) ? 'Yayın PC açık' : 'Yayın PC kapalı';
   const cl = acik(o) && ob.claude;
   $('plClaude').className = 'pl' + (cl ? ' on' : ''); $('plClaude').lastElementChild.textContent = !acik(o) ? 'Claude ulaşılamıyor' : cl ? 'Claude çalışıyor' : 'Claude boşta';
   $('mGonderilen').textContent = ob.bugun_gonderilen ?? '–'; $('mOnay').textContent = ob.onay_bekleyen ?? '–'; $('mSira').textContent = ob.sira ?? '–';
@@ -526,7 +528,7 @@ window.rolVer = async (uid, r) => {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  canliAc(); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } ekranYukle();
+  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
