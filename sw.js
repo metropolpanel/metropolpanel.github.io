@@ -1,4 +1,4 @@
-const K = 'metropol-v50';
+const K = 'metropol-v51';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(a => Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))))));
 self.addEventListener('fetch', e => {
