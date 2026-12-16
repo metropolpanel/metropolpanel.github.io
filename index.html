@@ -353,8 +353,9 @@ body.acik .akH{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,
 @media (max-width:420px){.rkHero{grid-template-columns:1fr;justify-items:start}.rkSay{width:100%}.rkSay div:first-child{border-left:none;padding-left:0}}
 body.acik .rkUst,body.acik .rkHero,body.acik .rkOge{border-color:#e3e6e3}body.acik .rkPos,body.acik .rkCipler span,body.acik .rkEt span,body.acik .rkT{background:#fff;border-color:#e3e6e3;color:#333}body.acik .rkSay div{border-color:#e3e6e3}
 @media (max-width:759px){.sc{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}}
-#p-akademi.on{min-height:calc(100vh - 260px);display:flex;flex-direction:column}#p-akademi .akH{margin:auto;width:100%}
-@media (min-width:760px){#p-akademi.on{min-height:calc(100vh - 120px)}}
+body:has(#p-akademi.on) .sc{padding-bottom:0!important}
+#p-akademi.on{box-sizing:border-box;min-height:calc(100dvh - 14px - env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column}#p-akademi .hd{flex:none}#p-akademi .akH{margin:auto;width:100%}
+@media (min-width:760px){#p-akademi.on{min-height:calc(100dvh - 24px);padding-bottom:44px}}
 </style>
 </head>
 <body>
