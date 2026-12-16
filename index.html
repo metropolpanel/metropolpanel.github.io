@@ -352,6 +352,10 @@ body.acik .rkAt tbody tr:nth-child(odd) td{background:#eef1ee}body.acik .rkAt tb
 .otoBtn{border-color:rgba(55,138,221,.65);background:rgba(55,138,221,.12);color:#7fb6ef}.otoBtn small{color:#8ea3b8}
 body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .iyiS{margin:-4px 0 14px;font-size:15px;color:#aab4ac}.iyiS b{color:#eef2ef;font-weight:700}
+#onzBant{display:none;position:fixed;left:0;right:0;top:0;z-index:310;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;text-align:center;font-size:11.5px;font-weight:600;color:#cfd6d1;background:rgba(20,26,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + env(safe-area-inset-top))}
+.onzT{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:960;padding:12px 18px;border-radius:14px;background:#1b211d;border:1px solid rgba(255,255,255,.12);color:#eef2ef;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:all .3s}
+.onzT.g{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -554,6 +558,7 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 </div>
 
 </div>
+<div id="onzBant"><i class="ti ti-eye"></i> Önizleme modu · Komutlar yakında açılacak</div>
 <div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
 <div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
@@ -677,7 +682,10 @@ $('yeniSifreBtn').onclick = async () => {
 };
 $('cikisBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
+const ONIZLEME = true; // personel için komutlar kapalı (önizleme modu)
+function onizlemeUyar() { const e = document.createElement('div'); e.className = 'onzT'; e.innerHTML = '<i class="ti ti-eye"></i> Önizleme modu · Bu özellik yakında açılacak'; document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('g')); setTimeout(() => { e.classList.remove('g'); setTimeout(() => e.remove(), 400); }, 2600); }
 async function komut(tur, veri = {}, cihaz) {
+  if (ONIZLEME && rol !== 'yonetici') { onizlemeUyar(); return; }
   cihaz = cihaz || benimCihaz;
   const { error } = await sb.from('komut').insert({ tur, veri, cihaz });
   if (error) alert('Gönderilemedi: ' + error.message);
@@ -729,6 +737,7 @@ function montajFormu(k, linkId, gonderId, notId, cihazAl) {
   el('Duzelt').onclick = () => { sifirla(); el('Isim').focus(); };
   el('Emin').onclick = () => { el('Sor').style.display = 'none'; $(gonderId).style.display = 'flex'; };
   $(gonderId).onclick = () => {
+    if (ONIZLEME && rol !== 'yonetici') return onizlemeUyar();
     const c = cihazAl(), u = $(linkId).value.trim(), isim = el('Isim').value.trim(), unvan = el('Unvan').value.trim();
     komut('indir', { url: u, montaj: true, isim, unvan }, c);
     [linkId, k + 'Isim', k + 'Unvan'].forEach(i => $(i).value = ''); sifirla();
