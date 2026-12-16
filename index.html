@@ -428,6 +428,22 @@ body.olarakgor #ogCik2{display:flex;align-items:center;gap:8px}
 .sesS{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8;min-width:30px;text-align:right}
 .don{animation:don 1s linear infinite;display:inline-block}
 body.acik #sbKayit{background:#f3f5f3;border-color:#dfe3df}body.acik .sesP{background:rgba(0,0,0,.08)}body.acik .sesC::before{background:rgba(0,0,0,.15)}body.acik .sesI{background:#1a7a3c}body.acik .sbM.ben .sesI{background:#fff}
+.sbM{position:relative}.sbOk{position:absolute;left:-30px;top:50%;transform:translateY(-50%) scale(.6);opacity:0;font-size:18px;color:#7bd88f;transition:.15s}
+.sbM.hazir .sbOk{opacity:1;transform:translateY(-50%) scale(1)}
+.sbB{position:relative}
+.sbYn{display:none;position:absolute;top:50%;transform:translateY(-50%);right:-38px;width:30px;height:30px;padding:0;border-radius:50%;font-size:15px;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:none;color:#9aa49c}
+.sbM.ben .sbYn{right:auto;left:-38px}
+@media(hover:hover){.sbM:hover .sbYn{display:flex}}
+.sbAl{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px;padding:6px 10px;border-left:3px solid #7bd88f;border-radius:8px;background:rgba(0,0,0,.22);cursor:pointer;max-width:100%}
+.sbAl b{font-size:12px;color:#7bd88f}.sbAl span{font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbM.ben .sbAl{border-left-color:#c8f0d3;background:rgba(0,0,0,.2)}.sbM.ben .sbAl b{color:#c8f0d3}
+.sbM.vurgu .sbB{animation:vrg 1.4s}@keyframes vrg{0%,40%{box-shadow:0 0 0 3px rgba(123,216,143,.6)}100%{box-shadow:none}}
+#sbYanit{display:none;align-items:center;gap:10px;padding:8px 12px 8px 16px;border-top:1px solid rgba(255,255,255,.07);background:#101411}
+#sb.ic.yanit #sbYanit{display:flex}#sbYanit>i{color:#7bd88f;font-size:18px}
+.ynO{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:10px;border-left:3px solid #7bd88f}.ynO b{font-size:12.5px;color:#7bd88f}.ynO span{font-size:13px;color:#aab3ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ynX{width:32px;height:32px;padding:0;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#sb.yanit #sbForm{border-top:none}
+body.acik #sbYanit{background:#f6f8f6;border-color:#e3e6e3}body.acik .sbAl{background:rgba(0,0,0,.05)}body.acik .sbAl b,body.acik .ynO b{color:#1a7a3c}body.acik .sbM.ben .sbAl{background:rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
@@ -660,6 +676,7 @@ body.acik #sbKayit{background:#f3f5f3;border-color:#dfe3df}body.acik .sesP{backg
   <div class="sbUst"><button id="sbGeri" class="sbIk" aria-label="Geri"><i class="ti ti-chevron-left"></i></button><div class="sbBas"><b id="sbBaslik">Ekip</b><span id="sbAlt" class="m"></span></div><button id="sbKapat" class="sbIk" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div id="sbListe" class="sbGovde"></div>
   <div id="sbSohbet" class="sbGovde"><div id="sbMesajlar"></div></div>
+  <div id="sbYanit"><i class="ti ti-arrow-back-up"></i><div class="ynO"><b id="ynKim"></b><span id="ynMetin"></span></div><button type="button" id="ynX" aria-label="Yanıtı iptal et"><i class="ti ti-x"></i></button></div>
   <form id="sbForm"><textarea id="sbYaz" rows="1" placeholder="Mesaj yaz…" maxlength="2000"></textarea><button id="sbGonder" class="bg" aria-label="Gönder"><i class="ti ti-send"></i></button><button type="button" id="sbMik" class="bg" aria-label="Sesli mesaj (basılı tut)"><i class="ti ti-microphone"></i></button><div id="sbKayit"><span class="kyN"></span><b id="kySure">0:00</b><span class="m" id="kyIpucu">Bırak: gönder · sola kaydır: iptal</span></div></form>
 </div></div>
 <div id="bld"><div class="dyK"><div class="dyU"><i class="ti ti-bell"></i> Bildirimler</div><div class="dyM" id="bldM" style="font-size:15.5px">Duyurular telefonunun üstüne bildirim olarak gelsin mi?</div><div class="g2" style="margin-top:14px"><button id="bldSonra">Sonra</button><button class="bg" id="bldAc">Bildirimleri aç</button></div></div></div>
@@ -1403,14 +1420,14 @@ async function kayitGonder() {
   if (kyAkis) kyAkis.getTracks().forEach(t => t.stop()); kyAkis = null; kyRec = null;
   if (kyIptal || sure < 1 || !kyParca.length) { if (!kyIptal && sure < 1) onizlemeToast('Göndermek için basılı tut'); return; }
   const hedef = sbAcik;
-  const gecici = { id: -Date.now(), gonderen: benimId, alici: hedef === 'genel' ? null : hedef, metin: '🎤 Sesli mesaj', tur: 'ses', dosya: '', sure, zaman: new Date().toISOString() };
+  const gecici = { id: -Date.now(), gonderen: benimId, alici: hedef === 'genel' ? null : hedef, metin: '🎤 Sesli mesaj', tur: 'ses', dosya: '', sure, zaman: new Date().toISOString(), yanit_id: yanitId }; yanitIptal();
   sbMesaj.push(gecici); sohbetCiz();
   const ev = await evrenselSes(new Blob(kyParca, { type: tip })), yol = `${benimId}/${Date.now()}.${ev.uz}`;
   const up = await sb.storage.from('sesli').upload(yol, ev.blob, { contentType: ev.tip });
   if (!up.error) sesUrl[yol] = URL.createObjectURL(ev.blob);
   sbMesaj = sbMesaj.filter(m => m.id !== gecici.id);
   if (up.error) { sohbetCiz(); return alert('Sesli mesaj yüklenemedi: ' + up.error.message); }
-  const { data, error } = await sb.from('mesaj').insert({ metin: '🎤 Sesli mesaj', tur: 'ses', dosya: yol, sure, alici: gecici.alici }).select('id,gonderen,alici,metin,zaman,tur,dosya,sure').single();
+  const { data, error } = await sb.from('mesaj').insert({ metin: '🎤 Sesli mesaj', tur: 'ses', dosya: yol, sure, alici: gecici.alici, yanit_id: gecici.yanit_id }).select('id,gonderen,alici,metin,zaman,tur,dosya,sure,yanit_id').single();
   if (error) { sohbetCiz(); return alert('Gönderilemedi: ' + error.message); }
   if (!sbMesaj.some(m => m.id === data.id)) sbMesaj.push(data); sohbetCiz();
   sb.functions.invoke('bildir', { body: { tur: 'mesaj', mesaj_id: data.id } }).catch(() => {});
@@ -1424,6 +1441,26 @@ mik.addEventListener('pointerup', mikBirak); mik.addEventListener('pointercancel
 mik.addEventListener('contextmenu', e => e.preventDefault());
 const sbDurum = () => $('sbForm').classList.toggle('yaziyor', !!$('sbYaz').value.trim());
 $('sbYaz').addEventListener('input', sbDurum);
+
+// ===== Mesaja yanıt =====
+let yanitId = null;
+const ozetMesaj = m => m.tur === 'ses' ? `🎤 Sesli mesaj · ${sureYaz(m.sure || 0)}` : (m.metin.length > 90 ? m.metin.slice(0, 88) + '…' : m.metin);
+window.yanitla = id => { const m = sbMesaj.find(x => x.id === id); if (!m) return; yanitId = id;
+  $('ynKim').textContent = m.gonderen === benimId ? 'Kendine yanıt' : sbAd(m.gonderen); $('ynMetin').textContent = ozetMesaj(m);
+  $('sb').classList.add('yanit'); if (navigator.vibrate) navigator.vibrate(15); $('sbYaz').focus(); };
+function yanitIptal() { yanitId = null; $('sb').classList.remove('yanit'); }
+$('ynX').onclick = yanitIptal;
+window.mesajaGit = id => { const e = document.querySelector(`#sbMesajlar .sbM[data-id="${id}"]`); if (!e) return; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); e.classList.remove('vurgu'); void e.offsetWidth; e.classList.add('vurgu'); };
+// Kaydırarak yanıt (dokunmatik)
+(() => { const L = $('sbMesajlar'); let el = null, x0 = 0, y0 = 0, dx = 0, yon = null;
+  L.addEventListener('touchstart', e => { const m = e.target.closest('.sbM'); if (!m || +m.dataset.id < 0 || e.target.closest('.sesC,.sesP')) return; el = m; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; yon = null; }, { passive: true });
+  L.addEventListener('touchmove', e => { if (!el) return; const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
+    if (!yon) { if (Math.abs(x) < 8 && Math.abs(y) < 8) return; yon = Math.abs(x) > Math.abs(y) && x > 0 ? 'x' : 'y'; }
+    if (yon !== 'x') { el = null; return; } dx = Math.max(0, Math.min(80, x)); el.style.transform = `translateX(${dx}px)`; el.classList.toggle('hazir', dx > 55); }, { passive: true });
+  const bit = () => { if (!el) return; const m = el; el = null; m.style.transition = 'transform .2s'; m.style.transform = ''; m.classList.remove('hazir'); setTimeout(() => m.style.transition = '', 220); if (dx > 55) yanitla(+m.dataset.id); };
+  L.addEventListener('touchend', bit); L.addEventListener('touchcancel', bit);
+  L.addEventListener('dblclick', e => { const m = e.target.closest('.sbM'); if (m && +m.dataset.id > 0 && !e.target.closest('.sesO')) yanitla(+m.dataset.id); });
+})();
 // ===== Ekip sohbeti =====
 let ekip = [], ekipMap = {}, sbAcik = null, sbOkuma = {}, sbMesaj = [];
 const sbAd = id => id === 'genel' ? 'Ekip odası' : (ekipMap[id] || {}).ad || 'Üye';
@@ -1435,7 +1472,7 @@ function gorulme(e) { if (cevrimici(e)) return 'Çevrimiçi'; if (!e || !e.son_g
   return dk < 60 ? `${dk} dk önce` : dk < 1440 ? `Bugün ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }
 const sohbetAnahtar = m => m.alici ? (m.gonderen === benimId ? m.alici : m.gonderen) : 'genel';
 async function ekipYukle() {
-  const [e, o, m] = await Promise.all([sb.rpc('ekip_listesi'), sb.from('mesaj_okuma').select('sohbet,son'), sb.from('mesaj').select('id,gonderen,alici,metin,zaman,tur,dosya,sure').order('zaman', { ascending: false }).limit(400)]);
+  const [e, o, m] = await Promise.all([sb.rpc('ekip_listesi'), sb.from('mesaj_okuma').select('sohbet,son'), sb.from('mesaj').select('id,gonderen,alici,metin,zaman,tur,dosya,sure,yanit_id').order('zaman', { ascending: false }).limit(400)]);
   ekip = e.data || []; ekipMap = Object.fromEntries(ekip.map(x => [x.uid, x])); sbOkuma = Object.fromEntries((o.data || []).map(x => [x.sohbet, x.son]));
   sbMesaj = (m.data || []).reverse(); sbCiz();
 }
@@ -1460,12 +1497,14 @@ function sohbetCiz() {
   $('sbMesajlar').innerHTML = L.length ? L.map(m => { const d = new Date(m.zaman), gun = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }), ben = m.gonderen === benimId;
     let h = ''; if (gun !== onceGun) { h += `<div class="sbGun">${gun === new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) ? 'Bugün' : gun}</div>`; onceGun = gun; onceKim = ''; }
     const isimGoster = k === 'genel' && !ben && onceKim !== m.gonderen; onceKim = m.gonderen;
-    return h + `<div class="sbM ${ben ? 'ben' : ''}">${isimGoster ? `<span class="sbKim">${esc(sbAd(m.gonderen))}</span>` : ''}<span class="sbB">${m.tur === 'ses' ? sesBalon(m) : esc(m.metin)}<i>${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</i></span></div>`; }).join('')
+    const y = m.yanit_id && sbMesaj.find(x => x.id === m.yanit_id);
+    const alinti = m.yanit_id ? `<span class="sbAl" onclick="mesajaGit(${m.yanit_id})"><b>${y ? (y.gonderen === benimId ? 'Sen' : esc(sbAd(y.gonderen))) : 'Mesaj'}</b><span>${y ? esc(ozetMesaj(y)) : 'Silinmiş mesaj'}</span></span>` : '';
+    return h + `<div class="sbM ${ben ? 'ben' : ''}" data-id="${m.id}"><i class="ti ti-arrow-back-up sbOk"></i>${isimGoster ? `<span class="sbKim">${esc(sbAd(m.gonderen))}</span>` : ''}<span class="sbB">${m.id > 0 ? '<button type="button" class="sbYn" aria-label="Yanıtla" onclick="yanitla(+this.closest(\'.sbM\').dataset.id)"><i class="ti ti-arrow-back-up"></i></button>' : ''}${alinti}${m.tur === 'ses' ? sesBalon(m) : esc(m.metin)}<i>${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</i></span></div>`; }).join('')
     : `<div class="sbBos m">${k === 'genel' ? 'Ekip odasına ilk mesajı sen yaz.' : esc(sbAd(k).split(' ')[0]) + ' ile henüz mesajın yok.'}</div>`;
   const g = $('sbSohbet'); g.scrollTop = g.scrollHeight; sesOnHazirla();
 }
 async function okunduIsaretle(k) { sbOkuma[k] = new Date().toISOString(); sbCiz(); await sb.from('mesaj_okuma').upsert({ uid: benimId, sohbet: k, son: sbOkuma[k] }); }
-window.sohbetAc = k => { sbAcik = k; $('sb').classList.add('ic'); sohbetCiz(); okunduIsaretle(k); if (matchMedia('(min-width:760px)').matches) $('sbYaz').focus(); };
+window.sohbetAc = k => { yanitIptal(); sbAcik = k; $('sb').classList.add('ic'); sohbetCiz(); okunduIsaretle(k); if (matchMedia('(min-width:760px)').matches) $('sbYaz').focus(); };
 function sbAc(k) { if (olarakGor) return; $('sb').classList.add('acik'); document.body.classList.add('sbVar'); sbAcik = null; $('sb').classList.remove('ic'); sbCiz(); ekipYukle(); if (k) sohbetAc(k); }
 function sbKapat() { $('sb').classList.remove('acik', 'ic'); document.body.classList.remove('sbVar'); sbAcik = null; }
 $('sbBtn').onclick = () => sbAc(); $('sbKapat').onclick = sbKapat;
@@ -1473,9 +1512,9 @@ $('sbGeri').onclick = () => { if (sbAcik) { sbAcik = null; $('sb').classList.rem
 $('sbYaz').addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; });
 $('sbYaz').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('sbForm').requestSubmit(); } });
 $('sbForm').onsubmit = async e => { e.preventDefault(); const metin = $('sbYaz').value.trim(); if (!metin || !sbAcik) return;
-  $('sbYaz').value = ''; $('sbYaz').style.height = 'auto'; sbDurum();
-  const { data, error } = await sb.from('mesaj').insert({ metin, alici: sbAcik === 'genel' ? null : sbAcik }).select('id,gonderen,alici,metin,zaman,tur,dosya,sure').single();
-  if (error) { $('sbYaz').value = metin; return alert('Gönderilemedi: ' + error.message); }
+  $('sbYaz').value = ''; $('sbYaz').style.height = 'auto'; sbDurum(); const yId = yanitId; yanitIptal();
+  const { data, error } = await sb.from('mesaj').insert({ metin, alici: sbAcik === 'genel' ? null : sbAcik, yanit_id: yId }).select('id,gonderen,alici,metin,zaman,tur,dosya,sure,yanit_id').single();
+  if (error) { $('sbYaz').value = metin; sbDurum(); if (yId) yanitla(yId); return alert('Gönderilemedi: ' + error.message); }
   if (!sbMesaj.some(m => m.id === data.id)) sbMesaj.push(data); sohbetCiz();
   sb.functions.invoke('bildir', { body: { tur: 'mesaj', mesaj_id: data.id } }).catch(() => {}); };
 function sohbetBaslat() {
