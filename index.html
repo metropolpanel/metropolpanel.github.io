@@ -432,9 +432,22 @@ body.acik .lKart span{color:#4b5b50}
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div id="pcdEkran" class="pcdE"></div>
   <div class="g3" id="pcdBtn" style="margin:10px 0"></div>
-  <div class="m pcdT">Bu PC'ye link gönder</div>
-  <div class="row"><input id="pcdLink" placeholder="SendGB, Drive, WeTransfer linki" style="margin:0"><button class="bg" id="pcdIndir" style="flex:0 0 52px"><i class="ti ti-download"></i></button></div>
-  <label class="m" style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><input type="checkbox" id="pcdMontaj" checked style="width:auto;margin:0"> İnince montaja başla</label>
+  <div class="m pcdT">Bu PC'de uzaktan montaj</div>
+  <div class="m adim">1 · Röportaj linki</div>
+  <input id="pcdLink" placeholder="SendGB, Drive veya WeTransfer linki" inputmode="url">
+  <div class="m adim">2 · Röportajdaki kişi</div>
+  <input id="uIsim" placeholder="İsim soyisim (örn. Ahmet Yılmaz)">
+  <input id="uUnvan" placeholder="Ünvan (örn. Denizli Ticaret Odası Başkanı)">
+  <div class="hata" id="uHata"></div>
+  <button class="bg" id="uDevam">Devam</button>
+  <div id="uOnay" class="lOnay" style="display:none">
+    <div class="m adim">3 · Kontrol et</div>
+    <div class="lKart"><div class="m">KJ'de yazacak:</div><b id="uOIsim"></b><span id="uOUnvan"></span></div>
+    <div style="font-weight:600;margin:10px 0">İsim ve ünvan doğru mu, emin misin?</div>
+    <div class="g2" id="uSor"><button id="uDuzelt"><i class="ti ti-pencil"></i> Düzelt</button><button class="bg" id="uEmin"><i class="ti ti-check"></i> Eminim</button></div>
+    <button class="lGonder" id="pcdIndir"><i class="ti ti-send"></i> Gönder · montaja başla</button>
+  </div>
+  <div style="height:14px"></div>
   <div class="m pcdT">Bu PC'deki Claude'a yaz</div>
   <textarea id="pcdYazi" placeholder="Örn: masaüstündeki röportajı montajla" style="min-height:64px"></textarea>
   <button class="bg" id="pcdGonder">Gönder</button>
@@ -555,7 +568,7 @@ function pcCiz() {
 }
 // PC detay paneli (Oturumlar)
 let seciliPc = null, pcYenileZ = null;
-window.pcAc = id => { seciliPc = id; $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
+window.pcAc = id => { seciliPc = id; if (typeof pSifirla === 'function') { pSifirla(); ['pcdLink', 'uIsim', 'uUnvan'].forEach(i => $(i).value = ''); $('pcdNot').textContent = ''; } $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
   clearInterval(pcYenileZ); pcYenileZ = setInterval(() => seciliPc && acikMi(cihazlar[seciliPc]) && !document.hidden && komut('ekran', {}, seciliPc), 10000); };
 window.pcKapa = () => { seciliPc = null; $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
 function pcDetayCiz() {
@@ -566,27 +579,29 @@ function pcDetayCiz() {
   $('pcdBtn').innerHTML = a ? `<button onclick="pcEkran('${id}')"><i class="ti ti-refresh"></i> Ekran</button><button onclick="pcYeniden('${id}','${ad}')"><i class="ti ti-rotate-clockwise"></i> Yeniden</button><button class="br" onclick="pcKapat('${id}','${ad}')"><i class="ti ti-power"></i> Kapat</button>`
     : `<button class="bg" onclick="komut('ac',{},'${id}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Aç (Wake on LAN)</button>`;
 }
-$('pcdIndir').onclick = () => { const u = $('pcdLink').value.trim(); if (!/^https?:\/\//.test(u)) return alert('Geçerli bir link yapıştır');
-  komut('indir', { url: u, montaj: $('pcdMontaj').checked }, seciliPc); $('pcdLink').value = ''; $('pcdNot').textContent = 'Link ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
 $('pcdGonder').onclick = () => { const t = $('pcdYazi').value.trim(); if (!t) return; komut('claude', { metin: t }, seciliPc); $('pcdYazi').value = ''; $('pcdNot').textContent = 'Komut ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
-const lSifirla = () => { $('lOnay').style.display = 'none'; $('lDevam').style.display = ''; $('lSor').style.display = ''; $('indirBtn').style.display = 'none'; };
-['link', 'lIsim', 'lUnvan'].forEach(i => $(i).addEventListener('input', () => { $('lHata').textContent = ''; lSifirla(); }));
-$('lDevam').onclick = () => {
-  const u = $('link').value.trim(), is = $('lIsim').value.trim(), un = $('lUnvan').value.trim();
-  if (!/^https?:\/\//.test(u)) return $('lHata').textContent = 'Geçerli bir link yapıştır.';
-  if (!is) return $('lHata').textContent = 'Röportajdaki kişinin isim soyismini yaz.';
-  if (!un) return $('lHata').textContent = 'Ünvanını yaz.';
-  $('lOIsim').textContent = is; $('lOUnvan').textContent = un;
-  $('lDevam').style.display = 'none'; $('lOnay').style.display = 'block'; $('lNot').textContent = '';
-};
-$('lDuzelt').onclick = () => { lSifirla(); $('lIsim').focus(); };
-$('lEmin').onclick = () => { $('lSor').style.display = 'none'; $('indirBtn').style.display = 'flex'; };
-$('indirBtn').onclick = () => {
-  const u = $('link').value.trim(), isim = $('lIsim').value.trim(), unvan = $('lUnvan').value.trim();
-  komut('indir', { url: u, montaj: true, isim, unvan });
-  ['link', 'lIsim', 'lUnvan'].forEach(i => $(i).value = ''); lSifirla();
-  $('lNot').innerHTML = `<span class="pcAcik"><i class="ti ti-circle-check"></i> Gönderildi.</span> ${esc((cihazlar[benimCihaz] || {}).ad || 'PC')} indirip montaja başlayacak: ${esc(isim)} · ${esc(unvan)}`;
-};
+function montajFormu(k, linkId, gonderId, notId, cihazAl) {
+  const el = x => $(k + x), sifirla = () => { el('Onay').style.display = 'none'; el('Devam').style.display = ''; el('Sor').style.display = ''; $(gonderId).style.display = 'none'; };
+  [linkId, k + 'Isim', k + 'Unvan'].forEach(i => $(i).addEventListener('input', () => { el('Hata').textContent = ''; sifirla(); }));
+  el('Devam').onclick = () => {
+    const u = $(linkId).value.trim(), is = el('Isim').value.trim(), un = el('Unvan').value.trim();
+    if (!/^https?:\/\//.test(u)) return el('Hata').textContent = 'Geçerli bir link yapıştır.';
+    if (!is) return el('Hata').textContent = 'Röportajdaki kişinin isim soyismini yaz.';
+    if (!un) return el('Hata').textContent = 'Ünvanını yaz.';
+    el('OIsim').textContent = is; el('OUnvan').textContent = un; el('Devam').style.display = 'none'; el('Onay').style.display = 'block'; $(notId).textContent = '';
+  };
+  el('Duzelt').onclick = () => { sifirla(); el('Isim').focus(); };
+  el('Emin').onclick = () => { el('Sor').style.display = 'none'; $(gonderId).style.display = 'flex'; };
+  $(gonderId).onclick = () => {
+    const c = cihazAl(), u = $(linkId).value.trim(), isim = el('Isim').value.trim(), unvan = el('Unvan').value.trim();
+    komut('indir', { url: u, montaj: true, isim, unvan }, c);
+    [linkId, k + 'Isim', k + 'Unvan'].forEach(i => $(i).value = ''); sifirla();
+    $(notId).innerHTML = `<span class="pcAcik"><i class="ti ti-circle-check"></i> Gönderildi.</span> ${esc((cihazlar[c] || {}).ad || c)} indirip montaja başlayacak: ${esc(isim)} · ${esc(unvan)}`;
+  };
+  return sifirla;
+}
+montajFormu('l', 'link', 'indirBtn', 'lNot', () => benimCihaz);
+const pSifirla = montajFormu('u', 'pcdLink', 'pcdIndir', 'pcdNot', () => seciliPc);
 
 function durumCiz() {
   const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
