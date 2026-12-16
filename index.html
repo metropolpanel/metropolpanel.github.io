@@ -370,7 +370,7 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
       <div class="m" id="canliDurum" style="text-align:right">Yayın PC kapalı</div></div>
     <input id="yBaslik" placeholder="Yayın başlığı (örn. Denizli ekonomi gündemi)">
-    <button class="otoBtn" id="yOto"><i class="ti ti-wand"></i> Anahtarları otomatik al <small>Facebook · LinkedIn · Instagram</small></button>
+    <button class="otoBtn" id="yOto"><i class="ti ti-wand"></i> Anahtarları otomatik al <small>Facebook · LinkedIn</small></button>
     <a class="ssb" href="https://socialsmart.tv/login.php" target="_blank" rel="noopener">
       <span class="isik"></span><span class="ssb-ic"><i class="ti ti-brand-youtube"></i></span>
       <span class="ssb-y"><b>Social Smart YouTube</b><small>vMix → YouTube · giriş yap</small></span>
@@ -387,7 +387,7 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
   <div class="vlc" id="vlc">
     <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
     <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
-    <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (http://…/.m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
+    <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (rtmp://… veya …m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
   </div>
   <div id="pcListe2"></div>
 </div>
@@ -867,7 +867,7 @@ const LINKSIZ = { socialsmart: 1 };
 let pfSecili = []; try { pfSecili = JSON.parse(localStorage.getItem('pfSecili')) || pfSecili; } catch {}
 let yBaslangic = null, ySayac = null;
 let pfLink = {}, pfZ = {};
-const OTO = { facebook: 1, linkedin: 1, instagram: 1 };
+const OTO = { facebook: 1, linkedin: 1 };
 const pfDolu = k => pfLink[k] && (pfLink[k].sunucu || pfLink[k].anahtar);
 const pfKaydet = () => { try { localStorage.setItem('pfSecili', JSON.stringify(pfSecili)); } catch {} };
 window.pfLinkYaz = (k, alan, v) => { pfLink[k] = { ...(pfLink[k] || {}), [alan]: v }; yayinCiz(); clearTimeout(pfZ[k]);
@@ -1038,17 +1038,27 @@ piyasaYukle(); setInterval(piyasaYukle, 120000);
 
 // VLC yayını (Oturum sekmesi, canlı başlayınca otomatik)
 let vlcAdres = '', vlcHls = null, vlcAcik = false;
+function vlcAdaylar(a) {
+  const m = a.match(/^rtmps?:\/\/([^\/:]+)(?::\d+)?\/(.+)$/i);
+  if (!m) return [a];
+  const [, h, yol] = m; return [`https://${h}/${yol}/playlist.m3u8`, `https://${h}:8443/${yol}/playlist.m3u8`, `https://${h}:1935/${yol}/playlist.m3u8`, `https://${h}/hls/${yol.split('/').pop()}.m3u8`];
+}
 function vlcBaslat() {
-  if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block'; $('vlcDurum').textContent = 'Oynatılıyor';
-  if (/\.m3u8(\?|$)/i.test(vlcAdres) && window.Hls && Hls.isSupported()) { vlcHls = new Hls({ liveSyncDurationCount: 2 }); vlcHls.loadSource(vlcAdres); vlcHls.attachMedia(v);
-    vlcHls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) $('vlcDurum').textContent = 'Yayına bağlanılamadı'; }); }
-  else v.src = vlcAdres;
-  v.play().catch(() => {});
+  if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block';
+  const ad = vlcAdaylar(vlcAdres); let n = 0;
+  const dene = () => {
+    if (!vlcAcik) return; if (n >= ad.length) { $('vlcDurum').textContent = 'Yayına bağlanılamadı (HLS adresi bulunamadı)'; return; }
+    const u = ad[n++]; $('vlcDurum').textContent = 'Bağlanıyor…'; if (vlcHls) { vlcHls.destroy(); vlcHls = null; }
+    if (/\.m3u8(\?|$)/i.test(u) && window.Hls && Hls.isSupported()) { vlcHls = new Hls({ liveSyncDurationCount: 2, manifestLoadingMaxRetry: 1 }); vlcHls.loadSource(u); vlcHls.attachMedia(v);
+      vlcHls.on(Hls.Events.MANIFEST_PARSED, () => { $('vlcDurum').textContent = 'Oynatılıyor'; v.play().catch(() => {}); });
+      vlcHls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) dene(); }); }
+    else { v.src = u; v.onerror = dene; v.onloadeddata = () => { $('vlcDurum').textContent = 'Oynatılıyor'; }; v.play().catch(() => {}); }
+  };
+  dene();
 }
 function vlcDurdur() { if (!vlcAcik) return; vlcAcik = false; if (vlcHls) { vlcHls.destroy(); vlcHls = null; } const v = $('vlcVid'); v.removeAttribute('src'); v.load(); $('vlcEk').style.display = 'none'; $('vlcDurum').textContent = vlcAdres ? 'Canlı başlayınca otomatik açılır' : 'Adres girilmedi'; }
 function vlcKontrol() { const b = (cihazlar.yayin && cihazlar.yayin.bilgi) || {}, canli = Object.values(b.yayin || {}).some(Boolean); if (canli) vlcBaslat(); else if (!vlcElle) vlcDurdur(); }
 let vlcElle = false;
-$('vlcVid').onerror = () => { $('vlcDurum').textContent = 'Bu adres tarayıcıda oynatılamıyor'; };
 $('vlcAyarBtn').onclick = () => { const f = $('vlcForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; $('vlcUrl').value = vlcAdres; };
 $('vlcSes').onclick = () => { const v = $('vlcVid'); v.muted = !v.muted; $('vlcSes').innerHTML = v.muted ? '<i class="ti ti-volume-off"></i>' : '<i class="ti ti-volume"></i>'; };
 $('vlcTest').onclick = () => { vlcAdres = $('vlcUrl').value.trim(); vlcDurdur(); vlcElle = true; vlcBaslat(); };
