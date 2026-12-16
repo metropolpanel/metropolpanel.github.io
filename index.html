@@ -351,6 +351,7 @@ body.acik .rkAt tbody tr:nth-child(odd) td{background:#eef1ee}body.acik .rkAt tb
 .nv[data-p="canli"] i{color:#e5484d}.nv[data-p="canli"].on{background:rgba(229,72,77,.14);color:#ff7b7f}
 .otoBtn{border-color:rgba(55,138,221,.65);background:rgba(55,138,221,.12);color:#7fb6ef}.otoBtn small{color:#8ea3b8}
 body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
+.iyiS{margin:-4px 0 14px;font-size:15px;color:#aab4ac}.iyiS b{color:#eef2ef;font-weight:700}
 </style>
 </head>
 <body>
@@ -421,6 +422,7 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 <div class="pg" id="p-canli"><div class="hd"><span class="rz"><i class="ti ti-broadcast"></i></span><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
   <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
+  <div class="iyiS" id="iyiS"></div>
   <div class="yon">
   <div class="yk2" id="ykart">
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
@@ -1208,6 +1210,7 @@ async function profilYukle() {
   if (data) { $('pAd').value = data.ad || ''; $('pUnvan').value = data.unvan || ''; pFoto = data.foto || null; }
   avatarCiz(data || {});
   if (rol === 'yonetici' && data && data.ad) hosgeldin(data);
+  const ilk = data && data.ad ? data.ad.trim().split(/\s+/)[0] : ''; $('iyiS').innerHTML = ilk ? `İyi seyirler, <b>${esc(ilk)}</b>` : 'İyi seyirler';
 }
 $('pFoto').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
