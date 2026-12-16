@@ -664,7 +664,7 @@ $('unuttumBtn').onclick = async e => {
   e.preventDefault(); const m = $('eposta').value.trim();
   if (!m) { $('girisHata').textContent = 'Önce e-postanı yaz.'; return; }
   const { error } = await sb.auth.resetPasswordForEmail(m, { redirectTo: geri });
-  $('girisHata').textContent = error ? error.message : 'Şifre yenileme linki e-postana gönderildi.';
+  $('girisHata').textContent = (error ? 'Link gönderilemedi. ' : 'Şifre yenileme linki e-postana gönderildi (spam klasörüne de bak). ') + 'Gelmezse yöneticin Ayarlar › Üye yönetimi › Şifre sıfırla ile sana yeni şifre verebilir.';
 };
 sb.auth.onAuthStateChange(ev => {
   if (ev === 'PASSWORD_RECOVERY') { $('uyg').style.display = 'none'; $('giris').style.display = 'block'; $('yeniSifreKutu').style.display = 'block'; }
