@@ -263,6 +263,16 @@ body.acik .lKart span{color:#4b5b50}
 .kAlan img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
 .kZum{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:#9a9a9a;font-size:20px}.kZum input{flex:1;margin:0;padding:0;accent-color:#22a447;background:none;border:none}
 body.acik .kK{background:#fff;border-color:#e2e6e2}
+#piyasa{position:fixed;left:0;right:0;bottom:0;z-index:300;height:calc(30px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#c81e1e;color:#fff;display:flex;align-items:center;overflow:hidden;box-shadow:0 -4px 16px rgba(200,30,30,.35)}
+.pyEt{flex:none;height:30px;display:flex;align-items:center;gap:5px;padding:0 10px;background:#8f1010;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;z-index:2}
+.pyKay{flex:1;overflow:hidden;height:30px;display:flex;align-items:center}
+.pyIz{display:flex;flex:none;width:max-content;white-space:nowrap;animation:pyKay var(--sure,70s) linear infinite}
+.pyIz span{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 18px;font:600 13px/1 Inter,sans-serif;border-right:1px solid rgba(255,255,255,.28)}
+.pyIz b{font-weight:800}.pyIz i{font-style:normal;font-size:11px;opacity:.95}
+@keyframes pyKay{to{transform:translateX(-50%)}}
+.nav{bottom:calc(36px + env(safe-area-inset-bottom))}
+.sc{padding-bottom:140px}
+@media (min-width:760px){#piyasa{left:210px}.nav{bottom:0}.sc{padding-bottom:60px}}
 </style>
 </head>
 <body>
@@ -447,6 +457,7 @@ body.acik .kK{background:#fff;border-color:#e2e6e2}
 </div>
 
 </div>
+<div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span>Piyasa verileri yükleniyor…</span></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div id="pcdEkran" class="pcdE"></div>
@@ -956,6 +967,27 @@ $('kTamam').onclick = () => { const [dw, dh, l, t] = kCiz(), S = 320 / KA, c = d
   const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 320, 320); g.drawImage(kirpI, l * S, t * S, dw * S, dh * S);
   pFoto = c.toDataURL('image/jpeg', .85); $('kirp').classList.remove('acik');
   avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
+
+// Piyasa kayan yazısı (Truncgil, 2 dakikada bir)
+const PY = [['USD', 'DOLAR', 2], ['EUR', 'EURO', 2], ['GBP', 'STERLİN', 2], ['GRA', 'GRAM ALTIN', 0], ['CEYREKALTIN', 'ÇEYREK ALTIN', 0], ['ONS', 'ONS', 0]];
+const pyF = (n, d) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+async function piyasaYukle() {
+  let l = [];
+  try {
+    const j = await (await fetch('https://finans.truncgil.com/v4/today.json', { cache: 'no-store' })).json();
+    l = PY.filter(([k]) => j[k] && j[k].Selling).map(([k, ad, d]) => { const c = Number(j[k].Change) || 0;
+      return `<span><b>${ad}</b> ${pyF(j[k].Selling, d)} <i>${c > 0 ? '▲' : c < 0 ? '▼' : '•'} %${pyF(Math.abs(c), 2)}</i></span>`; });
+  } catch {}
+  if (!l.length) try {
+    const j = await (await fetch('https://open.er-api.com/v6/latest/TRY')).json();
+    l = [['USD', 'DOLAR'], ['EUR', 'EURO'], ['GBP', 'STERLİN']].filter(([k]) => j.rates && j.rates[k]).map(([k, ad]) => `<span><b>${ad}</b> ${pyF(1 / j.rates[k], 2)}</span>`);
+  } catch {}
+  if (!l.length) return;
+  const z = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  l.push(`<span><i>Güncelleme ${z}</i></span>`);
+  const h = l.join(''); $('pyIz').style.setProperty('--sure', Math.max(45, l.length * 11) + 's'); $('pyIz').innerHTML = h + h;
+}
+piyasaYukle(); setInterval(piyasaYukle, 120000);
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
