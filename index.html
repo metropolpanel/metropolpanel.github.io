@@ -267,7 +267,7 @@ body.acik .kK{background:#fff;border-color:#e2e6e2}
 .pyEt{display:none}
 .pyKay{flex:1;height:26px;display:flex;align-items:center;overflow:hidden}
 .pyIz{flex:1;display:flex;justify-content:space-around;align-items:center;white-space:nowrap;padding:0 6px}
-.pyIz span{flex:none;display:inline-flex;align-items:baseline;gap:4px;font:500 11px/1 Inter,sans-serif;color:#8a948c}
+.pyIz span{flex:none;display:inline-flex;align-items:baseline;gap:3px;font:500 11px/1 Inter,sans-serif;color:#8a948c}
 .pyIz b{font-weight:600;font-size:10px;letter-spacing:.04em;color:#6c766e}
 .pyIz em{font-style:normal;font-weight:600;color:#c9d1cb;font-variant-numeric:tabular-nums}
 .pyIz i.d{font-style:normal;font-size:9.5px;font-weight:600}
@@ -1087,20 +1087,22 @@ $('kTamam').onclick = () => { const [dw, dh, l, t] = kCiz(), S = 320 / KA, c = d
   avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
 
 // Piyasa kayan yazısı (Truncgil, 2 dakikada bir)
-const PY = [['USD', 'DOLAR', 2, 'ti-currency-dollar'], ['EUR', 'EURO', 2, 'ti-currency-euro'], ['GBP', 'STERLİN', 2, 'ti-currency-pound'], ['GRA', 'ALTIN', 0, 'ti-coin'], ['CEYREKALTIN', 'ÇEYREK', 0, 'ti-coins']];
+const PY = [['USD', 'DOLAR', 2, 'ti-currency-dollar'], ['EUR', 'EURO', 2, 'ti-currency-euro'], ['GRA', 'ALTIN', 0, 'ti-coin'], ['GBP', 'STERLİN', 2, 'ti-currency-pound'], ['CEYREKALTIN', 'ÇEYREK', 0, 'ti-coins']];
 const pyF = (n, d) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 let pyOnce = {};
 const pyKalem = (ik, ad, deger, c, k) => { const yeni = pyOnce[k] !== undefined && pyOnce[k] !== deger; pyOnce[k] = deger;
-  return `<span class="${yeni ? 'yeni' : ''}${k === 'CEYREKALTIN' || k === 'GBP' ? ' ek' : ''}"><i class="ti ${ik} pi"></i><b>${ad}</b><em>${deger}</em>${c === null ? '' : `<i class="d ${c > 0 ? 'y' : c < 0 ? 'a' : 's'}">${c > 0 ? '▲' : c < 0 ? '▼' : '•'}</i>`}</span>`; };
+  return `<span class="${yeni ? 'yeni' : ''}${k === 'CEYREKALTIN' ? ' ek' : ''}"><i class="ti ${ik} pi"></i><b>${ad}</b><em>${deger}</em>${c === null ? '' : `<i class="d ${c > 0 ? 'y' : c < 0 ? 'a' : 's'}">${c > 0 ? '▲' : c < 0 ? '▼' : '•'}</i>`}</span>`; };
 async function piyasaYukle() {
   let l = [];
   try {
-    const j = await (await fetch('https://finans.truncgil.com/v4/today.json', { cache: 'no-store' })).json();
+    let j = null;
+    try { j = await (await fetch('https://juzziuloxagsrkyfyrvs.supabase.co/functions/v1/piyasa', { cache: 'no-store' })).json(); if (!j || !j.USD) j = null; } catch {}
+    if (!j) j = await (await fetch('https://finans.truncgil.com/v4/today.json', { cache: 'no-store' })).json();
     l = PY.filter(([k]) => j[k] && j[k].Selling).map(([k, ad, d, ik]) => pyKalem(ik, ad, pyF(j[k].Selling, d), Number(j[k].Change) || 0, k));
   } catch {}
   if (!l.length) try {
     const j = await (await fetch('https://open.er-api.com/v6/latest/TRY')).json();
-    l = PY.slice(0, 3).filter(([k]) => j.rates && j.rates[k]).map(([k, ad, d, ik]) => pyKalem(ik, ad, pyF(1 / j.rates[k], 2), null, k));
+    l = PY.filter(([k]) => k !== 'GRA' && k !== 'CEYREKALTIN').filter(([k]) => j.rates && j.rates[k]).map(([k, ad, d, ik]) => pyKalem(ik, ad, pyF(1 / j.rates[k], 2), null, k));
   } catch {}
   if (!l.length) return;
   const z = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
