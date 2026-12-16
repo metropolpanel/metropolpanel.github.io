@@ -1156,7 +1156,8 @@ let hgGosterildi = false;
 function hosgeldin(p) {
   if (hgGosterildi) return; hgGosterildi = true;
   const goster = () => {
-    $('hgU').textContent = p.unvan ? iyelik(p.unvan) : 'Yöneticimiz'; $('hgAd').textContent = p.ad;
+    const yon = rol === 'yonetici'; $('hgU').style.display = yon ? '' : 'none'; $('hgU').textContent = p.unvan ? iyelik(p.unvan) : 'Yöneticimiz'; $('hgAd').textContent = p.ad;
+    document.querySelector('#hosg .hgM').textContent = yon ? 'Merhabalar' : 'Hoş geldiniz';
     $('hgAv').style.backgroundImage = p.foto ? `url(${p.foto})` : ''; $('hgAv').textContent = p.foto ? '' : p.ad.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
     $('hosg').classList.add('acik'); const kapa = () => $('hosg').classList.remove('acik'); $('hosg').onclick = kapa; setTimeout(kapa, 3000);
   };
@@ -1219,7 +1220,7 @@ async function profilYukle() {
   const { data } = await sb.from('profil').select('ad,unvan,foto').eq('uid', benimId).maybeSingle();
   if (data) { $('pAd').value = data.ad || ''; $('pUnvan').value = data.unvan || ''; pFoto = data.foto || null; }
   avatarCiz(data || {});
-  if (rol === 'yonetici' && data && data.ad) hosgeldin(data);
+  if (data && data.ad) hosgeldin(data);
   const ilk = data && data.ad ? data.ad.trim().split(/\s+/)[0] : ''; $('iyiS').innerHTML = ilk ? `İyi seyirler, <b>${esc(ilk)}</b>` : 'İyi seyirler';
 }
 $('pFoto').onchange = e => {
