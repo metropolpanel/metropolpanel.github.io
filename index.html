@@ -263,27 +263,19 @@ body.acik .lKart span{color:#4b5b50}
 .kAlan img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
 .kZum{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:#9a9a9a;font-size:20px}.kZum input{flex:1;margin:0;padding:0;accent-color:#22a447;background:none;border:none}
 body.acik .kK{background:#fff;border-color:#e2e6e2}
-#piyasa{position:fixed;left:0;right:0;bottom:0;z-index:300;height:calc(32px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#e3262f,#a90f17);color:#fff;display:flex;align-items:center;overflow:hidden;box-shadow:0 -6px 22px rgba(200,30,30,.45);border-top:1px solid rgba(255,255,255,.25)}
-#piyasa:before{content:"";position:absolute;inset:0 0 auto 0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent);pointer-events:none}
-#piyasa:after{content:"";position:absolute;top:0;bottom:0;width:120px;left:-140px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:pyIsik 4.5s ease-in-out infinite;pointer-events:none}
-@keyframes pyIsik{0%{left:-140px}55%,100%{left:110%}}
-.pyEt{position:relative;flex:none;height:32px;display:flex;align-items:center;gap:7px;padding:0 12px 0 10px;background:#7a0a10;font:800 11px/1 Inter,sans-serif;letter-spacing:.12em;z-index:2;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);padding-right:20px}
-.pyEt:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:pyNab 1.4s infinite}
-.pyEt i{display:none}
-@keyframes pyNab{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-.pyKay{flex:1;overflow:hidden;height:32px;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.pyIz{display:flex;flex:none;width:max-content;white-space:nowrap;animation:pyKay var(--sure,40s) linear infinite}
-.pyIz span{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 16px;font:600 13px/1 Inter,sans-serif}
-.pyIz span:after{content:"";width:5px;height:5px;margin-left:16px;transform:rotate(45deg);background:rgba(255,255,255,.55)}
-.pyIz .pi{font-size:15px;opacity:.9}
-.pyIz b{font-weight:800;letter-spacing:.03em;font-size:12px;opacity:.92}
-.pyIz em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
-.pyIz i.d{font-style:normal;font:800 10.5px/1 Inter,sans-serif;padding:3px 6px;border-radius:6px;background:#fff}
-.pyIz i.d.y{color:#138a3a}.pyIz i.d.a{color:#b3121b}.pyIz i.d.s{color:#666}
-.pyIz .yeni em{animation:pyYeni 1.2s ease-out}
-@keyframes pyYeni{0%{color:#ffe08a;text-shadow:0 0 10px #ffe08a}100%{color:#fff;text-shadow:none}}
-@keyframes pyKay{to{transform:translateX(-50%)}}
-.nav{bottom:calc(38px + env(safe-area-inset-bottom))}
+#piyasa{position:fixed;left:0;right:0;bottom:0;z-index:300;height:calc(26px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(10,12,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center}
+.pyEt{display:none}
+.pyKay{flex:1;height:26px;display:flex;align-items:center;overflow:hidden}
+.pyIz{flex:1;display:flex;justify-content:space-around;align-items:center;white-space:nowrap;padding:0 6px}
+.pyIz span{flex:none;display:inline-flex;align-items:baseline;gap:4px;font:500 11px/1 Inter,sans-serif;color:#8a948c}
+.pyIz b{font-weight:600;font-size:10px;letter-spacing:.04em;color:#6c766e}
+.pyIz em{font-style:normal;font-weight:600;color:#c9d1cb;font-variant-numeric:tabular-nums}
+.pyIz i.d{font-style:normal;font-size:9.5px;font-weight:600}
+.pyIz i.d.y{color:#4fae6c}.pyIz i.d.a{color:#d0646a}.pyIz i.d.s{color:#777}
+.pyIz .pi,.pyIz .saat{display:none}
+@media (max-width:420px){.pyIz span.ek{display:none}}
+body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body.acik .pyIz em{color:#333}
+.nav{bottom:calc(32px + env(safe-area-inset-bottom))}
 .sc{padding-bottom:140px}
 @media (min-width:760px){#piyasa{left:210px}.nav{bottom:0}.sc{padding-bottom:60px}}
 </style>
@@ -470,7 +462,7 @@ body.acik .kK{background:#fff;border-color:#e2e6e2}
 </div>
 
 </div>
-<div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span>Piyasa verileri yükleniyor…</span></div></div></div>
+<div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div id="pcdEkran" class="pcdE"></div>
@@ -982,11 +974,11 @@ $('kTamam').onclick = () => { const [dw, dh, l, t] = kCiz(), S = 320 / KA, c = d
   avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
 
 // Piyasa kayan yazısı (Truncgil, 2 dakikada bir)
-const PY = [['USD', 'DOLAR', 2, 'ti-currency-dollar'], ['EUR', 'EURO', 2, 'ti-currency-euro'], ['GBP', 'STERLİN', 2, 'ti-currency-pound'], ['GRA', 'GRAM ALTIN', 0, 'ti-coin'], ['CEYREKALTIN', 'ÇEYREK', 0, 'ti-coins'], ['ONS', 'ONS', 0, 'ti-diamond']];
+const PY = [['USD', 'DOLAR', 2, 'ti-currency-dollar'], ['EUR', 'EURO', 2, 'ti-currency-euro'], ['GBP', 'STERLİN', 2, 'ti-currency-pound'], ['GRA', 'ALTIN', 0, 'ti-coin'], ['CEYREKALTIN', 'ÇEYREK', 0, 'ti-coins']];
 const pyF = (n, d) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 let pyOnce = {};
 const pyKalem = (ik, ad, deger, c, k) => { const yeni = pyOnce[k] !== undefined && pyOnce[k] !== deger; pyOnce[k] = deger;
-  return `<span class="${yeni ? 'yeni' : ''}"><i class="ti ${ik} pi"></i><b>${ad}</b><em>${deger}</em>${c === null ? '' : `<i class="d ${c > 0 ? 'y' : c < 0 ? 'a' : 's'}">${c > 0 ? '▲' : c < 0 ? '▼' : '•'} %${pyF(Math.abs(c), 2)}</i>`}</span>`; };
+  return `<span class="${yeni ? 'yeni' : ''}${k === 'CEYREKALTIN' || k === 'GBP' ? ' ek' : ''}"><i class="ti ${ik} pi"></i><b>${ad}</b><em>${deger}</em>${c === null ? '' : `<i class="d ${c > 0 ? 'y' : c < 0 ? 'a' : 's'}">${c > 0 ? '▲' : c < 0 ? '▼' : '•'}</i>`}</span>`; };
 async function piyasaYukle() {
   let l = [];
   try {
@@ -999,8 +991,7 @@ async function piyasaYukle() {
   } catch {}
   if (!l.length) return;
   const z = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  l.push(`<span><i class="ti ti-clock pi"></i><b>${z}</b></span>`);
-  const h = l.join(''); $('pyIz').style.setProperty('--sure', Math.max(24, l.length * 5.5) + 's'); $('pyIz').innerHTML = h + h;
+  $('pyIz').innerHTML = l.join(''); $('piyasa').title = 'Güncelleme ' + z;
 }
 piyasaYukle(); setInterval(piyasaYukle, 120000);
 // Hızlı arama
