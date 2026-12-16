@@ -286,6 +286,15 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .otoBtn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:13px;border-radius:14px;font-weight:700;border:1px dashed rgba(61,220,107,.6);background:rgba(34,164,71,.1);color:#7bd88f}
 .otoBtn small{width:100%;font-weight:500;font-size:11px;color:#8f978f}
 .donen{display:inline-block;animation:don 1s linear infinite}
+.vlc{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px;margin-bottom:12px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));max-width:520px}
+.vlcUst{display:flex;align-items:center;gap:8px}.vlcUst .m{flex:1;font-size:11px}
+.vlcEt{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#ff9f43}
+.vlcAyar{width:34px;height:34px;padding:0;border-radius:10px}
+.vlcEk{position:relative;margin-top:8px;width:min(100%,300px);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.vlcEk video{width:100%;height:100%;display:block;object-fit:contain}
+.vlcCanli{position:absolute;left:8px;top:8px;background:#e5484d;color:#fff;font:800 10px/1 Inter;padding:4px 7px;border-radius:5px;animation:nab 1.2s infinite}
+.vlcSes{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
+.vlcForm{margin-top:8px}
 </style>
 </head>
 <body>
@@ -375,6 +384,11 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
   </div>
 </div>
 <div class="pg" id="p-oturum"><div class="hd"><span class="rz"><i class="ti ti-devices"></i></span><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
+  <div class="vlc" id="vlc">
+    <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
+    <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
+    <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (http://…/.m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
+  </div>
   <div id="pcListe2"></div>
 </div>
 <div class="pg" id="p-reklam"><div class="hd"><span class="rz"><i class="ti ti-ad"></i></span><div><p class="t1">Reklam</p><p class="t2">Reels reklam döngüsü</p></div></div>
@@ -517,6 +531,7 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
   <div class="g2"><button id="kIptal">Vazgeç</button><button class="bg" id="kTamam"><i class="ti ti-check"></i> Kaydet</button></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
 const $ = id => document.getElementById(id);
@@ -843,6 +858,7 @@ function dongu(l) {
 
 
 function canliDurumCiz() {
+  if (typeof vlcKontrol === 'function' && rol === 'yonetici') vlcKontrol();
   const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz();
 }
 // Çoklu canlı yayın
@@ -857,7 +873,7 @@ const pfKaydet = () => { try { localStorage.setItem('pfSecili', JSON.stringify(p
 window.pfLinkYaz = (k, alan, v) => { pfLink[k] = { ...(pfLink[k] || {}), [alan]: v }; yayinCiz(); clearTimeout(pfZ[k]);
   pfZ[k] = setTimeout(() => sb.from('yayin_link').upsert({ platform: k, link: pfLink[k].sunucu || '', anahtar: pfLink[k].anahtar || '', kaynak: 'panel', guncelleme: new Date().toISOString() }), 600); };
 async function pfLinkYukle() { const { data } = await sb.from('yayin_link').select('platform,link,anahtar,kaynak,guncelleme');
-  (data || []).forEach(x => { const once = pfLink[x.platform] || {}; pfLink[x.platform] = { sunucu: x.link, anahtar: x.anahtar, kaynak: x.kaynak, zaman: x.guncelleme };
+  (data || []).forEach(x => { if (x.platform === 'vlc') { if (x.link !== vlcAdres) { vlcAdres = x.link; vlcDurdur(); } vlcKontrol(); return; } const once = pfLink[x.platform] || {}; pfLink[x.platform] = { sunucu: x.link, anahtar: x.anahtar, kaynak: x.kaynak, zaman: x.guncelleme };
     const e = $('pf_' + x.platform); if (!e) return; const [a, b] = e.querySelectorAll('input');
     [[a, x.link], [b, x.anahtar]].forEach(([i, v]) => { if (i && document.activeElement !== i && i.value !== v) { i.value = v; if (x.kaynak === 'yayin_pc') { i.classList.remove('oto'); void i.offsetWidth; i.classList.add('oto'); } } });
     if (x.kaynak === 'yayin_pc' && (once.sunucu !== x.link || once.anahtar !== x.anahtar) && x.link) { $('yNot').innerHTML = `<span class="pcAcik"><i class="ti ti-circle-check"></i> ${esc(x.platform)} anahtarı Yayın PC'den geldi</span>`; } });
@@ -1019,6 +1035,24 @@ async function piyasaYukle() {
   $('pyIz').innerHTML = l.join(''); $('piyasa').title = 'Güncelleme ' + z;
 }
 piyasaYukle(); setInterval(piyasaYukle, 120000);
+
+// VLC yayını (Oturum sekmesi, canlı başlayınca otomatik)
+let vlcAdres = '', vlcHls = null, vlcAcik = false;
+function vlcBaslat() {
+  if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block'; $('vlcDurum').textContent = 'Oynatılıyor';
+  if (/\.m3u8(\?|$)/i.test(vlcAdres) && window.Hls && Hls.isSupported()) { vlcHls = new Hls({ liveSyncDurationCount: 2 }); vlcHls.loadSource(vlcAdres); vlcHls.attachMedia(v);
+    vlcHls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) $('vlcDurum').textContent = 'Yayına bağlanılamadı'; }); }
+  else v.src = vlcAdres;
+  v.play().catch(() => {});
+}
+function vlcDurdur() { if (!vlcAcik) return; vlcAcik = false; if (vlcHls) { vlcHls.destroy(); vlcHls = null; } const v = $('vlcVid'); v.removeAttribute('src'); v.load(); $('vlcEk').style.display = 'none'; $('vlcDurum').textContent = vlcAdres ? 'Canlı başlayınca otomatik açılır' : 'Adres girilmedi'; }
+function vlcKontrol() { const b = (cihazlar.yayin && cihazlar.yayin.bilgi) || {}, canli = Object.values(b.yayin || {}).some(Boolean); if (canli) vlcBaslat(); else if (!vlcElle) vlcDurdur(); }
+let vlcElle = false;
+$('vlcVid').onerror = () => { $('vlcDurum').textContent = 'Bu adres tarayıcıda oynatılamıyor'; };
+$('vlcAyarBtn').onclick = () => { const f = $('vlcForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; $('vlcUrl').value = vlcAdres; };
+$('vlcSes').onclick = () => { const v = $('vlcVid'); v.muted = !v.muted; $('vlcSes').innerHTML = v.muted ? '<i class="ti ti-volume-off"></i>' : '<i class="ti ti-volume"></i>'; };
+$('vlcTest').onclick = () => { vlcAdres = $('vlcUrl').value.trim(); vlcDurdur(); vlcElle = true; vlcBaslat(); };
+$('vlcKaydet').onclick = async () => { vlcAdres = $('vlcUrl').value.trim(); await sb.from('yayin_link').upsert({ platform: 'vlc', link: vlcAdres, anahtar: '', kaynak: 'panel', guncelleme: new Date().toISOString() }); $('vlcForm').style.display = 'none'; vlcDurdur(); vlcKontrol(); $('vlcDurum').textContent = vlcAcik ? 'Oynatılıyor' : 'Kaydedildi · canlı başlayınca açılır'; };
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
