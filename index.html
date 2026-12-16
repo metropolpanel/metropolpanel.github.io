@@ -670,9 +670,12 @@ function baslat() {
 
 // Açılış animasyonu
 $('yz').innerHTML = [...'2027 · YAPAY ZEKÂ DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
-let acilisBitti = false;
-function acilisKapat() { if (acilisBitti) return; acilisBitti = true; const a = $('acilis'); a.classList.add('git'); setTimeout(() => a.remove(), 650); }
-setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat;
+const acilisSablon = $('acilis').outerHTML;
+let acilisBitti = false, acilisZ = null;
+function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
+function acilisBagla() { acilisBitti = false; acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
+acilisBagla();
+window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
 // Tema
 function temaUygula(t) {
   document.body.classList.toggle('acik', t === 'acik');
@@ -691,7 +694,7 @@ addEventListener('touchmove', e => { if (cekY === null) return; cekM = Math.max(
 addEventListener('touchend', async () => {
   if (cekY === null) return; cekY = null; yi.style.transition = 'transform .25s,opacity .25s';
   if (cekM < 130) { yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; return; }
-  yenileniyor = true; yi.style.transform = 'translateY(60px)'; yi.classList.add('don');
+  yenileniyor = true; yi.style.transform = 'translateY(60px)'; yi.classList.add('don'); acilisOynat();
   try { await Promise.all([cihazYukle(), komutlariYukle(), ekranYukle(), ...(rol === 'yonetici' ? [olaylariYukle(), veriYukle(), kapakYukle()] : [])]); kullanicilarYukle(); } catch {}
   setTimeout(() => { yi.classList.remove('don'); yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; yenileniyor = false; }, 400);
 });
@@ -788,7 +791,7 @@ window.fotoGonder = (id, inp) => {
 // Açılış sesi (tarayıcılar sesi ancak dokunuşla izin verir)
 function acilisSesi() {
   try {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = new C(), t = a.currentTime;
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = window._sesC || (window._sesC = new C()); if (a.state === 'suspended') a.resume(); const t = a.currentTime + .02;
     const g = a.createGain(); g.connect(a.destination); g.gain.value = .5;
     const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .7, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) ** 2;
@@ -802,7 +805,7 @@ function acilisSesi() {
   } catch {}
 }
 acilisSesi();
-if ($('acilis')) $('acilis').addEventListener('pointerdown', acilisSesi, { once: true });
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#acilis')) acilisSesi(); }, true);
 document.querySelectorAll('.hd img[src="logo.png"]').forEach(i => { i.style.cursor = 'pointer'; i.addEventListener('click', acilisSesi); });
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
