@@ -334,6 +334,18 @@ body.acik .rkAk div{background:#fff;border-color:#e3e6e3}body.acik .rkAcz{backgr
 body:has(#p-akademi.on) .sc{padding-bottom:0!important}
 #p-akademi.on{box-sizing:border-box;min-height:calc(100dvh - 14px - env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column}#p-akademi .hd{flex:none}#p-akademi .akH{margin:auto;width:100%}
 @media (min-width:760px){#p-akademi.on{min-height:calc(100dvh - 24px);padding-bottom:44px}}
+#hosg{position:fixed;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .45s}
+#hosg.acik{opacity:1;pointer-events:auto}
+.hgK{position:relative;width:100%;max-width:340px;text-align:center;padding:30px 24px 26px;border-radius:22px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9);transform:translateY(16px) scale(.97);transition:transform .5s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#hosg.acik .hgK{transform:none}
+.hgAv{width:78px;height:78px;margin:0 auto 16px;border-radius:50%;background:#1b2a1f center/cover;color:#7bd88f;font:700 26px Inter;display:flex;align-items:center;justify-content:center;border:2px solid #22a447}
+.hgU{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8f9a92}
+.hgAd{font:800 27px/1.15 Inter,sans-serif;letter-spacing:-.01em;margin:8px 0 10px}
+.hgM{font-size:16px;color:#c9d1cb}
+.hgCz{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}.hgCz i{display:block;height:100%;width:0;background:#22a447}
+#hosg.acik .hgCz i{animation:hgSure 3.6s linear forwards}
+@keyframes hgSure{to{width:100%}}
+body.acik .hgK{background:#fff;border-color:#e3e6e3}body.acik .hgM{color:#4b5b50}
 </style>
 </head>
 <body>
@@ -536,6 +548,7 @@ body:has(#p-akademi.on) .sc{padding-bottom:0!important}
 
 </div>
 <div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
+<div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div id="pcdEkran" class="pcdE"></div>
@@ -1112,6 +1125,23 @@ $('vlcAc').onclick = async () => {
   else if (/Android/i.test(ua)) location.href = 'intent:' + u.replace(/^[a-z]+:/i, '') + '#Intent;package=org.videolan.vlc;type=video/*;scheme=' + u.split(':')[0] + ';end';
   else { try { await navigator.clipboard.writeText(u); } catch {} $('vlcDurum').textContent = 'Adres kopyalandı · VLC > Medya > Ağ Akışı Aç (Ctrl+N) > yapıştır'; }
 };
+
+// Yöneticiye kişisel karşılama
+function iyelik(u) {
+  const t = u.trim(); if (!t) return ''; const sesli = 'aeıioöuü', son = t.toLocaleLowerCase('tr'), harf = [...son].reverse().find(c => sesli.includes(c)) || 'e';
+  const ek = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[harf];
+  return t + (sesli.includes(son.slice(-1)) ? 'm' + ek + 'z' : ek + 'm' + ek + 'z');
+}
+let hgGosterildi = false;
+function hosgeldin(p) {
+  if (hgGosterildi) return; hgGosterildi = true;
+  const goster = () => {
+    $('hgU').textContent = p.unvan ? iyelik(p.unvan) : 'Yöneticimiz'; $('hgAd').textContent = p.ad;
+    $('hgAv').style.backgroundImage = p.foto ? `url(${p.foto})` : ''; $('hgAv').textContent = p.foto ? '' : p.ad.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
+    $('hosg').classList.add('acik'); const kapa = () => $('hosg').classList.remove('acik'); $('hosg').onclick = kapa; setTimeout(kapa, 3800);
+  };
+  const bekle = () => $('acilis') ? setTimeout(bekle, 300) : setTimeout(goster, 250); bekle();
+}
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
@@ -1153,6 +1183,7 @@ async function profilYukle() {
   const { data } = await sb.from('profil').select('ad,unvan,foto').eq('uid', benimId).maybeSingle();
   if (data) { $('pAd').value = data.ad || ''; $('pUnvan').value = data.unvan || ''; pFoto = data.foto || null; }
   avatarCiz(data || {});
+  if (rol === 'yonetici' && data && data.ad) hosgeldin(data);
 }
 $('pFoto').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
