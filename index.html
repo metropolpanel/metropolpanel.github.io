@@ -362,8 +362,8 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 .mkK{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(229,72,77,.15);color:#f09595}
 .mkD{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
 .mkX{width:32px;height:32px;padding:0;flex:none;border-radius:10px}
-#duy,#bakim{position:fixed;inset:0;z-index:955;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
-#duy.acik,#bakim.acik{opacity:1;pointer-events:auto}#bakim{background:#070907;z-index:958}
+#bld,#duy,#bakim{position:fixed;inset:0;z-index:955;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+#bld.acik,#duy.acik,#bakim.acik{opacity:1;pointer-events:auto}#bakim{background:#070907;z-index:958}
 .dyK{width:100%;max-width:360px;padding:22px;border-radius:20px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
 .dyU{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7bd88f;font-weight:700;margin-bottom:12px}.dyM{font-size:17px;line-height:1.5;white-space:pre-wrap;margin-bottom:8px}.dyZ{font-size:11.5px;color:#7d877f;margin-bottom:14px}
 .bkK{text-align:center;max-width:320px}.bkK img{width:220px;margin-bottom:26px}.bkK b{display:block;font-size:20px;margin-bottom:8px}.bkK p{color:#9aa49c;font-size:14.5px;line-height:1.5}
@@ -560,7 +560,7 @@ body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:
     <div class="m adim" style="margin-top:16px">Toplu duyuru</div>
     <textarea id="mkDuy" placeholder="Örn: Yarın 9'da toplantı var." style="min-height:64px"></textarea>
     <button class="bg" id="mkDuyGonder"><i class="ti ti-speakerphone"></i> Herkese gönder</button>
-    <div id="mkDuyListe" style="margin-top:10px"></div>
+    <div class="m" id="mkDuyBilgi" style="margin-top:6px;font-size:12px"></div><div id="mkDuyListe" style="margin-top:10px"></div>
     <div class="m adim" style="margin-top:16px">Bakım modu</div>
     <input id="mkBakMesaj" placeholder="Panel güncelleniyor, birazdan dönün.">
     <button id="mkBakim"><i class="ti ti-tool"></i> Bakım modunu aç</button>
@@ -581,6 +581,11 @@ body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:
     <div class="m adim" style="margin-top:16px">Üyeler</div>
     <div id="kullanicilar"></div>
   </div>
+  <div class="cd" id="bldKart">
+    <div style="font-weight:600;margin-bottom:6px"><i class="ti ti-bell" style="color:#22a447"></i> Bildirimler</div>
+    <div class="m" id="bldDurum" style="margin-bottom:10px">Kontrol ediliyor…</div>
+    <button id="bldAyarBtn"><i class="ti ti-bell-ringing"></i> Bildirimleri aç</button>
+  </div>
   <div class="cd">
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-palette" style="color:#22a447"></i> Tema</div>
     <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
@@ -592,6 +597,7 @@ body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:
 </div>
 <div id="onzBant"><i class="ti ti-eye"></i> Önizleme modu · Komutlar yakında açılacak</div>
 <div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
+<div id="bld"><div class="dyK"><div class="dyU"><i class="ti ti-bell"></i> Bildirimler</div><div class="dyM" id="bldM" style="font-size:15.5px">Duyurular telefonunun üstüne bildirim olarak gelsin mi?</div><div class="g2" style="margin-top:14px"><button id="bldSonra">Sonra</button><button class="bg" id="bldAc">Bildirimleri aç</button></div></div></div>
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
@@ -909,7 +915,9 @@ function baslat() {
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'komut' }, p => { if (p.new.id === kapakKomut && p.new.durum === 'hata') $('kDurum').textContent = p.new.sonuc; })
     .subscribe();
   setInterval(durumCiz, 10000);
-  akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) akt('nabiz', suankiSekme); }, 60000);
+  akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
+  setTimeout(bildirimHazirla, 4500);
   ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
@@ -1221,6 +1229,42 @@ function yeniSira(r) {
   return out;
 }
 
+
+// ===== Telefon bildirimleri (Web Push) =====
+const VAPID = 'BLIueltMVYk08w_--rt1bpItzqwCspjjyKUo6IR3anjRSTivt1LSYSfscuQAAajQEpC-i4PHQW3zTtstsvbT0T0';
+const pushVar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const iosTarayici = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+function b64(u) { const p = '='.repeat((4 - u.length % 4) % 4), r = atob((u + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); }
+async function aboneKaydet() {
+  const reg = await navigator.serviceWorker.ready;
+  let ab = await reg.pushManager.getSubscription();
+  if (!ab) ab = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) });
+  const j = ab.toJSON(); await sb.from('push_abone').upsert({ endpoint: j.endpoint, uid: benimId, abone: j, cihaz_bilgi: navigator.userAgent.slice(0, 160), zaman: new Date().toISOString() });
+}
+function bldDurumCiz() {
+  const d = $('bldDurum'), b = $('bldAyarBtn'); if (!d) return;
+  if (iosTarayici()) { d.textContent = 'iPhone\'da bildirim için paneli Safari › Paylaş › "Ana Ekrana Ekle" ile ekleyip oradan aç.'; b.style.display = 'none'; return; }
+  if (!pushVar()) { d.textContent = 'Bu cihaz bildirim desteklemiyor.'; b.style.display = 'none'; return; }
+  const iz = Notification.permission;
+  d.textContent = iz === 'granted' ? 'Açık · duyurular telefonuna bildirim olarak gelir' : iz === 'denied' ? 'Engellendi · telefon ayarlarından bu uygulamanın bildirimlerine izin ver' : 'Kapalı';
+  b.style.display = iz === 'default' ? '' : 'none';
+}
+async function bildirimAc() {
+  try { const iz = await Notification.requestPermission(); if (iz === 'granted') await aboneKaydet(); } catch (e) { alert('Bildirim açılamadı: ' + e.message); }
+  $('bld').classList.remove('acik'); bldDurumCiz(); if (sahip) merkezYukle();
+}
+function bildirimHazirla() {
+  bldDurumCiz(); if (olarakGor || !pushVar() || iosTarayici()) return;
+  if (Notification.permission === 'granted') { aboneKaydet().catch(() => {}); return; }
+  if (Notification.permission === 'default' && !localStorage.getItem('bldSonra')) {
+    const bekle = () => $('acilis') || $('hosg').classList.contains('acik') || $('duy').classList.contains('acik') ? setTimeout(bekle, 500) : $('bld').classList.add('acik'); bekle(); }
+}
+$('bldAc').onclick = bildirimAc; $('bldAyarBtn').onclick = bildirimAc;
+$('bldSonra').onclick = () => { try { localStorage.setItem('bldSonra', Date.now()); } catch {} $('bld').classList.remove('acik'); };
+async function bildirGonder(baslik, metin) {
+  const { data, error } = await sb.functions.invoke('bildir', { body: { baslik, metin } });
+  if (error) { let m = error.message; try { m = (await error.context.json()).hata || m; } catch {} throw new Error(m); } return data;
+}
 // ===== Yönetim merkezi (sadece sahip) =====
 async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
 const oturumBas = Date.now();
@@ -1247,20 +1291,20 @@ const sure = dk => dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60} 
 const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar' };
 async function merkezYukle() {
   if (!sahip) return;
-  const [pr, pe, yo, ak, du, dok] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
+  const [pr, pe, yo, ak, du, dok, pa] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
     sb.from('aktivite').select('uid,olay,sekme,zaman').gte('zaman', new Date(Date.now() - 7 * 864e5).toISOString()).order('zaman', { ascending: false }).limit(5000),
-    sb.from('duyuru').select('id,metin,aktif,olusturma').order('id', { ascending: false }).limit(10), sb.from('duyuru_okundu').select('duyuru_id,uid,zaman')]);
+    sb.from('duyuru').select('id,metin,aktif,olusturma').order('id', { ascending: false }).limit(10), sb.from('duyuru_okundu').select('duyuru_id,uid,zaman'), sb.from('push_abone').select('uid')]);
   const P = pr.data || [], ad = Object.fromEntries(P.map(x => [x.uid, x.ad || x.eposta])), yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
   const A = ak.data || [], bugun = new Date(); bugun.setHours(0, 0, 0, 0);
   $('mkGor').innerHTML = P.filter(x => x.uid !== benimId).map(x => `<option value="${x.uid}">${esc(x.ad || x.eposta)} · ${yon.has(x.uid) ? 'Yönetici' : 'Personel'}</option>`).join('');
-  const kil = window._kilitli || {};
+  const kil = window._kilitli || {}, bldU = new Set((pa.data || []).map(x => x.uid));
   $('mkAkt').innerHTML = P.filter(x => x.uid !== benimId).map(x => {
     const a = A.filter(y => y.uid === x.uid), son = a[0], cevrim = son && Date.now() - new Date(son.zaman) < 130000;
     const gir = a.filter(y => y.olay === 'giris'), sonGir = gir[0];
     const bugunDk = new Set(a.filter(y => new Date(y.zaman) >= bugun).map(y => Math.floor(new Date(y.zaman) / 60000))).size;
     const say = {}; a.filter(y => y.olay === 'sekme').forEach(y => say[y.sekme] = (say[y.sekme] || 0) + 1);
     const enCok = Object.entries(say).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, v]) => `${sekmeAd[k] || k} ${v}`).join(' · ');
-    return `<div class="mkS"><div class="mkB"><span class="dt ${cevrim ? 'on' : ''}" style="${cevrim ? '' : 'background:#555;box-shadow:none'}"></span><b>${esc(x.ad || x.eposta)}</b>${kil[x.uid] ? '<span class="mkK">Kilitli</span>' : ''}</div>
+    return `<div class="mkS"><div class="mkB"><span class="dt ${cevrim ? 'on' : ''}" style="${cevrim ? '' : 'background:#555;box-shadow:none'}"></span><b>${esc(x.ad || x.eposta)}</b>${kil[x.uid] ? '<span class="mkK">Kilitli</span>' : ''}<i class="ti ti-bell${bldU.has(x.uid) ? '' : '-off'}" title="Bildirim" style="margin-left:auto;font-size:15px;color:${bldU.has(x.uid) ? '#7bd88f' : '#5d665f'}"></i></div>
       <div class="m">${cevrim ? `Şu an çevrimiçi · ${sekmeAd[son.sekme] || ''}` : sonGir ? `Son giriş ${new Date(sonGir.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Henüz giriş yapmadı'} · bugün ${sure(bugunDk)} · 7 günde ${gir.length} giriş</div>
       ${enCok ? `<div class="m" style="font-size:11px">En çok: ${enCok}</div>` : ''}
       <div class="g2" style="margin-top:8px"><button onclick="zorlaCikis('${x.uid}','${esc(x.ad || x.eposta)}')"><i class="ti ti-logout"></i> Oturumu kapat</button><button class="${kil[x.uid] ? '' : 'br'}" onclick="kilitle('${x.uid}','${esc(x.ad || x.eposta)}',${!kil[x.uid]})"><i class="ti ti-lock${kil[x.uid] ? '-open' : ''}"></i> ${kil[x.uid] ? 'Kilidi aç' : 'Kilitle'}</button></div></div>`; }).join('') || '<div class="m">Henüz başka üye yok.</div>';
@@ -1270,7 +1314,8 @@ async function merkezYukle() {
       <button class="mkX" onclick="duyKaldir(${d.id})" aria-label="Kaldır"><i class="ti ti-x"></i></button></div>`; }).join('');
 }
 $('mkDuyGonder').onclick = async () => { const m = $('mkDuy').value.trim(); if (!m) return; const { error } = await sb.from('duyuru').insert({ metin: m }); if (error) return alert('Gönderilemedi: ' + error.message);
-  $('mkDuy').value = ''; await sb.from('duyuru_okundu').insert({ duyuru_id: (await sb.from('duyuru').select('id').order('id', { ascending: false }).limit(1)).data[0].id }); merkezYukle(); };
+  $('mkDuy').value = ''; bildirGonder('Metropol Panel · Duyuru', m).then(r => $('mkDuyBilgi').textContent = r && r.kisiler ? `Bildirim ${r.kisiler} kişinin telefonuna gitti.` : 'Henüz kimse bildirimleri açmamış; duyuru panelde görünecek.').catch(e => $('mkDuyBilgi').textContent = 'Bildirim gitmedi: ' + e.message);
+  await sb.from('duyuru_okundu').insert({ duyuru_id: (await sb.from('duyuru').select('id').order('id', { ascending: false }).limit(1)).data[0].id }); merkezYukle(); };
 window.duyKaldir = async id => { if (!confirm('Duyuru kaldırılsın mı?')) return; await sb.from('duyuru').update({ aktif: false }).eq('id', id); merkezYukle(); };
 $('mkBakim').onclick = async () => { const ac = !(window._bakim || {}).acik; if (!confirm(ac ? 'Bakım modu açılsın mı? Personel paneli kullanamaz.' : 'Bakım modu kapatılsın mı?')) return;
   await sb.from('ayar').upsert({ anahtar: 'bakim', deger: { acik: ac, mesaj: $('mkBakMesaj').value.trim() || 'Panel güncelleniyor, birazdan dönün.' }, guncelleme: new Date().toISOString() }); ayarKontrol(); };
