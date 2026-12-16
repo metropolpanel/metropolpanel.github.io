@@ -637,15 +637,18 @@ body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}bod
     <button class="bg" id="sKaydet">Şifreyi değiştir</button>
     <div class="m" id="sDurum" style="margin-top:6px"></div>
   </div>
+  <div class="cd yon">
+    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-chart-bar" style="color:#22a447"></i> Günlük kullanım</div>
+    <div class="m" style="margin-bottom:4px">Ekibin panelde kaldığı süre · son 14 gün</div>
+    <div id="kgGrafik" class="kgG"></div>
+    <div id="kgOzet" class="kgOzet"></div>
+    <div id="kgListe"></div>
+  </div>
   <div class="cd sahipK">
     <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-shield-star" style="color:#22a447"></i> Yönetim merkezi</div>
     <div class="m" style="margin-bottom:12px">Sadece sana görünür</div>
     <div class="m adim">Personel aktivitesi</div>
     <div id="mkAkt" class="mkAkt"><div class="m">Yükleniyor…</div></div>
-    <div class="m adim" style="margin-top:16px">Günlük kullanım · son 14 gün</div>
-    <div id="kgGrafik" class="kgG"></div>
-    <div id="kgOzet" class="kgOzet"></div>
-    <div id="kgListe"></div>
     <div class="m adim" style="margin-top:16px">Toplu duyuru</div>
     <textarea id="mkDuy" placeholder="Örn: Yarın 9'da toplantı var." style="min-height:64px"></textarea>
     <button class="bg" id="mkDuyGonder"><i class="ti ti-speakerphone"></i> Herkese gönder</button>
@@ -1015,6 +1018,7 @@ function baslat() {
   setInterval(durumCiz, 10000);
   akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
+  if (rol === 'yonetici') { kullanimYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') kullanimYukle(); }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
   ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
@@ -1589,7 +1593,6 @@ const sure = dk => dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60} 
 const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar' };
 async function merkezYukle() {
   if (!sahip) return;
-  kullanimYukle();
   const [pr, pe, yo, ak, du, dok, pa] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
     sb.from('aktivite').select('uid,olay,sekme,zaman').gte('zaman', new Date(Date.now() - 7 * 864e5).toISOString()).order('zaman', { ascending: false }).limit(5000),
     sb.from('duyuru').select('id,metin,aktif,olusturma').order('id', { ascending: false }).limit(10), sb.from('duyuru_okundu').select('duyuru_id,uid,zaman'), sb.from('push_abone').select('uid')]);
