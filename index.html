@@ -406,6 +406,9 @@ body.sbVar #sbBtn,body.olarakgor #sbBtn{display:none}
 #sbGonder{width:44px;height:44px;padding:0;flex:none;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center}
 @media(min-width:760px){#sbBtn{bottom:28px;right:28px}}
 body.acik .sbK{color:#111;background:#fff;border-color:#e3e6e3}body.acik .sbB{background:#eef1ee;color:#111}body.acik .sbM.ben .sbB{background:#1a7a3c;color:#fff}body.acik #sbBtn{background:#fff;color:#1a7a3c;border-color:#dfe3df}body.acik .sbOn{border-color:#fff}
+#ogCik2{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:960;width:auto;padding:12px 20px;border-radius:24px;font-size:14px;font-weight:700;background:#2c3f86;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px -8px rgba(0,0,0,.8);white-space:nowrap}
+body.olarakgor #ogCik2{display:flex;align-items:center;gap:8px}
+@media(min-width:760px){#ogCik2{bottom:28px}}
 </style>
 </head>
 <body>
@@ -642,6 +645,7 @@ body.acik .sbK{color:#111;background:#fff;border-color:#e3e6e3}body.acik .sbB{ba
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
+<button id="ogCik2"><i class="ti ti-arrow-back-up"></i> Personel gözünden çık</button>
 <div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
@@ -1443,6 +1447,7 @@ $('mkGorBtn').onclick = async () => { const uid = $('mkGor').value; if (!uid) re
   const pr = p.data || {}; avatarCiz(pr); const ilk = (pr.ad || '').split(/\s+/)[0]; $('iyiS').innerHTML = ilk ? `İyi seyirler, <b>${esc(ilk)}</b>` : 'İyi seyirler';
   $('ogY').innerHTML = `<i class="ti ti-eye"></i> <b>${esc(pr.ad || '')}</b> olarak görüntülüyorsun`; durumCiz(); git('canli');
   hgGosterildi = false; hosgeldin(pr.ad ? pr : { ad: '—' }); };
+$('ogCik2').onclick = () => $('ogCik').onclick();
 $('ogCik').onclick = () => { olarakGor = null; rol = gercek.rol; benimCihaz = gercek.benimCihaz; document.body.classList.remove('olarakgor'); document.body.classList.toggle('personel', rol === 'personel'); profilYukle(); durumCiz(); git('ayar'); };
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
