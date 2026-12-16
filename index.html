@@ -246,10 +246,15 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
 .nv{position:relative}.nv[data-rozet]:not([data-rozet=""]):after{content:attr(data-rozet);position:absolute;top:0;right:22%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8a400;color:#000;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 body.acik .fbYok{background:#fbf4e0}
 @media (max-width:759px){.nav{left:6px;right:6px;padding:5px 3px}.nv{font-size:9.5px;padding:6px 0;letter-spacing:-.01em}.nv i{font-size:20px}}
+#acilis .girBtn{display:none;width:auto;margin-top:6px;padding:16px 34px;border-radius:40px;font-size:17px;font-weight:700;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#2bbf55,#1e9440);border:none;box-shadow:0 0 0 0 rgba(34,164,71,.7);animation:girNab 1.6s infinite}
+#acilis.bekle .girBtn{display:inline-flex;align-items:center;gap:10px}
+#acilis.bekle .hos,#acilis.bekle .yz,#acilis.bekle .tara{display:none}
+#acilis .hal,#acilis .tara{pointer-events:none}#acilis.bekle{cursor:pointer}#acilis.bekle .hal{animation:hal 2.4s ease-out infinite}#acilis.bekle .hal.h2{animation-delay:1.2s}
+@keyframes girNab{0%{box-shadow:0 0 0 0 rgba(34,164,71,.7)}70%{box-shadow:0 0 0 22px rgba(34,164,71,0)}100%{box-shadow:0 0 0 0 rgba(34,164,71,0)}}
 </style>
 </head>
 <body>
-<div id="acilis"><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div></div>
+<div id="acilis"><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -673,8 +678,15 @@ $('yz').innerHTML = [...'2027 · YAPAY ZEKÂ DÖNEMİ'].map((h, i) => `<b style=
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
-function acilisBagla() { acilisBitti = false; acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
+function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
 acilisBagla();
+// Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
+function acilisIlk() {
+  const C = window.AudioContext || window.webkitAudioContext; let a = null;
+  try { a = C && (window._sesC || (window._sesC = new C())); } catch {}
+  if (a && a.state === 'running') { acilisSesi(); return; }
+  clearTimeout(acilisZ); const e = $('acilis'); e.classList.add('bekle'); e.onclick = () => acilisOynat();
+}
 window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
 // Tema
 function temaUygula(t) {
@@ -804,7 +816,7 @@ function acilisSesi() {
     if (a.state === 'suspended') a.resume();
   } catch {}
 }
-acilisSesi();
+acilisIlk();
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#acilis')) acilisSesi(); }, true);
 document.querySelectorAll('.hd img[src="logo.png"]').forEach(i => { i.style.cursor = 'pointer'; i.addEventListener('click', acilisSesi); });
 // Hızlı arama
