@@ -1348,15 +1348,33 @@ $('alSus').onclick = async () => { await sb.rpc('yayin_alarm_ayar', { p_planli: 
 // ===== Sesli mesaj =====
 const sureYaz = sn => `${Math.floor(sn / 60)}:${String(Math.floor(sn % 60)).padStart(2, '0')}`;
 function sesBalon(m) { return `<span class="sesO" data-d="${esc(m.dosya || '')}" data-s="${m.sure || 0}"><button type="button" class="sesP" onclick="sesCal(this)"><i class="ti ti-player-play-filled"></i></button><span class="sesC"><span class="sesI"></span></span><span class="sesS">${sureYaz(m.sure || 0)}</span></span>`; }
-let sesAktif = null;
+let sesAktif = null; const sesUrl = {};
+async function sesOnHazirla() {
+  const eksik = [...new Set(sbMesaj.filter(m => m.tur === 'ses' && m.dosya && !sesUrl[m.dosya]).map(m => m.dosya))]; if (!eksik.length) return;
+  const { data } = await sb.storage.from('sesli').createSignedUrls(eksik, 6 * 3600); (data || []).forEach(x => { if (x.signedUrl) sesUrl[x.path] = x.signedUrl; });
+}
+// Her cihazda çalsın diye: mp4/AAC değilse 16 kHz mono WAV'a çevir
+async function evrenselSes(blob) {
+  if ((blob.type || '').includes('mp4')) return { blob, uz: 'm4a', tip: 'audio/mp4' };
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close && ac.close();
+    const hedef = 16000, oran = buf.sampleRate / hedef, n = Math.floor(buf.length / oran), kanal = buf.getChannelData(0), ikinci = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+    const v = new DataView(new ArrayBuffer(44 + n * 2)), y = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    y(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); y(8, 'WAVE'); y(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, hedef, true); v.setUint32(28, hedef * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); y(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const k = Math.floor(i * oran); let x = ikinci ? (kanal[k] + ikinci[k]) / 2 : kanal[k]; x = Math.max(-1, Math.min(1, x)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    return { blob: new Blob([v], { type: 'audio/wav' }), uz: 'wav', tip: 'audio/wav' };
+  } catch { return { blob, uz: (blob.type || '').includes('ogg') ? 'ogg' : 'webm', tip: blob.type || 'audio/webm' }; }
+}
 window.sesCal = async btn => {
   const o = btn.closest('.sesO'); if (!o) return;
   if (sesAktif && sesAktif.o === o) { const a = sesAktif.a; if (a.paused) a.play(); else a.pause(); return; }
   if (sesAktif) { sesAktif.a.pause(); sesAktif.o.classList.remove('calisiyor'); sesAktif.o.querySelector('.sesP i').className = 'ti ti-player-play-filled'; }
-  btn.innerHTML = '<i class="ti ti-loader-2 don"></i>';
-  const { data, error } = await sb.storage.from('sesli').createSignedUrl(o.dataset.d, 3600);
-  if (error) { btn.innerHTML = '<i class="ti ti-alert-circle"></i>'; return; }
-  const a = new Audio(data.signedUrl), top = +o.dataset.s || 0; sesAktif = { a, o };
+  const a = new Audio(), top = +o.dataset.s || 0; a.preload = 'auto'; a.setAttribute('playsinline', ''); sesAktif = { a, o };
+  if (sesUrl[o.dataset.d]) a.src = sesUrl[o.dataset.d];
+  else { btn.innerHTML = '<i class="ti ti-loader-2 don"></i>'; a.play().catch(() => {}); const { data, error } = await sb.storage.from('sesli').createSignedUrl(o.dataset.d, 6 * 3600);
+    if (error) { btn.innerHTML = '<i class="ti ti-alert-circle"></i>'; return; } sesUrl[o.dataset.d] = data.signedUrl; a.src = data.signedUrl; }
+  a.onerror = () => { btn.innerHTML = '<i class="ti ti-alert-circle"></i>'; };
   const ik = () => btn.innerHTML = `<i class="ti ti-player-${a.paused ? 'play' : 'pause'}-filled"></i>`;
   a.onplay = ik; a.onpause = ik; a.ontimeupdate = () => { const t = a.duration && isFinite(a.duration) ? a.duration : top; o.querySelector('.sesI').style.width = (t ? Math.min(100, a.currentTime / t * 100) : 0) + '%'; o.querySelector('.sesS').textContent = sureYaz(a.currentTime); };
   a.onended = () => { ik(); o.querySelector('.sesI').style.width = '0%'; o.querySelector('.sesS').textContent = sureYaz(top); };
@@ -1384,11 +1402,12 @@ async function kayitGonder() {
   const sure = Math.round((Date.now() - kyBas) / 1000), tip = (kyRec && kyRec.mimeType) || 'audio/webm';
   if (kyAkis) kyAkis.getTracks().forEach(t => t.stop()); kyAkis = null; kyRec = null;
   if (kyIptal || sure < 1 || !kyParca.length) { if (!kyIptal && sure < 1) onizlemeToast('Göndermek için basılı tut'); return; }
-  const blob = new Blob(kyParca, { type: tip }), uz = tip.includes('mp4') ? 'm4a' : tip.includes('ogg') ? 'ogg' : 'webm';
-  const yol = `${benimId}/${Date.now()}.${uz}`, hedef = sbAcik;
+  const hedef = sbAcik;
   const gecici = { id: -Date.now(), gonderen: benimId, alici: hedef === 'genel' ? null : hedef, metin: '🎤 Sesli mesaj', tur: 'ses', dosya: '', sure, zaman: new Date().toISOString() };
   sbMesaj.push(gecici); sohbetCiz();
-  const up = await sb.storage.from('sesli').upload(yol, blob, { contentType: tip });
+  const ev = await evrenselSes(new Blob(kyParca, { type: tip })), yol = `${benimId}/${Date.now()}.${ev.uz}`;
+  const up = await sb.storage.from('sesli').upload(yol, ev.blob, { contentType: ev.tip });
+  if (!up.error) sesUrl[yol] = URL.createObjectURL(ev.blob);
   sbMesaj = sbMesaj.filter(m => m.id !== gecici.id);
   if (up.error) { sohbetCiz(); return alert('Sesli mesaj yüklenemedi: ' + up.error.message); }
   const { data, error } = await sb.from('mesaj').insert({ metin: '🎤 Sesli mesaj', tur: 'ses', dosya: yol, sure, alici: gecici.alici }).select('id,gonderen,alici,metin,zaman,tur,dosya,sure').single();
@@ -1443,7 +1462,7 @@ function sohbetCiz() {
     const isimGoster = k === 'genel' && !ben && onceKim !== m.gonderen; onceKim = m.gonderen;
     return h + `<div class="sbM ${ben ? 'ben' : ''}">${isimGoster ? `<span class="sbKim">${esc(sbAd(m.gonderen))}</span>` : ''}<span class="sbB">${m.tur === 'ses' ? sesBalon(m) : esc(m.metin)}<i>${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</i></span></div>`; }).join('')
     : `<div class="sbBos m">${k === 'genel' ? 'Ekip odasına ilk mesajı sen yaz.' : esc(sbAd(k).split(' ')[0]) + ' ile henüz mesajın yok.'}</div>`;
-  const g = $('sbSohbet'); g.scrollTop = g.scrollHeight;
+  const g = $('sbSohbet'); g.scrollTop = g.scrollHeight; sesOnHazirla();
 }
 async function okunduIsaretle(k) { sbOkuma[k] = new Date().toISOString(); sbCiz(); await sb.from('mesaj_okuma').upsert({ uid: benimId, sohbet: k, son: sbOkuma[k] }); }
 window.sohbetAc = k => { sbAcik = k; $('sb').classList.add('ic'); sohbetCiz(); okunduIsaretle(k); if (matchMedia('(min-width:760px)').matches) $('sbYaz').focus(); };
