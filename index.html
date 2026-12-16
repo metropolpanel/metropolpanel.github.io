@@ -787,7 +787,8 @@ function veriCiz() {
     $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Tur ' + r.tur; $('rOran').textContent = `${r.kullanilan.length} / ${top} reklam`;
     $('rUst').textContent = `Tur ${r.tur} · %${Math.round(oran * 100)} tamamlandı`;
     $('rKul').textContent = r.kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
-    $('rTablo').innerHTML = r.kullanilan.concat(kalan).map((a, i) => { const y = r.kullanilan.includes(a);
+    const sira = yeniSira(r), kalanS = kalan.slice().sort((a, b) => sira.indexOf(a) - sira.indexOf(b));
+    $('rTablo').innerHTML = r.kullanilan.concat(kalanS).map((a, i) => { const y = r.kullanilan.includes(a);
       return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   }
   canliDurumCiz();
@@ -1146,6 +1147,22 @@ function hosgeldin(p) {
     $('hosg').classList.add('acik'); const kapa = () => $('hosg').classList.remove('acik'); $('hosg').onclick = kapa; setTimeout(kapa, 3000);
   };
   const bekle = () => $('acilis') ? setTimeout(bekle, 300) : setTimeout(goster, 250); bekle();
+}
+
+// Reklam döngüsü sırası: yeni turda önceki turun sırası üçlü gruplar içinde döndürülür
+// (1. giren -> 2. ya da 3., 2. giren -> 1. ya da 3., 3. giren -> 1. ya da 2.)
+function yeniSira(r) {
+  if (r.sira && r.sira.length) return r.sira;
+  const once = (r.onceki_sira && r.onceki_sira.length ? r.onceki_sira : r.hepsi).filter(a => r.hepsi.includes(a));
+  r.hepsi.forEach(a => { if (!once.includes(a)) once.push(a); });
+  const out = [];
+  for (let g = 0; g < once.length; g += 3) {
+    const u = once.slice(g, g + 3);
+    if (u.length === 1) { out.push(...u); continue; }
+    const k = ((Number(r.tur) || 0) * 7 + g) % 2 === 0 ? 1 : u.length - 1;
+    out.push(...u.slice(k), ...u.slice(0, k));
+  }
+  return out;
 }
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
