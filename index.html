@@ -444,6 +444,17 @@ body.acik #sbKayit{background:#f3f5f3;border-color:#dfe3df}body.acik .sesP{backg
 #ynX{width:32px;height:32px;padding:0;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #sb.yanit #sbForm{border-top:none}
 body.acik #sbYanit{background:#f6f8f6;border-color:#e3e6e3}body.acik .sbAl{background:rgba(0,0,0,.05)}body.acik .sbAl b,body.acik .ynO b{color:#1a7a3c}body.acik .sbM.ben .sbAl{background:rgba(255,255,255,.18)}
+.kgG{display:flex;gap:4px;align-items:stretch;height:150px;padding:8px 0 4px}
+.kgSut{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:none;background:none;border-radius:8px;color:#8a948c}
+.kgDeg{font-size:9.5px;height:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kgCubuk{flex:1;width:100%;max-width:22px;display:flex;align-items:flex-end;border-radius:5px;background:rgba(255,255,255,.04)}
+.kgCubuk i{display:block;width:100%;border-radius:5px;background:#2e6b40;transition:height .3s}
+.kgSut.on .kgCubuk i{background:#22a447}.kgSut.on{color:#e9efe9}.kgSut.on .kgGun{font-weight:700}
+.kgGun{font-size:10px;line-height:1.25;text-align:center}
+.kgOzet{display:flex;flex-direction:column;gap:2px;padding:10px 0 6px;border-top:1px solid rgba(255,255,255,.07);margin-top:6px}.kgOzet>b{font-size:14px}.kgOzet span{font-size:12.5px;color:#9aa49c}
+.kgS{padding:8px 0}.kgUst{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}.kgUst span{font-variant-numeric:tabular-nums;color:#c8d0ca}
+.kgBar{height:6px;border-radius:3px;background:rgba(255,255,255,.06);margin-bottom:4px}.kgBar i{display:block;height:100%;border-radius:3px;background:#22a447}
+body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}body.acik .kgBar{background:rgba(0,0,0,.06)}body.acik .kgUst span{color:#333}
 </style>
 </head>
 <body>
@@ -631,6 +642,10 @@ body.acik #sbYanit{background:#f6f8f6;border-color:#e3e6e3}body.acik .sbAl{backg
     <div class="m" style="margin-bottom:12px">Sadece sana görünür</div>
     <div class="m adim">Personel aktivitesi</div>
     <div id="mkAkt" class="mkAkt"><div class="m">Yükleniyor…</div></div>
+    <div class="m adim" style="margin-top:16px">Günlük kullanım · son 14 gün</div>
+    <div id="kgGrafik" class="kgG"></div>
+    <div id="kgOzet" class="kgOzet"></div>
+    <div id="kgListe"></div>
     <div class="m adim" style="margin-top:16px">Toplu duyuru</div>
     <textarea id="mkDuy" placeholder="Örn: Yarın 9'da toplantı var." style="min-height:64px"></textarea>
     <button class="bg" id="mkDuyGonder"><i class="ti ti-speakerphone"></i> Herkese gönder</button>
@@ -1528,6 +1543,27 @@ function sohbetBaslat() {
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { const u = ev.data && ev.data.url; const k = u && new URL(u, location.href).searchParams.get('sohbet'); if (k) sbAc(k); });
 }
 // ===== Yönetim merkezi (sadece sahip) =====
+
+// ===== Günlük kullanım (sahip) =====
+let kgVeri = [], kgSecili = null;
+const gunAnahtar = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+async function kullanimYukle() {
+  const { data, error } = await sb.rpc('kullanim_gunluk', { p_gun: 14 }); if (error) { $('kgGrafik').innerHTML = `<div class="m">Yüklenemedi</div>`; return; }
+  kgVeri = data || []; if (!kgSecili) kgSecili = gunAnahtar(new Date()); kullanimCiz();
+}
+function kullanimCiz() {
+  const gunler = [...Array(14)].map((_, i) => gunAnahtar(new Date(Date.now() - (13 - i) * 864e5)));
+  const top = g => kgVeri.filter(x => x.gun === g).reduce((t, x) => t + x.dakika, 0), mx = Math.max(30, ...gunler.map(top));
+  $('kgGrafik').innerHTML = gunler.map(g => { const t = top(g), d = new Date(g + 'T12:00:00');
+    return `<button type="button" class="kgSut ${g === kgSecili ? 'on' : ''}" onclick="kgSec('${g}')"><span class="kgDeg">${t ? (t >= 60 ? String(Math.round(t / 6) / 10).replace('.', ',') + 'sa' : t) : ''}</span><span class="kgCubuk"><i style="height:${Math.max(t ? 4 : 0, t / mx * 100)}%"></i></span><span class="kgGun">${d.toLocaleDateString('tr-TR', { weekday: 'narrow' })}<br>${d.getDate()}</span></button>`; }).join('');
+  const L = kgVeri.filter(x => x.gun === kgSecili), t = L.reduce((a, x) => a + x.dakika, 0), d = new Date(kgSecili + 'T12:00:00');
+  $('kgOzet').innerHTML = `<b>${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</b><span>Ekip toplamı <b>${sure(t)}</b> · ${L.length} kişi</span>`;
+  const saat = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+  const mxK = Math.max(1, ...L.map(x => x.dakika));
+  $('kgListe').innerHTML = L.length ? L.map(x => `<div class="kgS"><div class="kgUst"><b>${esc(x.ad || 'Üye')}</b><span>${sure(x.dakika)}</span></div><div class="kgBar"><i style="width:${x.dakika / mxK * 100}%"></i></div><div class="m" style="font-size:11.5px">${saat(x.ilk)} – ${saat(x.son)} · ${x.giris} giriş</div></div>`).join('') : '<div class="m" style="padding:8px 0">Bu gün panele giren olmadı.</div>';
+}
+window.kgSec = g => { kgSecili = g; kullanimCiz(); };
+
 async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
 const oturumBas = Date.now();
 async function ayarKontrol() {
@@ -1553,6 +1589,7 @@ const sure = dk => dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60} 
 const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar' };
 async function merkezYukle() {
   if (!sahip) return;
+  kullanimYukle();
   const [pr, pe, yo, ak, du, dok, pa] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
     sb.from('aktivite').select('uid,olay,sekme,zaman').gte('zaman', new Date(Date.now() - 7 * 864e5).toISOString()).order('zaman', { ascending: false }).limit(5000),
     sb.from('duyuru').select('id,metin,aktif,olusturma').order('id', { ascending: false }).limit(10), sb.from('duyuru_okundu').select('duyuru_id,uid,zaman'), sb.from('push_abone').select('uid')]);
