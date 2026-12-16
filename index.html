@@ -256,6 +256,13 @@ body.acik .fbYok{background:#fbf4e0}
 .lKart b{font-size:18px}.lKart span{color:#b9c7bc;font-size:14px}
 .lGonder{display:none;align-items:center;justify-content:center;gap:10px;margin-top:4px;padding:15px;font-size:16px;font-weight:700;color:#fff;border:none;border-radius:14px;background:linear-gradient(180deg,#2bbf55,#1e9440);box-shadow:0 0 0 0 rgba(34,164,71,.7);animation:girNab 1.6s infinite}
 body.acik .lKart span{color:#4b5b50}
+#kirp{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+#kirp.acik{display:flex}
+.kK{width:100%;max-width:360px;background:#101310;border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:18px;text-align:center}
+.kAlan{position:relative;width:280px;height:280px;margin:0 auto 14px;border-radius:50%;overflow:hidden;background:#000;touch-action:none;cursor:grab;box-shadow:0 0 0 3px #22a447,0 0 30px rgba(34,164,71,.4)}
+.kAlan img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.kZum{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:#9a9a9a;font-size:20px}.kZum input{flex:1;margin:0;padding:0;accent-color:#22a447;background:none;border:none}
+body.acik .kK{background:#fff;border-color:#e2e6e2}
 </style>
 </head>
 <body>
@@ -403,7 +410,7 @@ body.acik .lKart span{color:#4b5b50}
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-id-badge-2" style="color:#22a447"></i> Profil</div>
     <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
       <label class="av buyuk" id="avBuyuk" style="cursor:pointer"><i class="ti ti-camera"></i><input type="file" accept="image/*" id="pFoto" style="display:none"></label>
-      <div class="m">Fotoğrafa dokunup değiştir.<br>Seçince otomatik kaydedilir.</div>
+      <div class="m">Fotoğrafa dokunup seç,<br>kaydırıp yakınlaştırarak ayarla.</div>
     </div>
     <input id="pAd" placeholder="İsim soyisim">
     <input id="pUnvan" placeholder="Ünvan (örn. Kurgu sorumlusu)">
@@ -477,6 +484,13 @@ body.acik .lKart span{color:#4b5b50}
 </nav>
 </div>
 
+<div id="kirp"><div class="kK">
+  <div style="font-weight:700;font-size:17px;margin-bottom:4px">Fotoğrafı ayarla</div>
+  <div class="m" style="margin-bottom:14px">Sürükleyerek kaydır, yakınlaştırmak için çubuğu kullan</div>
+  <div class="kAlan" id="kAlan"><img id="kImg" alt="" draggable="false"></div>
+  <div class="kZum"><i class="ti ti-zoom-out"></i><input type="range" id="kZ" min="1" max="4" step="0.01" value="1"><i class="ti ti-zoom-in"></i></div>
+  <div class="g2"><button id="kIptal">Vazgeç</button><button class="bg" id="kTamam"><i class="ti ti-check"></i> Kaydet</button></div>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
@@ -918,6 +932,30 @@ window.uyeSifre = async (uid, ad, eposta) => {
   if (!confirm(`${ad} için yeni geçici şifre oluşturulsun mu? Eski şifresi çalışmaz.`)) return;
   try { const d = await uyeIslem({ islem: 'sifre', uid }); sifreKart(`${ad} için yeni şifre`, eposta, d.sifre); } catch (e) { alert('Şifre sıfırlanamadı: ' + e.message); }
 };
+
+// Profil fotoğrafı kırpma
+const KA = 280; let kirpI = null, kb = 1, kz = 1, kx = 0, ky = 0;
+function kSinirla() { const dw = kirpI.width * kb * kz, dh = kirpI.height * kb * kz, mx = (dw - KA) / 2, my = (dh - KA) / 2;
+  kx = Math.max(-mx, Math.min(mx, kx)); ky = Math.max(-my, Math.min(my, ky)); return [dw, dh]; }
+function kCiz() { const [dw, dh] = kSinirla(), l = KA / 2 - dw / 2 + kx, t = KA / 2 - dh / 2 + ky;
+  $('kImg').style.width = dw + 'px'; $('kImg').style.height = dh + 'px'; $('kImg').style.transform = `translate(${l}px,${t}px)`; return [dw, dh, l, t]; }
+function kirpAc(img) { kirpI = img; kb = Math.max(KA / img.width, KA / img.height); kz = 1; kx = ky = 0; $('kZ').value = 1; $('kImg').src = img.src; kCiz(); $('kirp').classList.add('acik'); }
+$('kZ').oninput = () => { kz = +$('kZ').value; kCiz(); };
+(() => { const al = $('kAlan'), ip = new Map(); let son = null, d0 = 0, z0 = 1;
+  al.addEventListener('pointerdown', e => { al.setPointerCapture(e.pointerId); ip.set(e.pointerId, [e.clientX, e.clientY]); son = [e.clientX, e.clientY];
+    if (ip.size === 2) { const [a, b] = [...ip.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = kz; } });
+  al.addEventListener('pointermove', e => { if (!ip.has(e.pointerId)) return; ip.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ip.size === 2) { const [a, b] = [...ip.values()]; kz = Math.max(1, Math.min(4, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d0)); $('kZ').value = kz; kCiz(); return; }
+    kx += e.clientX - son[0]; ky += e.clientY - son[1]; son = [e.clientX, e.clientY]; kCiz(); });
+  const bit = e => { ip.delete(e.pointerId); if (ip.size === 1) son = [...ip.values()][0]; };
+  al.addEventListener('pointerup', bit); al.addEventListener('pointercancel', bit);
+  al.addEventListener('wheel', e => { e.preventDefault(); kz = Math.max(1, Math.min(4, kz * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('kZ').value = kz; kCiz(); }, { passive: false });
+})();
+$('kIptal').onclick = () => { $('kirp').classList.remove('acik'); };
+$('kTamam').onclick = () => { const [dw, dh, l, t] = kCiz(), S = 320 / KA, c = document.createElement('canvas'); c.width = c.height = 320;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 320, 320); g.drawImage(kirpI, l * S, t * S, dw * S, dh * S);
+  pFoto = c.toDataURL('image/jpeg', .85); $('kirp').classList.remove('acik');
+  avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
@@ -962,9 +1000,7 @@ async function profilYukle() {
 }
 $('pFoto').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
-  const img = new Image(); img.onload = () => { const k = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320;
-    c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, 320, 320); pFoto = c.toDataURL('image/jpeg', .82);
-    avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
+  const img = new Image(); img.onload = () => kirpAc(img);
   img.onerror = () => { $('pDurum').textContent = 'Bu fotoğraf açılamadı, başka bir fotoğraf dene (JPG/PNG).'; };
   img.src = URL.createObjectURL(f); e.target.value = '';
 };
