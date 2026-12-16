@@ -689,14 +689,15 @@ window.pcKapat = (id, ad) => confirm(ad + ' KAPATILSIN mı? Uzaktan geri açıla
 let ekranlar = {};
 const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
 function pcKart(c, tam) { const a = acikMi(c), b = c.bilgi || {};
+  if (!c.son_sinyal) return `<div class="m" style="color:#8a948c"><i class="ti ti-tool"></i> Kurulum bekliyor · ajan henüz kurulmadı</div>`;
   return `<div class="m ${a ? 'pcAcik' : 'pcKapali'}"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Açık · ${Math.floor((b.acik_sn || 0) / 3600)} saattir` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>`; }
 function pcCiz() {
-  const l = Object.values(cihazlar).filter(c => c.son_sinyal).sort((a, b) => (acikMi(b) - acikMi(a)) || (a.id === 'ofis' ? -1 : b.id === 'ofis' ? 1 : (a.ad || '').localeCompare(b.ad || '')));
+  const l = Object.values(cihazlar).sort((a, b) => (acikMi(b) - acikMi(a)) || (a.id === 'ofis' ? -1 : b.id === 'ofis' ? 1 : (a.ad || '').localeCompare(b.ad || '')));
   if ($('pcListe2')) $('pcListe2').innerHTML = l.map(c => { const a = acikMi(c), e = ekranlar[c.id] || {};
     return `<div class="pct${a ? ' on' : ''}" onclick="pcAc('${esc(c.id)}')"><div class="pce${a ? '' : ' eski'}">${e.resim ? `<img src="${e.resim}" alt="">` : '<i class="ti ti-device-desktop"></i>'}${!a && e.resim ? '<span>Son görüntü</span>' : ''}</div>
       <div class="pcb"><b>${esc(c.ad || c.id)}</b>${pcKart(c)}</div><i class="ti ti-chevron-right pcok"></i></div>`; }).join('') || '<div class="cd m">Bağlı bilgisayar yok.</div>';
   const o = cihazlar[benimCihaz];
-  $('pcListe').innerHTML = o && o.son_sinyal ? `<div class="cd pc${acikMi(o) ? ' on' : ''}"><div style="font-weight:600"><i class="ti ti-device-desktop"></i> ${esc(o.ad || o.id)} <span class="m" style="font-weight:400">· benim bilgisayarım</span></div>${pcKart(o)}<div class="g2" style="margin:10px 0 0">${acikMi(o) ? `<button onclick="pcYeniden('${esc(o.id)}','${esc(o.ad)}')"><i class="ti ti-rotate-clockwise"></i> Yeniden başlat</button><button class="br" onclick="pcKapat('${esc(o.id)}','${esc(o.ad)}')"><i class="ti ti-power"></i> Kapat</button>` : `<button class="bg" style="grid-column:1/-1" onclick="komut('ac',{},'${esc(o.id)}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Bilgisayarı aç</button>`}</div>${rol === 'yonetici' ? `<button style="margin-top:8px" onclick="pcAc('${esc(o.id)}')"><i class="ti ti-adjustments"></i> Kontrol et</button>` : ''}</div>` : '';
+  $('pcListe').innerHTML = o ? `<div class="cd pc${acikMi(o) ? ' on' : ''}"><div style="font-weight:600"><i class="ti ti-device-desktop"></i> ${esc(o.ad || o.id)} <span class="m" style="font-weight:400">· benim bilgisayarım</span></div>${pcKart(o)}<div class="g2" style="margin:10px 0 0">${acikMi(o) ? `<button onclick="pcYeniden('${esc(o.id)}','${esc(o.ad)}')"><i class="ti ti-rotate-clockwise"></i> Yeniden başlat</button><button class="br" onclick="pcKapat('${esc(o.id)}','${esc(o.ad)}')"><i class="ti ti-power"></i> Kapat</button>` : `<button class="bg" style="grid-column:1/-1" onclick="komut('ac',{},'${esc(o.id)}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Bilgisayarı aç</button>`}</div>${rol === 'yonetici' ? `<button style="margin-top:8px" onclick="pcAc('${esc(o.id)}')"><i class="ti ti-adjustments"></i> Kontrol et</button>` : ''}</div>` : '';
   if (seciliPc) pcDetayCiz();
 }
 // PC detay paneli (Oturumlar)
@@ -827,7 +828,7 @@ async function kullanicilarYukle() {
   if (rol !== 'yonetici') return;
   const [pr, yo, pe] = await Promise.all([sb.from('profil').select('*').order('olusturma'), sb.from('yonetici').select('uid'), sb.from('personel').select('*')]);
   const yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
-  const pcler = Object.values(cihazlar).filter(c => c.son_sinyal && c.id !== 'yayin');
+  const pcler = Object.values(cihazlar).filter(c => c.id !== 'yayin');
   $('kullanicilar').innerHTML = (pr.data || []).map(u => { const r = yon.has(u.uid) ? 'Yönetici' : per[u.uid] ? 'Personel · ' + esc((cihazlar[per[u.uid]] || {}).ad || per[u.uid]) : 'Onay bekliyor';
     return `<div class="cd"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="${u.foto ? `background-image:url(${u.foto})` : ''}">${u.foto ? '' : esc((u.ad || u.eposta || '?')[0].toLocaleUpperCase('tr'))}</span><div style="min-width:0"><b style="font-size:14px">${esc(u.ad || u.eposta)}</b><div class="m">${u.ad ? esc((u.unvan ? u.unvan + ' · ' : '') + u.eposta) : ''}</div></div></div><div class="m" style="margin-top:4px">${r}</div>${u.uid === benimId ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
     ${yon.has(u.uid) ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
