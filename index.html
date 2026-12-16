@@ -566,7 +566,7 @@ body:has(#p-akademi.on) .sc{padding-bottom:0!important}
   <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturum</button>
   <button class="nv on" data-p="ana"><i class="ti ti-layout-dashboard"></i>İşler</button>
   <button class="nv" data-p="pc"><i class="ti ti-device-desktop"></i>PC</button>
-  <button class="nv yon" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
+  <button class="nv" data-p="reklam"><i class="ti ti-ad"></i>Reklam</button>
   <button class="nv yon" data-p="kapak"><i class="ti ti-photo"></i>Kapak</button>
   <button class="nv" data-p="akademi"><i class="ti ti-school"></i>Akademi</button>
   <button class="nv nvAyar" data-p="ayar"><i class="ti ti-settings"></i>Ayarlar</button>
@@ -827,7 +827,7 @@ window.rolVer = async (uid, r) => {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } ekranYukle();
+  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } else veriYukle(); ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
@@ -876,7 +876,7 @@ addEventListener('touchend', async () => {
   if (cekY === null) return; cekY = null; yi.style.transition = 'transform .25s,opacity .25s';
   if (cekM < 130) { yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; return; }
   yenileniyor = true; yi.style.transform = 'translateY(60px)'; yi.classList.add('don'); acilisOynat();
-  try { await Promise.all([cihazYukle(), komutlariYukle(), ekranYukle(), ...(rol === 'yonetici' ? [olaylariYukle(), veriYukle(), kapakYukle()] : [])]); kullanicilarYukle(); } catch {}
+  try { await Promise.all([cihazYukle(), komutlariYukle(), ekranYukle(), veriYukle(), ...(rol === 'yonetici' ? [olaylariYukle(), kapakYukle()] : [])]); kullanicilarYukle(); } catch {}
   setTimeout(() => { yi.classList.remove('don'); yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; yenileniyor = false; }, 400);
 });
 // Canlı yayın (kanal: @metropoltvcanli)
@@ -1115,7 +1115,7 @@ $('vlcAc').onclick = async () => {
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-const sayfalar = [['ana','İşler','ti-layout-dashboard'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad',1],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
+const sayfalar = [['ana','İşler','ti-layout-dashboard'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad'],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
 let araZ = null;
 window.araGit = (sy, odak) => { $('ara').value = ''; $('araSonuc').innerHTML = ''; git(sy); };
 function ara() {
