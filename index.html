@@ -343,7 +343,7 @@ body:has(#p-akademi.on) .sc{padding-bottom:0!important}
 .hgAd{font:800 27px/1.15 Inter,sans-serif;letter-spacing:-.01em;margin:8px 0 10px}
 .hgM{font-size:16px;color:#c9d1cb}
 .hgCz{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}.hgCz i{display:block;height:100%;width:0;background:#22a447}
-#hosg.acik .hgCz i{animation:hgSure 3.6s linear forwards}
+#hosg.acik .hgCz i{animation:hgSure 2.85s linear forwards}
 @keyframes hgSure{to{width:100%}}
 body.acik .hgK{background:#fff;border-color:#e3e6e3}body.acik .hgM{color:#4b5b50}
 </style>
@@ -1138,7 +1138,7 @@ function hosgeldin(p) {
   const goster = () => {
     $('hgU').textContent = p.unvan ? iyelik(p.unvan) : 'Yöneticimiz'; $('hgAd').textContent = p.ad;
     $('hgAv').style.backgroundImage = p.foto ? `url(${p.foto})` : ''; $('hgAv').textContent = p.foto ? '' : p.ad.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
-    $('hosg').classList.add('acik'); const kapa = () => $('hosg').classList.remove('acik'); $('hosg').onclick = kapa; setTimeout(kapa, 3800);
+    $('hosg').classList.add('acik'); const kapa = () => $('hosg').classList.remove('acik'); $('hosg').onclick = kapa; setTimeout(kapa, 3000);
   };
   const bekle = () => $('acilis') ? setTimeout(bekle, 300) : setTimeout(goster, 250); bekle();
 }
