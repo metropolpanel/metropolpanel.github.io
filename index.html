@@ -577,7 +577,7 @@ function pcDetayCiz() {
   $('pcdEkran').className = 'pcdE' + (a ? '' : ' eski');
   $('pcdEkran').innerHTML = (e.resim ? `<img src="${e.resim}" alt="">` : `<div class="m" style="padding:40px;text-align:center">${a ? 'Ekran isteniyor…' : 'PC kapalı'}</div>`) + `<div class="pcdZ">${e.bekliyor ? 'Yenileniyor…' : e.zaman ? (a ? 'Canlı · ' : 'Son görüntü · ') + saat(e.zaman) : ''}</div>`;
   $('pcdBtn').innerHTML = a ? `<button onclick="pcEkran('${id}')"><i class="ti ti-refresh"></i> Ekran</button><button onclick="pcYeniden('${id}','${ad}')"><i class="ti ti-rotate-clockwise"></i> Yeniden</button><button class="br" onclick="pcKapat('${id}','${ad}')"><i class="ti ti-power"></i> Kapat</button>`
-    : `<button class="bg" onclick="komut('ac',{},'${id}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Aç (Wake on LAN)</button>`;
+    : `<button class="bg" style="grid-column:1/-1" onclick="komut('ac',{},'${id}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Bilgisayarı aç</button>`;
 }
 $('pcdGonder').onclick = () => { const t = $('pcdYazi').value.trim(); if (!t) return; komut('claude', { metin: t }, seciliPc); $('pcdYazi').value = ''; $('pcdNot').textContent = 'Komut ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
 function montajFormu(k, linkId, gonderId, notId, cihazAl) {
