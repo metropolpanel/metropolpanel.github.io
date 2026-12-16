@@ -351,16 +351,6 @@ body.acik .rkAt tbody tr:nth-child(odd) td{background:#eef1ee}body.acik .rkAt tb
 .nv[data-p="canli"] i{color:#e5484d}.nv[data-p="canli"].on{background:rgba(229,72,77,.14);color:#ff7b7f}
 .otoBtn{border-color:rgba(55,138,221,.65);background:rgba(55,138,221,.12);color:#7fb6ef}.otoBtn small{color:#8ea3b8}
 body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
-.rkAt th.kn,.rkAt td.kn{width:92px;white-space:nowrap}
-.rkAt th:last-child,.rkAt td:last-child{width:96px}
-.ko{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:3px;border-radius:6px;font:700 11px Inter;color:#6f7a72;border:1px solid rgba(255,255,255,.14)}
-.ko.d{background:#22a447;border-color:#22a447;color:#fff}.ko.s{border-color:#3ddc6b;color:#3ddc6b}
-.snr{font-size:10.5px;color:#7d877f;margin-top:3px}
-.nk.e{background:#e8a400}
-.rkKural{margin-top:18px;padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.025);font-size:12.5px;line-height:1.55;color:#aab4ac}
-.rkKural b{display:block;color:#eef2ef;font-size:13px;margin-bottom:6px}.rkKural p+p{margin-top:8px}.rkKural .ko{width:18px;height:18px;font-size:10px;margin:0 1px}
-@media (max-width:420px){.rkAt td{padding:11px 6px}.rkAt th:first-child,.rkAt td.no{width:30px}}
-body.acik .rkKural{background:#fff;border-color:#e3e6e3;color:#4b5b50}body.acik .rkKural b{color:#151515}
 </style>
 </head>
 <body>
@@ -463,10 +453,7 @@ body.acik .rkKural{background:#fff;border-color:#e3e6e3;color:#4b5b50}body.acik 
   <div class="rkAy"><div class="rkAdev"><span id="rYuzde">0</span><small>%</small></div><div class="rkAyb"><span id="rTurY">Tur –</span><span id="rOran">– / – reklam</span></div></div>
   <div class="rkAk"><div><b id="rKul">–</b><span>Girdi</span></div><div><b id="rKal">–</b><span>Sırada</span></div><div><b id="rTop">–</b><span>Toplam</span></div></div>
   <div class="rkAl">Reklam listesi</div>
-  <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th class="kn">Konum</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table>
-  <div class="rkKural"><b>Sıralama kuralı</b>
-    <p>Her reklam bir turda <span class="ko">1</span> <span class="ko">2</span> <span class="ko">3</span> konumların hepsine girer ve konumlar karışık döner: 1. giren sonra 2. ya da 3., 2. giren 1. ya da 3., 3. giren 1. ya da 2. konuma geçer. Tüm reklamlar üç konumu da tamamlayınca tur biter.</p>
-    <p>Montajda bilgisayardaki kurallar her zaman önce gelir. Örnek: röportajdaki kişi kadınsa kuyumcu reklamı girer, sırası gelen reklam bir sonraki videoya kayar. Röportaj bir reklam veren firmanın yöneticisiyle ise o firmanın reklamı o videoya girmez, sonrakine kayar.</p></div>
+  <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table>
 </div></div>
 <div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">Fotoğrafı yükle · kapak, site ve yayın otomatik</p></div></div>
   <div class="m bt"><i class="ti ti-camera-plus"></i> Fotoğraf bekleyen haberler</div>
@@ -796,22 +783,12 @@ function veriCiz() {
     <div class="g3" style="margin-bottom:0">${/yayinda/.test(x.durum) ? `<button class="br" onclick="haber('pasif','${esc(x.id)}')">Pasife al</button>` : `<button class="bg" onclick="haber('yayinla','${esc(x.id)}')">Yayınla</button>`}
     <button onclick="haber('revize','${esc(x.id)}')">Revize</button>${x.url ? `<a class="b" href="${esc(x.url)}" target="_blank" style="text-decoration:none">Gör</a>` : '<span></span>'}</div></div>`).join('') || '<div class="cd m">Kayıt yok.</div>';
   if (r) {
-    const temiz = a => a.replace(/\.(mov|mp4)$/i, ''), top = r.hepsi.length;
-    const kon = {}; r.hepsi.forEach(a => kon[a] = new Set((r.konumlar && r.konumlar[a]) || []));
-    if (!r.konumlar) [...(r.son || [])].reverse().forEach(g => (g.reklamlar || []).forEach((a, i) => { const k = r.hepsi.find(h => temiz(h) === temiz(a)); if (k && i < 3) kon[k].add(i + 1); }));
-    const sonK = {}; (r.son || []).forEach(g => (g.reklamlar || []).forEach((a, i) => { const k = r.hepsi.find(h => temiz(h) === temiz(a)); if (k && !sonK[k] && i < 3) sonK[k] = i + 1; }));
-    if (r.son_konum) Object.entries(r.son_konum).forEach(([a, v]) => { const k = r.hepsi.find(h => temiz(h) === temiz(a)); if (k) sonK[k] = v; });
-    const sonraki = a => { const s = sonK[a], eks = [1, 2, 3].filter(x => !kon[a].has(x) && x !== s); return eks[0] || [1, 2, 3].find(x => x !== s) || 1; };
-    const dolu = r.hepsi.reduce((t, a) => t + kon[a].size, 0), oran = top ? (r.konumlar || (r.son && r.son.length) ? dolu / (top * 3) : r.kullanilan.length / top) : 0;
-    const ert = new Set((r.ertelenen || []).map(temiz)), tam = r.hepsi.filter(a => kon[a].size === 3).length;
-    $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Tur ' + r.tur; $('rOran').textContent = `${tam} / ${top} reklam 3 konumu tamamladı`;
+    const temiz = a => a.replace(/\.(mov|mp4)$/i, ''), kalan = r.hepsi.filter(a => !r.kullanilan.includes(a)), top = r.hepsi.length, oran = top ? r.kullanilan.length / top : 0;
+    $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Tur ' + r.tur; $('rOran').textContent = `${r.kullanilan.length} / ${top} reklam`;
     $('rUst').textContent = `Tur ${r.tur} · %${Math.round(oran * 100)} tamamlandı`;
-    const kalan = r.hepsi.filter(a => !r.kullanilan.includes(a));
     $('rKul').textContent = r.kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
-    const sirali = [...r.hepsi].sort((a, b) => (ert.has(temiz(b)) - ert.has(temiz(a))) || (kon[a].size - kon[b].size));
-    $('rTablo').innerHTML = sirali.map((a, i) => { const y = r.kullanilan.includes(a), e = ert.has(temiz(a)), sk = sonraki(a);
-      const kutu = [1, 2, 3].map(x => `<span class="ko${kon[a].has(x) ? ' d' : ''}${!kon[a].has(x) && x === sk && kon[a].size < 3 ? ' s' : ''}">${x}</span>`).join('');
-      return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a))}${kon[a].size < 3 ? `<div class="snr">Sonraki: ${sk}. konum</div>` : '<div class="snr">3 konum tamam</div>'}</td><td class="kn">${kutu}</td><td><span class="nk${e ? ' e' : y ? ' y' : ''}"></span>${e ? 'Ertelendi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="no">Reklam yok</td></tr>';
+    $('rTablo').innerHTML = r.kullanilan.concat(kalan).map((a, i) => { const y = r.kullanilan.includes(a);
+      return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   }
   canliDurumCiz();
 }
