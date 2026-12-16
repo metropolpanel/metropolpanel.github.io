@@ -873,6 +873,7 @@ function acilisIlk() {
   (p && p.catch ? p : Promise.reject()).catch(() => {
     if (acilisBitti || !$('acilis')) return;
     clearTimeout(acilisZ); const e = $('acilis'); e.classList.add('bekle'); e.onclick = () => acilisOynat();
+    acilisZ = setTimeout(acilisKapat, 5000);
   });
 }
 window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
