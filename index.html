@@ -403,7 +403,7 @@ body.acik .lKart span{color:#4b5b50}
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-id-badge-2" style="color:#22a447"></i> Profil</div>
     <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
       <label class="av buyuk" id="avBuyuk" style="cursor:pointer"><i class="ti ti-camera"></i><input type="file" accept="image/*" id="pFoto" style="display:none"></label>
-      <div class="m">Fotoğrafa dokunup değiştir.<br>Kare kırpılır, küçültülür.</div>
+      <div class="m">Fotoğrafa dokunup değiştir.<br>Seçince otomatik kaydedilir.</div>
     </div>
     <input id="pAd" placeholder="İsim soyisim">
     <input id="pUnvan" placeholder="Ünvan (örn. Kurgu sorumlusu)">
@@ -964,9 +964,16 @@ $('pFoto').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(); img.onload = () => { const k = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320;
     c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, 320, 320); pFoto = c.toDataURL('image/jpeg', .82);
-    avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); $('pDurum').textContent = 'Kaydetmeyi unutma.'; };
-  img.src = URL.createObjectURL(f);
+    avatarCiz({ ad: $('pAd').value, unvan: $('pUnvan').value, foto: pFoto }); fotoKaydet(); };
+  img.onerror = () => { $('pDurum').textContent = 'Bu fotoğraf açılamadı, başka bir fotoğraf dene (JPG/PNG).'; };
+  img.src = URL.createObjectURL(f); e.target.value = '';
 };
+async function fotoKaydet() {
+  $('pDurum').textContent = 'Fotoğraf kaydediliyor…';
+  const { data, error } = await sb.from('profil').update({ foto: pFoto }).eq('uid', benimId).select('uid');
+  $('pDurum').textContent = error ? 'Fotoğraf kaydedilemedi: ' + error.message : (!data || !data.length) ? 'Profil kaydı bulunamadı, yöneticine haber ver.' : 'Fotoğraf kaydedildi.';
+  if (!error) kullanicilarYukle();
+}
 $('pKaydet').onclick = async () => {
   const ad = $('pAd').value.trim(), unvan = $('pUnvan').value.trim();
   if (!ad) { $('pDurum').textContent = 'İsim soyisim yaz.'; return; }
