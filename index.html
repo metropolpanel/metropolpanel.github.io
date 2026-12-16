@@ -768,7 +768,7 @@ function baslat() {
 }
 
 // Açılış animasyonu
-$('yz').innerHTML = [...'2027 · YAPAY ZEKÂ DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+$('yz').innerHTML = [...'2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
