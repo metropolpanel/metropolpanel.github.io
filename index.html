@@ -409,6 +409,10 @@ body.acik .sbK{color:#111;background:#fff;border-color:#e3e6e3}body.acik .sbB{ba
 #ogCik2{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:960;width:auto;padding:12px 20px;border-radius:24px;font-size:14px;font-weight:700;background:#2c3f86;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px -8px rgba(0,0,0,.8);white-space:nowrap}
 body.olarakgor #ogCik2{display:flex;align-items:center;gap:8px}
 @media(min-width:760px){#ogCik2{bottom:28px}}
+.alarmS{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:4px 0 8px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03)}
+.alarmS>i{font-size:20px;color:#f0b44c}.alarmS b{font-size:14px}.alarmS .m{font-size:12px}
+#alBtn{width:auto;flex:none;padding:7px 14px;font-size:13px;border-radius:10px}
+.alSus{font-size:12.5px;padding:9px;margin-bottom:12px;color:#aab3ac}
 </style>
 </head>
 <body>
@@ -485,6 +489,8 @@ body.olarakgor #ogCik2{display:flex;align-items:center;gap:8px}
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
       <div class="m" id="canliDurum" style="text-align:right">Yayın PC kapalı</div></div>
     <input id="yBaslik" placeholder="Yayın başlığı (örn. Denizli ekonomi gündemi)">
+    <div class="alarmS"><i class="ti ti-bell-ringing"></i><div style="flex:1;min-width:0"><b>Yayın kesildi alarmı</b><div class="m" id="alDurum">Yöneticilerin telefonuna bildirim gelir</div></div><button id="alBtn">Açık</button></div>
+    <button id="alSus" class="alSus"><i class="ti ti-bell-off"></i> Yayını bilerek bitiriyorum · 15 dk alarm verme</button>
     <button class="otoBtn" id="yOto"><i class="ti ti-wand"></i> Anahtarları otomatik al <small>Facebook · LinkedIn</small></button>
     <a class="ssb" href="https://socialsmart.tv/login.php" target="_blank" rel="noopener">
       <span class="isik"></span><span class="ssb-ic"><i class="ti ti-brand-youtube"></i></span>
@@ -955,14 +961,14 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri' }, veriYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); if (sahip) merkezYukle(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, ayarKontrol)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, () => { ayarKontrol(); alarmCiz(); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'aktivite' }, () => { if (sahip && suankiSekme === 'ayar') merkezYukle(); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'komut' }, p => { if (p.new.id === kapakKomut && p.new.durum === 'hata') $('kDurum').textContent = p.new.sonuc; })
     .subscribe();
   setInterval(durumCiz, 10000);
   akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
-  setTimeout(bildirimHazirla, 4500); sohbetBaslat();
+  setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
   ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
@@ -1089,7 +1095,7 @@ $('yBas').onclick = () => {
   komut('canli_baslat', { platformlar: pfSecili, linkler: Object.fromEntries(pfSecili.map(k => [k, { sunucu: (pfLink[k] || {}).sunucu || '', anahtar: (pfLink[k] || {}).anahtar || '' }])), baslik: $('yBaslik').value.trim() }, 'yayin');
   $('yNot').textContent = acikMi(cihazlar.yayin) ? 'Komut Yayın PC\'ye gönderildi…' : 'Komut sıraya alındı. Yayın PC ajanı kurulunca/açılınca uygulanır.';
 };
-$('yBit').onclick = () => { if (!confirm('Tüm platformlarda yayın kapatılsın mı?')) return; komut('canli_bitir', {}, 'yayin'); $('yNot').textContent = 'Kapatma komutu gönderildi…'; };
+$('yBit').onclick = () => { if (!confirm('Tüm platformlarda yayın kapatılsın mı?')) return; sb.rpc('yayin_alarm_ayar', { p_planli: true }); komut('canli_bitir', {}, 'yayin'); $('yNot').textContent = 'Kapatma komutu gönderildi…'; };
 yayinCiz();
 
 // Fotoğraf bekleyen haberler (site + Telegram botu ortak)
@@ -1311,6 +1317,18 @@ async function bildirGonder(baslik, metin) {
   if (error) { let m = error.message; try { m = (await error.context.json()).hata || m; } catch {} throw new Error(m); } return data;
 }
 
+
+// ===== Yayın kesildi alarmı (yönetici) =====
+async function alarmCiz() {
+  if (rol !== 'yonetici') return;
+  const { data } = await sb.from('ayar').select('deger').eq('anahtar', 'yayin_alarm').maybeSingle(); const d = (data && data.deger) || {};
+  const acik = d.acik !== false; $('alBtn').textContent = acik ? 'Açık' : 'Kapalı'; $('alBtn').classList.toggle('bg', acik);
+  const planli = d.planli_bitis && Date.now() - new Date(d.planli_bitis) < 15 * 60000;
+  const yt = d.yt === 'canli' ? 'YouTube canlı' : d.yt === 'kapali_kesik' ? 'YouTube kesik!' : 'YouTube yayında değil';
+  $('alDurum').textContent = !acik ? 'Kapalı · bildirim gelmez' : planli ? `Susturuldu · ${new Date(new Date(d.planli_bitis).getTime() + 15 * 60000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}'e kadar` : `${yt} · her dakika kontrol ediliyor`;
+}
+$('alBtn').onclick = async () => { const acik = $('alBtn').textContent !== 'Açık'; await sb.rpc('yayin_alarm_ayar', { p_acik: acik }); alarmCiz(); };
+$('alSus').onclick = async () => { await sb.rpc('yayin_alarm_ayar', { p_planli: true }); alarmCiz(); };
 // ===== Ekip sohbeti =====
 let ekip = [], ekipMap = {}, sbAcik = null, sbOkuma = {}, sbMesaj = [];
 const sbAd = id => id === 'genel' ? 'Ekip odası' : (ekipMap[id] || {}).ad || 'Üye';
