@@ -357,6 +357,21 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 .onzT{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:960;padding:12px 18px;border-radius:14px;background:#1b211d;border:1px solid rgba(255,255,255,.12);color:#eef2ef;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:all .3s}
 .onzT.g{opacity:1;transform:translate(-50%,0)}
 .navLogo{display:none}@media (min-width:760px){.nav:before{display:none!important}.navLogo{display:block;height:46px;width:auto;max-width:170px;object-fit:contain;object-position:left;margin:0 6px 18px}}
+.sahipK{display:none}body.sahip .sahipK{display:block}body.olarakgor .sahipK{display:none}
+.mkS{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.mkS:last-child{border-bottom:none}.mkB{display:flex;align-items:center;gap:8px;margin-bottom:3px}.mkB b{font-size:14.5px}
+.mkK{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(229,72,77,.15);color:#f09595}
+.mkD{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.mkX{width:32px;height:32px;padding:0;flex:none;border-radius:10px}
+#duy,#bakim{position:fixed;inset:0;z-index:955;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+#duy.acik,#bakim.acik{opacity:1;pointer-events:auto}#bakim{background:#070907;z-index:958}
+.dyK{width:100%;max-width:360px;padding:22px;border-radius:20px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+.dyU{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7bd88f;font-weight:700;margin-bottom:12px}.dyM{font-size:17px;line-height:1.5;white-space:pre-wrap;margin-bottom:8px}.dyZ{font-size:11.5px;color:#7d877f;margin-bottom:14px}
+.bkK{text-align:center;max-width:320px}.bkK img{width:220px;margin-bottom:26px}.bkK b{display:block;font-size:20px;margin-bottom:8px}.bkK p{color:#9aa49c;font-size:14.5px;line-height:1.5}
+.bkS{width:40px;height:40px;margin:0 auto 18px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:#22a447;animation:don 1s linear infinite}
+#ogBant{display:none;position:fixed;left:0;right:0;top:0;z-index:312;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;align-items:center;justify-content:center;gap:10px;font-size:12px;background:#1d2a5a;color:#dbe4ff}
+body.olarakgor #ogBant{display:flex}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
+#ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
+body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
 </style>
 </head>
 <body>
@@ -537,6 +552,22 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
     <button class="bg" id="sKaydet">Şifreyi değiştir</button>
     <div class="m" id="sDurum" style="margin-top:6px"></div>
   </div>
+  <div class="cd sahipK">
+    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-shield-star" style="color:#22a447"></i> Yönetim merkezi</div>
+    <div class="m" style="margin-bottom:12px">Sadece sana görünür</div>
+    <div class="m adim">Personel aktivitesi</div>
+    <div id="mkAkt" class="mkAkt"><div class="m">Yükleniyor…</div></div>
+    <div class="m adim" style="margin-top:16px">Toplu duyuru</div>
+    <textarea id="mkDuy" placeholder="Örn: Yarın 9'da toplantı var." style="min-height:64px"></textarea>
+    <button class="bg" id="mkDuyGonder"><i class="ti ti-speakerphone"></i> Herkese gönder</button>
+    <div id="mkDuyListe" style="margin-top:10px"></div>
+    <div class="m adim" style="margin-top:16px">Bakım modu</div>
+    <input id="mkBakMesaj" placeholder="Panel güncelleniyor, birazdan dönün.">
+    <button id="mkBakim"><i class="ti ti-tool"></i> Bakım modunu aç</button>
+    <div class="m" id="mkBakDurum" style="margin-top:6px">Kapalı · personel paneli normal kullanıyor</div>
+    <div class="m adim" style="margin-top:16px">Personel gözüyle gör</div>
+    <div class="row"><select id="mkGor" style="margin:0"></select><button id="mkGorBtn" style="flex:0 0 auto;width:auto;padding:0 16px"><i class="ti ti-eye"></i> Gör</button></div>
+  </div>
   <div class="cd yon">
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-users" style="color:#22a447"></i> Üye yönetimi</div>
     <div class="m adim">Yeni üye ekle</div>
@@ -561,6 +592,9 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 </div>
 <div id="onzBant"><i class="ti ti-eye"></i> Önizleme modu · Komutlar yakında açılacak</div>
 <div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
+<div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
+<div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
+<div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
 <div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
@@ -620,6 +654,7 @@ function git(sayfa) {
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector('.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
   sayfa === 'canli' ? canliAc() : canliKapat();
+  suankiSekme = sayfa; if (typeof akt === 'function') akt('sekme', sayfa);
 }
 document.querySelectorAll('.nv').forEach(b => b.onclick = () => git(b.dataset.p));
 document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dataset.git));
@@ -630,7 +665,7 @@ async function oturum() {
   $('uyg').style.display = data.session ? 'block' : 'none';
   if (data.session) rolBul(data.session.user);
 }
-let rol = null, benimCihaz = 'ofis', benimId = null;
+let rol = null, benimCihaz = 'ofis', benimId = null, sahip = false, suankiSekme = 'canli', olarakGor = null;
 async function rolBul(u) {
   benimId = u.id;
   const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle();
@@ -644,6 +679,7 @@ async function rolBul(u) {
   }
   document.body.classList.toggle('personel', rol === 'personel');
   benimEposta = u.email; $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
+  const sh = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle(); sahip = !!sh.data; document.body.classList.toggle('sahip', sahip);
   profilYukle();
   baslat();
 }
@@ -867,9 +903,14 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ekran' }, () => { ekranYukle(); kapakYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri' }, veriYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); if (sahip) merkezYukle(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, ayarKontrol)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'aktivite' }, () => { if (sahip && suankiSekme === 'ayar') merkezYukle(); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'komut' }, p => { if (p.new.id === kapakKomut && p.new.durum === 'hata') $('kDurum').textContent = p.new.sonuc; })
     .subscribe();
   setInterval(durumCiz, 10000);
+  akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) akt('nabiz', suankiSekme); }, 60000);
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
@@ -1179,6 +1220,79 @@ function yeniSira(r) {
   }
   return out;
 }
+
+// ===== Yönetim merkezi (sadece sahip) =====
+async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
+const oturumBas = Date.now();
+async function ayarKontrol() {
+  const { data } = await sb.from('ayar').select('anahtar,deger'); const A = Object.fromEntries((data || []).map(x => [x.anahtar, x.deger || {}]));
+  const bk = A.bakim || {};
+  $('bkM').textContent = bk.mesaj || 'Panel güncelleniyor, birazdan dönün.'; $('bakim').classList.toggle('acik', !!(bk.acik && rol === 'personel' && !olarakGor));
+  if (sahip) { $('mkBakim').innerHTML = bk.acik ? '<i class="ti ti-player-play"></i> Bakım modunu kapat' : '<i class="ti ti-tool"></i> Bakım modunu aç'; $('mkBakim').classList.toggle('br', !!bk.acik);
+    $('mkBakDurum').textContent = bk.acik ? 'AÇIK · personel bakım ekranını görüyor' : 'Kapalı · personel paneli normal kullanıyor'; if (bk.mesaj && document.activeElement !== $('mkBakMesaj')) $('mkBakMesaj').value = bk.mesaj; window._bakim = bk; window._kilitli = A.kilitli || {}; }
+  const zc = (A.zorla_cikis || {})[benimId]; if (zc && new Date(zc).getTime() > oturumBas - 1000) { await sb.auth.signOut(); location.reload(); }
+}
+let duyKuyruk = [];
+async function duyuruKontrol() {
+  if (olarakGor) return;
+  const { data: d } = await sb.from('duyuru').select('id,metin,olusturma').eq('aktif', true).order('id');
+  const { data: o } = await sb.from('duyuru_okundu').select('duyuru_id').eq('uid', benimId);
+  const ok = new Set((o || []).map(x => x.duyuru_id)); duyKuyruk = (d || []).filter(x => !ok.has(x.id)); duyGoster();
+}
+function duyGoster() { const x = duyKuyruk[0]; if (!x) { $('duy').classList.remove('acik'); return; }
+  const bekle = () => $('acilis') || $('hosg').classList.contains('acik') ? setTimeout(bekle, 400) : ($('dyM').textContent = x.metin, $('dyZ').textContent = new Date(x.olusturma).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), $('duy').classList.add('acik'));
+  bekle(); }
+$('dyTamam').onclick = async () => { const x = duyKuyruk.shift(); $('duy').classList.remove('acik'); if (x) await sb.from('duyuru_okundu').insert({ duyuru_id: x.id }); setTimeout(duyGoster, 350); };
+const sure = dk => dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60} dk`;
+const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar' };
+async function merkezYukle() {
+  if (!sahip) return;
+  const [pr, pe, yo, ak, du, dok] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
+    sb.from('aktivite').select('uid,olay,sekme,zaman').gte('zaman', new Date(Date.now() - 7 * 864e5).toISOString()).order('zaman', { ascending: false }).limit(5000),
+    sb.from('duyuru').select('id,metin,aktif,olusturma').order('id', { ascending: false }).limit(10), sb.from('duyuru_okundu').select('duyuru_id,uid,zaman')]);
+  const P = pr.data || [], ad = Object.fromEntries(P.map(x => [x.uid, x.ad || x.eposta])), yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
+  const A = ak.data || [], bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  $('mkGor').innerHTML = P.filter(x => x.uid !== benimId).map(x => `<option value="${x.uid}">${esc(x.ad || x.eposta)} · ${yon.has(x.uid) ? 'Yönetici' : 'Personel'}</option>`).join('');
+  const kil = window._kilitli || {};
+  $('mkAkt').innerHTML = P.filter(x => x.uid !== benimId).map(x => {
+    const a = A.filter(y => y.uid === x.uid), son = a[0], cevrim = son && Date.now() - new Date(son.zaman) < 130000;
+    const gir = a.filter(y => y.olay === 'giris'), sonGir = gir[0];
+    const bugunDk = new Set(a.filter(y => new Date(y.zaman) >= bugun).map(y => Math.floor(new Date(y.zaman) / 60000))).size;
+    const say = {}; a.filter(y => y.olay === 'sekme').forEach(y => say[y.sekme] = (say[y.sekme] || 0) + 1);
+    const enCok = Object.entries(say).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, v]) => `${sekmeAd[k] || k} ${v}`).join(' · ');
+    return `<div class="mkS"><div class="mkB"><span class="dt ${cevrim ? 'on' : ''}" style="${cevrim ? '' : 'background:#555;box-shadow:none'}"></span><b>${esc(x.ad || x.eposta)}</b>${kil[x.uid] ? '<span class="mkK">Kilitli</span>' : ''}</div>
+      <div class="m">${cevrim ? `Şu an çevrimiçi · ${sekmeAd[son.sekme] || ''}` : sonGir ? `Son giriş ${new Date(sonGir.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Henüz giriş yapmadı'} · bugün ${sure(bugunDk)} · 7 günde ${gir.length} giriş</div>
+      ${enCok ? `<div class="m" style="font-size:11px">En çok: ${enCok}</div>` : ''}
+      <div class="g2" style="margin-top:8px"><button onclick="zorlaCikis('${x.uid}','${esc(x.ad || x.eposta)}')"><i class="ti ti-logout"></i> Oturumu kapat</button><button class="${kil[x.uid] ? '' : 'br'}" onclick="kilitle('${x.uid}','${esc(x.ad || x.eposta)}',${!kil[x.uid]})"><i class="ti ti-lock${kil[x.uid] ? '-open' : ''}"></i> ${kil[x.uid] ? 'Kilidi aç' : 'Kilitle'}</button></div></div>`; }).join('') || '<div class="m">Henüz başka üye yok.</div>';
+  const O = dok.data || [], kisiler = P.filter(x => x.uid !== benimId);
+  $('mkDuyListe').innerHTML = (du.data || []).filter(d => d.aktif).map(d => { const ok = O.filter(o => o.duyuru_id === d.id), okU = new Set(ok.map(o => o.uid));
+    return `<div class="mkD"><div style="flex:1;min-width:0"><div style="font-size:13.5px">${esc(d.metin)}</div><div class="m" style="font-size:11px;margin-top:4px"><i class="ti ti-checks"></i> ${kisiler.filter(k => okU.has(k.uid)).length}/${kisiler.length} okudu${kisiler.length ? ' · ' + kisiler.map(k => `<span style="color:${okU.has(k.uid) ? '#7bd88f' : '#8a948c'}">${esc((k.ad || k.eposta).split(' ')[0])}</span>`).join(', ') : ''}</div></div>
+      <button class="mkX" onclick="duyKaldir(${d.id})" aria-label="Kaldır"><i class="ti ti-x"></i></button></div>`; }).join('');
+}
+$('mkDuyGonder').onclick = async () => { const m = $('mkDuy').value.trim(); if (!m) return; const { error } = await sb.from('duyuru').insert({ metin: m }); if (error) return alert('Gönderilemedi: ' + error.message);
+  $('mkDuy').value = ''; await sb.from('duyuru_okundu').insert({ duyuru_id: (await sb.from('duyuru').select('id').order('id', { ascending: false }).limit(1)).data[0].id }); merkezYukle(); };
+window.duyKaldir = async id => { if (!confirm('Duyuru kaldırılsın mı?')) return; await sb.from('duyuru').update({ aktif: false }).eq('id', id); merkezYukle(); };
+$('mkBakim').onclick = async () => { const ac = !(window._bakim || {}).acik; if (!confirm(ac ? 'Bakım modu açılsın mı? Personel paneli kullanamaz.' : 'Bakım modu kapatılsın mı?')) return;
+  await sb.from('ayar').upsert({ anahtar: 'bakim', deger: { acik: ac, mesaj: $('mkBakMesaj').value.trim() || 'Panel güncelleniyor, birazdan dönün.' }, guncelleme: new Date().toISOString() }); ayarKontrol(); };
+window.zorlaCikis = async (uid, ad) => { if (!confirm(`${ad} için oturum kapatılsın mı? Panelden atılır, tekrar giriş yapması gerekir.`)) return;
+  const { data } = await sb.from('ayar').select('deger').eq('anahtar', 'zorla_cikis').maybeSingle(); const d = (data && data.deger) || {}; d[uid] = new Date().toISOString();
+  await sb.from('ayar').upsert({ anahtar: 'zorla_cikis', deger: d, guncelleme: new Date().toISOString() }); alert(`${ad} panelden çıkarıldı.`); };
+window.kilitle = async (uid, ad, kilit) => { if (!confirm(kilit ? `${ad} kilitlensin mi? Oturumu kapanır ve şifresi doğru olsa bile giremez.` : `${ad} kilidi açılsın mı?`)) return;
+  try { await uyeIslem({ islem: 'kilit', uid, kilit }); } catch (e) { return alert('Olmadı: ' + e.message); }
+  const { data } = await sb.from('ayar').select('deger').eq('anahtar', 'kilitli').maybeSingle(); const k = (data && data.deger) || {}; if (kilit) k[uid] = true; else delete k[uid];
+  await sb.from('ayar').upsert({ anahtar: 'kilitli', deger: k, guncelleme: new Date().toISOString() });
+  if (kilit) { const z = await sb.from('ayar').select('deger').eq('anahtar', 'zorla_cikis').maybeSingle(); const d = (z.data && z.data.deger) || {}; d[uid] = new Date().toISOString(); await sb.from('ayar').upsert({ anahtar: 'zorla_cikis', deger: d }); }
+  await ayarKontrol(); merkezYukle(); };
+// Personel gözüyle gör
+const gercek = {};
+$('mkGorBtn').onclick = async () => { const uid = $('mkGor').value; if (!uid) return;
+  const [p, pe, y] = await Promise.all([sb.from('profil').select('ad,unvan,foto').eq('uid', uid).maybeSingle(), sb.from('personel').select('cihaz').eq('uid', uid).maybeSingle(), sb.from('yonetici').select('uid').eq('uid', uid).maybeSingle()]);
+  Object.assign(gercek, { rol, benimCihaz }); olarakGor = uid; rol = y.data ? 'yonetici' : 'personel'; if (pe.data) benimCihaz = pe.data.cihaz;
+  document.body.classList.toggle('personel', rol === 'personel'); document.body.classList.add('olarakgor');
+  const pr = p.data || {}; avatarCiz(pr); const ilk = (pr.ad || '').split(/\s+/)[0]; $('iyiS').innerHTML = ilk ? `İyi seyirler, <b>${esc(ilk)}</b>` : 'İyi seyirler';
+  $('ogY').innerHTML = `<i class="ti ti-eye"></i> <b>${esc(pr.ad || '')}</b> olarak görüntülüyorsun`; durumCiz(); git('canli');
+  hgGosterildi = false; hosgeldin(pr.ad ? pr : { ad: '—' }); };
+$('ogCik').onclick = () => { olarakGor = null; rol = gercek.rol; benimCihaz = gercek.benimCihaz; document.body.classList.remove('olarakgor'); document.body.classList.toggle('personel', rol === 'personel'); profilYukle(); durumCiz(); git('ayar'); };
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
