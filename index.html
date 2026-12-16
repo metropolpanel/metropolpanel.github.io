@@ -295,6 +295,7 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .vlcCanli{position:absolute;left:8px;top:8px;background:#e5484d;color:#fff;font:800 10px/1 Inter;padding:4px 7px;border-radius:5px;animation:nab 1.2s infinite}
 .vlcSes{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
 .vlcForm{margin-top:8px}
+.vlcAc{width:auto;padding:7px 10px;font-size:12px;font-weight:700;border-radius:10px;background:#ff8800;border-color:#ff8800;color:#fff}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 </div>
 <div class="pg" id="p-oturum"><div class="hd"><span class="rz"><i class="ti ti-devices"></i></span><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
   <div class="vlc" id="vlc">
-    <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
+    <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAc" id="vlcAc"><i class="ti ti-external-link"></i> VLC'de aç</button><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
     <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
     <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (rtmp://… veya …m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
   </div>
@@ -1063,6 +1064,14 @@ $('vlcAyarBtn').onclick = () => { const f = $('vlcForm'); f.style.display = f.st
 $('vlcSes').onclick = () => { const v = $('vlcVid'); v.muted = !v.muted; $('vlcSes').innerHTML = v.muted ? '<i class="ti ti-volume-off"></i>' : '<i class="ti ti-volume"></i>'; };
 $('vlcTest').onclick = () => { vlcAdres = $('vlcUrl').value.trim(); vlcDurdur(); vlcElle = true; vlcBaslat(); };
 $('vlcKaydet').onclick = async () => { vlcAdres = $('vlcUrl').value.trim(); await sb.from('yayin_link').upsert({ platform: 'vlc', link: vlcAdres, anahtar: '', kaynak: 'panel', guncelleme: new Date().toISOString() }); $('vlcForm').style.display = 'none'; vlcDurdur(); vlcKontrol(); $('vlcDurum').textContent = vlcAcik ? 'Oynatılıyor' : 'Kaydedildi · canlı başlayınca açılır'; };
+
+$('vlcAc').onclick = async () => {
+  const u = vlcAdres; if (!u) { $('vlcDurum').textContent = 'Önce ⚙️ ile adres gir'; return; }
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua)) location.href = 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(u);
+  else if (/Android/i.test(ua)) location.href = 'intent:' + u.replace(/^[a-z]+:/i, '') + '#Intent;package=org.videolan.vlc;type=video/*;scheme=' + u.split(':')[0] + ';end';
+  else { try { await navigator.clipboard.writeText(u); } catch {} $('vlcDurum').textContent = 'Adres kopyalandı · VLC > Medya > Ağ Akışı Aç (Ctrl+N) > yapıştır'; }
+};
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
