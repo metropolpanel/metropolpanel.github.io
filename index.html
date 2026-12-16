@@ -883,10 +883,11 @@ function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = s
 acilisBagla();
 // Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
 function acilisIlk() {
-  const C = window.AudioContext || window.webkitAudioContext; let a = null;
-  try { a = C && (window._sesC || (window._sesC = new C())); } catch {}
-  if (a && a.state === 'running') { acilisSesi(); return; }
-  clearTimeout(acilisZ); const e = $('acilis'); e.classList.add('bekle'); e.onclick = () => acilisOynat();
+  const p = acilisSesi();
+  (p && p.catch ? p : Promise.reject()).catch(() => {
+    if (acilisBitti || !$('acilis')) return;
+    clearTimeout(acilisZ); const e = $('acilis'); e.classList.add('bekle'); e.onclick = () => acilisOynat();
+  });
 }
 window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
 // Tema
@@ -1020,19 +1021,7 @@ window.fotoGonder = (id, inp) => {
 
 // Açılış sesi (tarayıcılar sesi ancak dokunuşla izin verir)
 function acilisSesi() {
-  try {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const a = window._sesC || (window._sesC = new C()); if (a.state === 'suspended') a.resume(); const t = a.currentTime + .02;
-    const g = a.createGain(); g.connect(a.destination); g.gain.value = .5;
-    const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .7, a.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) ** 2;
-    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + .6); f.Q.value = 1.2;
-    const ng = a.createGain(); ng.gain.value = .35; n.buffer = b; n.connect(f).connect(ng).connect(g); n.start(t);
-    const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .5);
-    og.gain.setValueAtTime(.9, t); og.gain.exponentialRampToValueAtTime(.001, t + .7); o.connect(og).connect(g); o.start(t); o.stop(t + .8);
-    [[1046.5, .45], [1568, .62], [2093, .8]].forEach(([hz, d0]) => { const c = a.createOscillator(), cg = a.createGain(); c.frequency.value = hz;
-      cg.gain.setValueAtTime(0, t + d0); cg.gain.linearRampToValueAtTime(.18, t + d0 + .01); cg.gain.exponentialRampToValueAtTime(.001, t + d0 + 1.1); c.connect(cg).connect(g); c.start(t + d0); c.stop(t + d0 + 1.2); });
-    if (a.state === 'suspended') a.resume();
-  } catch {}
+  try { const a = window._acSes || (window._acSes = new Audio('acilis.mp3')); a.volume = .85; a.currentTime = 0; return a.play(); } catch { return Promise.reject(); }
 }
 acilisIlk();
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#acilis')) acilisSesi(); }, true);
