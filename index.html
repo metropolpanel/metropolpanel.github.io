@@ -311,46 +311,47 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .akBtn:active{transform:scale(.97)}
 .akUrl{position:relative;margin-top:12px;font-size:11.5px;color:#6f8f78}
 body.acik .akH{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.18),transparent 70%),#fff;border-color:#cfe6d5}body.acik .akAlt{color:#4b5b50}body.acik .akCip span{background:#f3f7f4;border-color:#dde8e0}
-/* Reklam Stüdyosu */
-body:has(#p-reklam.on){background:#0b0710;background-image:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(255,61,127,.25),transparent 60%),radial-gradient(ellipse 70% 50% at 100% 20%,rgba(255,179,71,.18),transparent 60%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 100%,100% 100%,22px 22px;background-attachment:fixed}
-.rkD{max-width:900px}
-.rkUst{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.rkLogo{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#ffb347,#ff3d7f);box-shadow:0 10px 30px -8px rgba(255,61,127,.8)}
-.rkBaslik{font:900 26px/1 Inter,sans-serif;letter-spacing:-.02em}.rkBaslik span{background:linear-gradient(90deg,#ffb347,#ff3d7f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.rkAlt{font-size:12px;color:#b59aa8;margin-top:4px}
-.rkHero{display:flex;align-items:center;gap:18px;padding:18px;border-radius:22px;background:linear-gradient(135deg,rgba(255,61,127,.14),rgba(255,179,71,.08));border:1px solid rgba(255,120,150,.25);margin-bottom:20px}
-.rkHalka{position:relative;width:128px;height:128px;flex:none}.rkHalka svg{width:100%;height:100%;transform:rotate(-90deg)}
-.rkIz{fill:none;stroke:rgba(255,255,255,.08);stroke-width:12}
-.rkDol{fill:none;stroke:url(#rkG);stroke-width:12;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 8px rgba(255,61,127,.6))}
+/* Reklam – kurumsal */
+.rkD{max-width:880px}
+.rkUst{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.rkLogo{display:none}
+.rkBaslik{font:800 26px/1 Inter,sans-serif;letter-spacing:-.02em}.rkBaslik span{color:inherit;font-weight:300}
+.rkAlt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7d877f;margin-top:8px}
+.rkHero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:0 0 20px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.rkHalka{position:relative;width:112px;height:112px;flex:none}.rkHalka svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rkIz{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
+.rkDol{fill:none;stroke:#22a447;stroke-width:5;stroke-linecap:butt;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
 .rkMerkez{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rkMerkez small{font:800 10px Inter;letter-spacing:.2em;color:#ffb3c9}.rkMerkez b{font:900 40px/1 Inter}.rkMerkez span{font-size:12px;color:#ffcf8a;font-weight:700}
-.rkSay{flex:1;display:flex;flex-direction:column;gap:10px}
-.rkSay div{display:flex;align-items:baseline;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
-.rkSay b{font:900 24px/1 Inter;min-width:36px}.rkSay span{font-size:12.5px;color:#d6c3cd}
-.rkBol{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font:800 11px Inter;letter-spacing:.16em;text-transform:uppercase;color:#ff9fbd}.rkBol i{font-size:16px;color:#ffb347}
-.rkSerit{position:relative;margin:0 -14px 22px;padding:16px 0;background:#120c16;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden}
-.rkDel{position:absolute;left:0;right:0;height:9px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.14) 10px 18px);z-index:2}.rkDel.ust{top:3px}.rkDel.alt{bottom:3px}
-.rkKay{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.rkIz2{display:flex;gap:12px;width:max-content;padding:0 6px;animation:kay var(--sure,30s) linear infinite}
-.rkPos{position:relative;flex:none;width:132px;height:168px;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 80% 55%),hsl(calc(var(--h) + 40) 70% 28%));box-shadow:0 12px 26px -12px hsl(var(--h) 80% 40%)}
-.rkPos:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55))}
-.rkSira{position:absolute;top:10px;left:10px;font:800 11px Inter;background:rgba(0,0,0,.35);padding:3px 7px;border-radius:8px}
-.rkHarf{position:absolute;top:28px;right:10px;font:900 54px/1 Inter;color:rgba(255,255,255,.28);letter-spacing:-.04em}
-.rkAd{position:relative;font:800 14px/1.15 Inter}.rkDurum{position:relative;margin-top:6px;font:800 9px Inter;letter-spacing:.18em;color:#ffe3a8}
-.rkBitti{padding:30px;text-align:center;font-weight:800;color:#ffcf8a;font-size:16px;width:100%}
-.rkCipler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.rkCipler span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:700;background:hsl(var(--h) 60% 20% / .6);border:1px solid hsl(var(--h) 70% 55% / .5);color:hsl(var(--h) 90% 80%)}
-.rkCipler i{font-size:14px}.bos{color:#8f7f88;font-size:13px}
-.rkAkis{position:relative;padding-left:22px}
-.rkAkis:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(#ff3d7f,#ffb347,transparent)}
-.rkOge{position:relative;margin-bottom:12px}
-.rkNok{position:absolute;left:-21px;top:20px;width:14px;height:14px;border-radius:50%;background:#0b0710;border:3px solid #ff3d7f;box-shadow:0 0 12px #ff3d7f}
-.rkKart{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.rkT{width:64px;height:64px;flex:none;border-radius:14px;object-fit:cover;display:flex;align-items:center;justify-content:center;font:900 22px Inter;color:#fff;background:linear-gradient(135deg,hsl(var(--h,330) 80% 55%),hsl(calc(var(--h,330) + 40) 70% 30%))}
-.rkZ{font-size:11px;color:#b59aa8;margin-bottom:3px}.rkKart b{font-size:15px;display:block;margin-bottom:6px}
-.rkEt{display:flex;flex-wrap:wrap;gap:5px}.rkEt span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:hsl(var(--h) 60% 22%);color:hsl(var(--h) 90% 82%)}
-@media (max-width:400px){.rkHalka{width:108px;height:108px}.rkMerkez b{font-size:32px}}
-body.acik:has(#p-reklam.on){background:#fff5f8}body.acik .rkSerit{background:#fff}body.acik .rkKart{background:#fff;border-color:#f0dbe3}body.acik .rkSay div{background:rgba(255,255,255,.7)}body.acik .rkSay span{color:#6b4d5b}
+.rkMerkez small{font:600 9px Inter;letter-spacing:.24em;color:#7d877f}.rkMerkez b{font:300 38px/1.05 Inter;letter-spacing:-.03em}.rkMerkez span{font-size:11px;color:#9aa49c}
+.rkSay{display:grid;grid-template-columns:repeat(3,1fr)}
+.rkSay div{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid rgba(255,255,255,.1)}
+.rkSay b{font:300 30px/1 Inter;letter-spacing:-.02em}.rkSay span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#7d877f;line-height:1.3}
+.rkBol{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font:600 10.5px Inter;letter-spacing:.2em;text-transform:uppercase;color:#9aa49c}
+.rkBol i{display:none}.rkBol:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}
+.rkSerit{position:relative;margin:0 0 24px;padding:0;background:none;border:none;overflow:hidden}
+.rkDel{display:none}
+.rkKay{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.rkIz2{display:flex;gap:10px;width:max-content;animation:kay var(--sure,30s) linear infinite}
+.rkPos{position:relative;flex:none;width:150px;height:96px;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:none}
+.rkPos:before{display:none}
+.rkSira{position:static;font:600 10px Inter;letter-spacing:.12em;color:#22a447;background:none;padding:0}
+.rkHarf{display:none}
+.rkAd{font:600 14px/1.2 Inter}.rkDurum{margin-top:0;font:500 9.5px Inter;letter-spacing:.16em;color:#6f7a72}
+.rkBitti{padding:20px 0;text-align:left;font-weight:600;color:#9aa49c;font-size:14px}
+.rkCipler{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.rkCipler span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:500;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#d3d9d4}
+.rkCipler i{font-size:13px;color:#22a447}.bos{color:#7d877f;font-size:13px}
+.rkAkis{position:relative;padding-left:0}
+.rkAkis:before{display:none}
+.rkOge{position:relative;margin:0;border-bottom:1px solid rgba(255,255,255,.07)}
+.rkNok{display:none}
+.rkKart{display:flex;gap:14px;align-items:center;padding:14px 2px;border-radius:0;background:none;border:none}
+.rkT{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;font:600 16px Inter;color:#cfd6d1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.rkZ{font-size:10.5px;letter-spacing:.06em;color:#7d877f;margin-bottom:4px;text-transform:uppercase}.rkZ i{display:none}
+.rkKart b{font-size:15px;font-weight:600;display:block;margin-bottom:6px}
+.rkEt{display:flex;flex-wrap:wrap;gap:5px}.rkEt span{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#b9c2bb}
+@media (max-width:420px){.rkHero{grid-template-columns:1fr;justify-items:start}.rkSay{width:100%}.rkSay div:first-child{border-left:none;padding-left:0}}
+body.acik .rkUst,body.acik .rkHero,body.acik .rkOge{border-color:#e3e6e3}body.acik .rkPos,body.acik .rkCipler span,body.acik .rkEt span,body.acik .rkT{background:#fff;border-color:#e3e6e3;color:#333}body.acik .rkSay div{border-color:#e3e6e3}
 </style>
 </head>
 <body>
@@ -448,7 +449,7 @@ body.acik:has(#p-reklam.on){background:#fff5f8}body.acik .rkSerit{background:#ff
   <div id="pcListe2"></div>
 </div>
 <div class="pg" id="p-reklam"><div class="rkD">
-  <div class="rkUst"><span class="rkLogo"><i class="ti ti-ad-2"></i></span><div><div class="rkBaslik">Reklam <span>Stüdyosu</span></div><div class="rkAlt">Reels reklam döngüsü · canlı takip</div></div></div>
+  <div class="rkUst"><span class="rkLogo"><i class="ti ti-ad-2"></i></span><div><div class="rkBaslik">Reklam <span>Yönetimi</span></div><div class="rkAlt">Reels reklam döngüsü</div></div></div>
   <div class="rkHero">
     <div class="rkHalka"><svg viewBox="0 0 120 120"><defs><linearGradient id="rkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs><circle cx="60" cy="60" r="50" class="rkIz"/><circle cx="60" cy="60" r="50" class="rkDol" id="rkDol"/></svg>
       <div class="rkMerkez"><small>TUR</small><b id="rTur">–</b><span id="rYuzde">%0</span></div></div>
@@ -932,8 +933,8 @@ const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', mon
 function tarihAd(ad) { const m = ad.match(/(\d{1,2})[._-](\d{1,2})[._-](\d{2,4})/); return m ? `${m[1]}.${m[2]}.${m[3]}` : 'Tarih yok'; }
 const renk = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function dongu(l) {
-  if (!l.length) { $('rKalan').innerHTML = '<div class="rkBitti"><i class="ti ti-confetti"></i> Bu turda hepsi girdi</div>'; $('rKalan').style.animation = 'none'; return; }
-  const kart = (t, i) => `<div class="rkPos" style="--h:${renk(t)}"><div class="rkSira">#${i + 1}</div><div class="rkHarf">${esc(basHarf(t))}</div><div class="rkAd">${esc(t)}</div><div class="rkDurum">SIRADA</div></div>`;
+  if (!l.length) { $('rKalan').innerHTML = '<div class="rkBitti">Bu turda tüm reklamlar yayınlandı.</div>'; $('rKalan').style.animation = 'none'; return; }
+  const kart = (t, i) => `<div class="rkPos" style="--h:${renk(t)}"><div class="rkSira">${String(i + 1).padStart(2, '0')}</div><div><div class="rkAd">${esc(t)}</div><div class="rkDurum">SIRADA</div></div></div>`;
   const h = l.map(kart).join(''); $('rKalan').style.animation = ''; $('rKalan').style.setProperty('--sure', Math.max(18, l.length * 4.5) + 's'); $('rKalan').innerHTML = h + h;
 }
 
