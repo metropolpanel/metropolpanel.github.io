@@ -1527,7 +1527,7 @@ $('sKaydet').onclick = async () => {
   ['sEski', 'sYeni', 'sYeni2'].forEach(i => $(i).value = ''); d.textContent = 'Şifren değişti.';
 };
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 3 * 60000); addEventListener('focus', () => r.update()); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); });
   let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; location.reload(); } });
 }
 oturum();
