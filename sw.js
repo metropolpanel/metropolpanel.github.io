@@ -1,4 +1,4 @@
-const K = 'metropol-v75';
+const K = 'metropol-v76';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(a => Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))))));
 self.addEventListener('fetch', e => {
@@ -11,5 +11,6 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) return c.focus(); return clients.openWindow(e.notification.data.url || './'); }));
+  const url = e.notification.data.url || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ url }); return c.focus(); } return clients.openWindow(url); }));
 });

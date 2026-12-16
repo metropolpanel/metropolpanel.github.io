@@ -372,6 +372,40 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 body.olarakgor #ogBant{display:flex}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
 body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
+#sbBtn{position:fixed;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:300;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#e9efe9;background:rgba(22,28,24,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px -8px rgba(0,0,0,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#sbRoz{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#22a447;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;display:none}
+body.sbVar #sbBtn,body.olarakgor #sbBtn{display:none}
+#sb{position:fixed;inset:0;z-index:940;display:flex;justify-content:flex-end;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#sb.acik{opacity:1;pointer-events:auto}
+.sbK{color:#e9efe9;width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;background:#0c0f0d;border-left:1px solid rgba(255,255,255,.08);transform:translateX(30px);transition:transform .25s;padding-top:env(safe-area-inset-top)}
+#sb.acik .sbK{transform:none}
+.sbUst{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sbIk{width:38px;height:38px;padding:0;flex:none;border-radius:12px;font-size:19px;display:flex;align-items:center;justify-content:center}
+.sbBas{flex:1;min-width:0;display:flex;flex-direction:column}.sbBas b{color:inherit;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbBas .m{font-size:11.5px}
+.sbGovde{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sbSohbet,#sbForm{display:none}#sb.ic #sbListe{display:none}#sb.ic #sbSohbet{display:block}#sb.ic #sbForm{display:flex}
+.sbS{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-radius:0;background:none;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
+.sbS:active{background:rgba(255,255,255,.04)}
+.sbAv{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:#1b231e center/cover;color:#9fdcae;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sbGrup{background:#13301d;font-size:20px}
+.sbOn{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #0c0f0d}
+.sbOrta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sbOrta b{color:inherit;font-size:14.5px;font-weight:600}.sbOrta .m{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbSag{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.sbSag .m{font-size:11px}
+.sbN{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#22a447;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center}
+.sbAra{padding:14px 14px 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+#sbMesajlar{padding:12px 12px 16px;display:flex;flex-direction:column;gap:3px}
+.sbGun{align-self:center;margin:12px 0 6px;font-size:11px;color:#7d877f;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
+.sbM{display:flex;flex-direction:column;align-items:flex-start;max-width:82%}.sbM.ben{align-self:flex-end;align-items:flex-end}
+.sbKim{font-size:11.5px;color:#7bd88f;margin:8px 0 2px 4px;font-weight:600}
+.sbB{color:#e9efe9;display:block;padding:8px 12px 6px;border-radius:16px 16px 16px 5px;background:#1a201c;font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.sbM.ben .sbB{background:#1a5c31;border-radius:16px 16px 5px 16px}
+.sbB i{display:block;text-align:right;font-style:normal;font-size:10px;color:rgba(255,255,255,.45);margin-top:2px}
+.sbBos{text-align:center;padding:40px 20px}
+#sbForm{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07);align-items:flex-end}
+#sbYaz{flex:1;margin:0;resize:none;min-height:44px;max-height:120px;border-radius:22px;padding:11px 16px;font-size:15px;line-height:1.35}
+#sbGonder{width:44px;height:44px;padding:0;flex:none;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center}
+@media(min-width:760px){#sbBtn{bottom:28px;right:28px}}
+body.acik .sbK{color:#111;background:#fff;border-color:#e3e6e3}body.acik .sbB{background:#eef1ee;color:#111}body.acik .sbM.ben .sbB{background:#1a7a3c;color:#fff}body.acik #sbBtn{background:#fff;color:#1a7a3c;border-color:#dfe3df}body.acik .sbOn{border-color:#fff}
 </style>
 </head>
 <body>
@@ -597,6 +631,13 @@ body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:
 </div>
 <div id="onzBant"><i class="ti ti-eye"></i> Önizleme modu · Komutlar yakında açılacak</div>
 <div id="piyasa"><span class="pyEt"><i class="ti ti-chart-line"></i> PİYASA</span><div class="pyKay"><div class="pyIz" id="pyIz"><span><b>Piyasa yükleniyor…</b></span></div></div></div>
+<button id="sbBtn" aria-label="Ekip sohbeti"><i class="ti ti-message-circle"></i><span id="sbRoz"></span></button>
+<div id="sb"><div class="sbK">
+  <div class="sbUst"><button id="sbGeri" class="sbIk" aria-label="Geri"><i class="ti ti-chevron-left"></i></button><div class="sbBas"><b id="sbBaslik">Ekip</b><span id="sbAlt" class="m"></span></div><button id="sbKapat" class="sbIk" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+  <div id="sbListe" class="sbGovde"></div>
+  <div id="sbSohbet" class="sbGovde"><div id="sbMesajlar"></div></div>
+  <form id="sbForm"><textarea id="sbYaz" rows="1" placeholder="Mesaj yaz…" maxlength="2000"></textarea><button id="sbGonder" class="bg" aria-label="Gönder"><i class="ti ti-send"></i></button></form>
+</div></div>
 <div id="bld"><div class="dyK"><div class="dyU"><i class="ti ti-bell"></i> Bildirimler</div><div class="dyM" id="bldM" style="font-size:15.5px">Duyurular telefonunun üstüne bildirim olarak gelsin mi?</div><div class="g2" style="margin-top:14px"><button id="bldSonra">Sonra</button><button class="bg" id="bldAc">Bildirimleri aç</button></div></div></div>
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
@@ -917,7 +958,7 @@ function baslat() {
   setInterval(durumCiz, 10000);
   akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
-  setTimeout(bildirimHazirla, 4500);
+  setTimeout(bildirimHazirla, 4500); sohbetBaslat();
   ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
@@ -1264,6 +1305,71 @@ $('bldSonra').onclick = () => { try { localStorage.setItem('bldSonra', Date.now(
 async function bildirGonder(baslik, metin) {
   const { data, error } = await sb.functions.invoke('bildir', { body: { baslik, metin } });
   if (error) { let m = error.message; try { m = (await error.context.json()).hata || m; } catch {} throw new Error(m); } return data;
+}
+
+// ===== Ekip sohbeti =====
+let ekip = [], ekipMap = {}, sbAcik = null, sbOkuma = {}, sbMesaj = [];
+const sbAd = id => id === 'genel' ? 'Ekip odası' : (ekipMap[id] || {}).ad || 'Üye';
+const cevrimici = e => e && e.son_gorulme && Date.now() - new Date(e.son_gorulme) < 130000;
+const sbAv = e => { const ad = (e && e.ad) || '?', h = ad.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
+  return `<span class="sbAv" style="${e && e.foto ? `background-image:url(${e.foto})` : ''}">${e && e.foto ? '' : esc(h)}${cevrimici(e) ? '<i class="sbOn"></i>' : ''}</span>`; };
+function gorulme(e) { if (cevrimici(e)) return 'Çevrimiçi'; if (!e || !e.son_gorulme) return 'Henüz girmedi';
+  const d = new Date(e.son_gorulme), dk = Math.round((Date.now() - d) / 60000);
+  return dk < 60 ? `${dk} dk önce` : dk < 1440 ? `Bugün ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }
+const sohbetAnahtar = m => m.alici ? (m.gonderen === benimId ? m.alici : m.gonderen) : 'genel';
+async function ekipYukle() {
+  const [e, o, m] = await Promise.all([sb.rpc('ekip_listesi'), sb.from('mesaj_okuma').select('sohbet,son'), sb.from('mesaj').select('id,gonderen,alici,metin,zaman').order('zaman', { ascending: false }).limit(400)]);
+  ekip = e.data || []; ekipMap = Object.fromEntries(ekip.map(x => [x.uid, x])); sbOkuma = Object.fromEntries((o.data || []).map(x => [x.sohbet, x.son]));
+  sbMesaj = (m.data || []).reverse(); sbCiz();
+}
+function okunmamis(k) { const son = sbOkuma[k] ? new Date(sbOkuma[k]) : new Date(0); return sbMesaj.filter(m => sohbetAnahtar(m) === k && m.gonderen !== benimId && new Date(m.zaman) > son).length; }
+function sbCiz() {
+  const toplam = ['genel', ...ekip.filter(x => x.uid !== benimId).map(x => x.uid)].reduce((t, k) => t + okunmamis(k), 0);
+  $('sbRoz').textContent = toplam > 9 ? '9+' : toplam || ''; $('sbRoz').style.display = toplam ? 'block' : 'none';
+  if (!$('sb').classList.contains('acik')) return;
+  if (sbAcik) return sohbetCiz();
+  $('sbBaslik').textContent = 'Ekip'; const on = ekip.filter(x => x.uid !== benimId && cevrimici(x)).length; $('sbAlt').textContent = on ? `${on} kişi çevrimiçi` : 'Şu an kimse çevrimiçi değil';
+  const son = k => sbMesaj.filter(m => sohbetAnahtar(m) === k).slice(-1)[0];
+  const satir = (k, av, ad, alt) => { const s = son(k), n = okunmamis(k);
+    return `<button class="sbS" onclick="sohbetAc('${k}')">${av}<span class="sbOrta"><b>${esc(ad)}</b><span class="m">${s ? esc((s.gonderen === benimId ? 'Sen: ' : k === 'genel' ? sbAd(s.gonderen).split(' ')[0] + ': ' : '') + s.metin) : esc(alt)}</span></span><span class="sbSag">${s ? `<span class="m">${new Date(s.zaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}${n ? `<span class="sbN">${n}</span>` : ''}</span></button>`; };
+  const kisiler = ekip.filter(x => x.uid !== benimId).sort((a, b) => (cevrimici(b) - cevrimici(a)) || (new Date(b.son_gorulme || 0) - new Date(a.son_gorulme || 0)));
+  $('sbListe').innerHTML = satir('genel', '<span class="sbAv sbGrup"><i class="ti ti-users"></i></span>', 'Ekip odası', 'Herkesin gördüğü ortak sohbet')
+    + `<div class="m sbAra">Ekip · ${kisiler.length} kişi</div>` + kisiler.map(x => satir(x.uid, sbAv(x), x.ad, `${x.unvan ? x.unvan + ' · ' : ''}${gorulme(x)}`)).join('');
+}
+function sohbetCiz() {
+  const k = sbAcik, e = ekipMap[k]; $('sbBaslik').textContent = sbAd(k);
+  $('sbAlt').textContent = k === 'genel' ? `${ekip.length} üye · herkes görür` : `${e && e.unvan ? e.unvan + ' · ' : ''}${gorulme(e)}`;
+  const L = sbMesaj.filter(m => sohbetAnahtar(m) === k); let onceGun = '', onceKim = '';
+  $('sbMesajlar').innerHTML = L.length ? L.map(m => { const d = new Date(m.zaman), gun = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }), ben = m.gonderen === benimId;
+    let h = ''; if (gun !== onceGun) { h += `<div class="sbGun">${gun === new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) ? 'Bugün' : gun}</div>`; onceGun = gun; onceKim = ''; }
+    const isimGoster = k === 'genel' && !ben && onceKim !== m.gonderen; onceKim = m.gonderen;
+    return h + `<div class="sbM ${ben ? 'ben' : ''}">${isimGoster ? `<span class="sbKim">${esc(sbAd(m.gonderen))}</span>` : ''}<span class="sbB">${esc(m.metin)}<i>${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</i></span></div>`; }).join('')
+    : `<div class="sbBos m">${k === 'genel' ? 'Ekip odasına ilk mesajı sen yaz.' : esc(sbAd(k).split(' ')[0]) + ' ile henüz mesajın yok.'}</div>`;
+  const g = $('sbSohbet'); g.scrollTop = g.scrollHeight;
+}
+async function okunduIsaretle(k) { sbOkuma[k] = new Date().toISOString(); sbCiz(); await sb.from('mesaj_okuma').upsert({ uid: benimId, sohbet: k, son: sbOkuma[k] }); }
+window.sohbetAc = k => { sbAcik = k; $('sb').classList.add('ic'); sohbetCiz(); okunduIsaretle(k); if (matchMedia('(min-width:760px)').matches) $('sbYaz').focus(); };
+function sbAc(k) { if (olarakGor) return; $('sb').classList.add('acik'); document.body.classList.add('sbVar'); sbAcik = null; $('sb').classList.remove('ic'); sbCiz(); ekipYukle(); if (k) sohbetAc(k); }
+function sbKapat() { $('sb').classList.remove('acik', 'ic'); document.body.classList.remove('sbVar'); sbAcik = null; }
+$('sbBtn').onclick = () => sbAc(); $('sbKapat').onclick = sbKapat;
+$('sbGeri').onclick = () => { if (sbAcik) { sbAcik = null; $('sb').classList.remove('ic'); sbCiz(); } else sbKapat(); };
+$('sbYaz').addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'; });
+$('sbYaz').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('sbForm').requestSubmit(); } });
+$('sbForm').onsubmit = async e => { e.preventDefault(); const metin = $('sbYaz').value.trim(); if (!metin || !sbAcik) return;
+  $('sbYaz').value = ''; $('sbYaz').style.height = 'auto';
+  const { data, error } = await sb.from('mesaj').insert({ metin, alici: sbAcik === 'genel' ? null : sbAcik }).select('id,gonderen,alici,metin,zaman').single();
+  if (error) { $('sbYaz').value = metin; return alert('Gönderilemedi: ' + error.message); }
+  if (!sbMesaj.some(m => m.id === data.id)) sbMesaj.push(data); sohbetCiz();
+  sb.functions.invoke('bildir', { body: { tur: 'mesaj', mesaj_id: data.id } }).catch(() => {}); };
+function sohbetBaslat() {
+  ekipYukle(); setInterval(() => { if (!document.hidden) ekipYukle(); }, 60000);
+  sb.channel('sohbet').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mesaj' }, p => {
+    const m = p.new; if (sbMesaj.some(x => x.id === m.id)) return; sbMesaj.push(m);
+    if ($('sb').classList.contains('acik') && sbAcik === sohbetAnahtar(m) && !document.hidden) okunduIsaretle(sbAcik); else sbCiz();
+  }).subscribe();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ekipYukle(); });
+  const q = new URLSearchParams(location.search).get('sohbet'); if (q) { history.replaceState(null, '', location.pathname); setTimeout(() => sbAc(q), 1200); }
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { const u = ev.data && ev.data.url; const k = u && new URL(u, location.href).searchParams.get('sohbet'); if (k) sbAc(k); });
 }
 // ===== Yönetim merkezi (sadece sahip) =====
 async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
