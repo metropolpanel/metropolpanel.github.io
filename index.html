@@ -296,6 +296,21 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .vlcSes{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
 .vlcForm{margin-top:8px}
 .vlcAc{width:auto;padding:7px 10px;font-size:12px;font-weight:700;border-radius:10px;background:#ff8800;border-color:#ff8800;color:#fff}
+.akH{position:relative;overflow:hidden;max-width:620px;margin:0 auto;padding:34px 22px 26px;text-align:center;border-radius:24px;border:1px solid rgba(34,164,71,.35);background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.28),transparent 70%),linear-gradient(180deg,#0f1a12,#070907)}
+.akIsik{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(61,220,107,.18),transparent 30%);animation:akDon 9s linear infinite;pointer-events:none}
+@keyframes akDon{to{transform:rotate(360deg)}}
+.akIk{position:relative;width:84px;height:84px;margin:0 auto 18px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:46px;color:#fff;background:linear-gradient(145deg,#2bbf55,#167a34);box-shadow:0 14px 40px -10px rgba(34,164,71,.9);animation:akSuz 3.2s ease-in-out infinite}
+@keyframes akSuz{50%{transform:translateY(-6px)}}
+.akLogo{position:relative;width:min(62%,260px);display:block;margin:0 auto 14px}
+.akBas{position:relative;font:900 34px/1.05 Inter,sans-serif;letter-spacing:-.02em}.akBas span{color:#3ddc6b}
+.akAlt{position:relative;margin:10px auto 18px;max-width:420px;color:#a9b7ad;font-size:14.5px;line-height:1.5}
+.akCip{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.akCip span{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.akCip i{color:#3ddc6b;font-size:15px}
+.akBtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:360px;margin:0 auto;padding:17px;border-radius:16px;font-size:17px;font-weight:800;color:#fff;text-decoration:none;background:linear-gradient(180deg,#2bbf55,#1e9440);box-shadow:0 0 0 0 rgba(34,164,71,.7);animation:girNab 1.8s infinite}
+.akBtn:active{transform:scale(.97)}
+.akUrl{position:relative;margin-top:12px;font-size:11.5px;color:#6f8f78}
+body.acik .akH{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.18),transparent 70%),#fff;border-color:#cfe6d5}body.acik .akAlt{color:#4b5b50}body.acik .akCip span{background:#f3f7f4;border-color:#dde8e0}
 </style>
 </head>
 <body>
@@ -412,9 +427,17 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
   </details>
 </div>
 
-<div class="pg" id="p-akademi"><div class="hd"><span class="rz"><i class="ti ti-school"></i></span><div style="flex:1"><p class="t1">Metropol Akademi</p><p class="t2">metropolacademy.vercel.app</p></div></div>
-  <a class="b" href="https://metropolacademy.vercel.app" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:10px"><i class="ti ti-external-link"></i> Yeni sekmede aç</a>
-  <div class="akd" id="akd"></div>
+<div class="pg" id="p-akademi"><div class="hd"><span class="rz"><i class="ti ti-school"></i></span><div style="flex:1"><p class="t1">Metropol Akademi</p><p class="t2">Eğitim ve gelişim platformu</p></div></div>
+  <div class="akH">
+    <div class="akIsik"></div>
+    <div class="akIk"><i class="ti ti-school"></i></div>
+    <img src="logo.png" alt="Metropol TV" class="akLogo">
+    <div class="akBas">Metropol <span>Akademi</span></div>
+    <div class="akAlt">Medya, haber ve yayıncılık üzerine eğitimler, staj desteği ve içerikler tek yerde.</div>
+    <div class="akCip"><span><i class="ti ti-book"></i> Eğitimler</span><span><i class="ti ti-briefcase"></i> Staj</span><span><i class="ti ti-video"></i> İçerikler</span></div>
+    <a class="akBtn" href="https://metropolacademy.vercel.app" target="_blank" rel="noopener"><i class="ti ti-arrow-up-right"></i> Akademiye git</a>
+    <div class="akUrl">metropolacademy.vercel.app</div>
+  </div>
 </div>
 
 <div class="pg" id="p-pc">
@@ -545,7 +568,6 @@ function git(sayfa) {
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector('.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
   sayfa === 'canli' ? canliAc() : canliKapat();
-  if (sayfa === 'akademi' && !$('akd').firstChild) $('akd').innerHTML = '<iframe src="https://metropolacademy.vercel.app" title="Metropol Akademi"></iframe>';
 }
 document.querySelectorAll('.nv').forEach(b => b.onclick = () => git(b.dataset.p));
 document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dataset.git));
