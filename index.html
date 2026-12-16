@@ -273,7 +273,7 @@ body.acik .lKart span{color:#4b5b50}
   <button class="bg" id="girBtn">Giriş yap</button>
   <p class="m" style="margin-top:12px"><a href="#" id="unuttumBtn" style="color:#9a9a9a">Şifremi unuttum</a></p>
   <div id="yeniSifreKutu" style="display:none;margin-top:16px"><input id="yeniSifre" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password"><button class="bg" id="yeniSifreBtn">Şifreyi kaydet</button></div>
-  <p class="m" style="margin-top:18px">İlk kez mi? Bilgilerini yazıp <a href="#" id="kayitBtn" style="color:#7bd88f">hesap oluştur</a>. İlk açılan hesap yönetici olur, sonrakiler panele erişemez.</p>
+  <p class="m" style="margin-top:18px">Hesabın yoksa yöneticinden üyelik iste.</p>
 </div>
 
 <div id="bekle" style="display:none;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">
@@ -393,7 +393,6 @@ body.acik .lKart span{color:#4b5b50}
     <div class="m" id="lNot" style="margin-top:8px"></div>
     <div class="m" style="margin-top:6px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner, montaj kurallara göre otomatik başlar.</div>
   </div>
-  <div class="yon"><div class="m" style="margin:14px 0 6px">Kullanıcılar</div><div id="kullanicilar"></div></div>
 </div>
 
 <div class="pg" id="p-ayar">
@@ -418,6 +417,19 @@ body.acik .lKart span{color:#4b5b50}
     <input id="sYeni2" type="password" placeholder="Yeni şifre tekrar" autocomplete="new-password">
     <button class="bg" id="sKaydet">Şifreyi değiştir</button>
     <div class="m" id="sDurum" style="margin-top:6px"></div>
+  </div>
+  <div class="cd yon">
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-users" style="color:#22a447"></i> Üye yönetimi</div>
+    <div class="m adim">Yeni üye ekle</div>
+    <input id="uyEposta" type="email" placeholder="E-posta" autocomplete="off">
+    <input id="uyAd" placeholder="İsim soyisim">
+    <input id="uyUnvan" placeholder="Ünvan">
+    <div class="g2" style="margin-bottom:8px"><select id="uyRol"><option value="personel">Personel</option><option value="yonetici">Yönetici</option></select><select id="uyPc"></select></div>
+    <div class="hata" id="uyHata"></div>
+    <button class="bg" id="uyEkle"><i class="ti ti-user-plus"></i> Üyeyi ekle</button>
+    <div id="uySonuc"></div>
+    <div class="m adim" style="margin-top:16px">Üyeler</div>
+    <div id="kullanicilar"></div>
   </div>
   <div class="cd">
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-palette" style="color:#22a447"></i> Tema</div>
@@ -519,7 +531,7 @@ $('girBtn').onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value });
   if (error) $('girisHata').textContent = 'Giriş olmadı: ' + error.message; else oturum();
 };
-$('kayitBtn').onclick = async e => {
+if (0) $('kayitBtn').onclick = async e => {
   e.preventDefault(); $('girisHata').textContent = '';
   const { data, error } = await sb.auth.signUp({ email: $('eposta').value.trim(), password: $('sifre').value, options: { emailRedirectTo: location.origin + location.pathname } });
   if (error) $('girisHata').textContent = error.message;
@@ -698,7 +710,9 @@ async function kullanicilarYukle() {
     ${yon.has(u.uid) ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
     <select id="sec_${u.uid}">${pcler.map(c => `<option value="${esc(c.id)}"${per[u.uid] === c.id ? ' selected' : ''}>${esc(c.ad || c.id)}</option>`).join('')}</select>
     <button onclick="rolVer('${u.uid}','personel')">Personel yap</button>
-    ${yon.has(u.uid) || per[u.uid] ? `<button class="br" onclick="rolVer('${u.uid}','kaldir')">Yetkiyi al</button>` : ''}</div>`}</div>`; }).join('');
+    ${yon.has(u.uid) || per[u.uid] ? `<button onclick="rolVer('${u.uid}','kaldir')">Yetkiyi al</button>` : ''}</div>
+    <div class="g2" style="margin-top:8px"><button onclick="uyeSifre('${u.uid}','${esc(u.ad || u.eposta)}','${esc(u.eposta)}')"><i class="ti ti-key"></i> Şifre sıfırla</button><button class="br" onclick="uyeSil('${u.uid}','${esc(u.ad || u.eposta)}')"><i class="ti ti-trash"></i> Üyeyi sil</button></div>`}</div>`; }).join('');
+  $('uyPc').innerHTML = pcler.map(c => `<option value="${esc(c.id)}">${esc(c.ad || c.id)}</option>`).join('') || '<option value="">PC yok</option>';
 }
 window.rolVer = async (uid, r) => {
   await sb.from('yonetici').delete().eq('uid', uid); await sb.from('personel').delete().eq('uid', uid);
@@ -869,6 +883,41 @@ function acilisSesi() {
 acilisIlk();
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#acilis')) acilisSesi(); }, true);
 document.querySelectorAll('.hd img[src="logo.png"]').forEach(i => { i.style.cursor = 'pointer'; i.addEventListener('click', acilisSesi); });
+
+// Üye yönetimi (Edge Function: uye)
+async function uyeIslem(veri) {
+  const { data, error } = await sb.functions.invoke('uye', { body: veri });
+  if (error) { let m = error.message; try { const j = await error.context.json(); m = j.hata || m; } catch {} throw new Error(m); }
+  if (data && data.hata) throw new Error(data.hata); return data;
+}
+function sifreKart(baslik, eposta, sifre) {
+  const metin = `Metropol Panel giriş bilgilerin:\nhttps://metropolpanel.github.io/\nE-posta: ${eposta}\nGeçici şifre: ${sifre}\nİlk girişte Ayarlar'dan şifreni değiştir.`;
+  $('uySonuc').innerHTML = `<div class="lKart" style="margin-top:10px"><div class="pcAcik"><i class="ti ti-circle-check"></i> ${esc(baslik)}</div><div class="m">E-posta</div><b style="font-size:15px">${esc(eposta)}</b><div class="m" style="margin-top:6px">Geçici şifre</div><b style="font-size:20px;letter-spacing:.06em;font-family:ui-monospace,Menlo,monospace">${esc(sifre)}</b>
+    <div class="g2" style="margin-top:10px"><button id="uyKopya"><i class="ti ti-copy"></i> Kopyala</button><a class="b bg" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(metin)}"><i class="ti ti-brand-whatsapp"></i> WhatsApp</a></div></div>`;
+  $('uyKopya').onclick = async () => { try { await navigator.clipboard.writeText(metin); $('uyKopya').innerHTML = '<i class="ti ti-check"></i> Kopyalandı'; } catch { prompt('Kopyala:', metin); } };
+  $('uySonuc').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('uyRol').onchange = () => { $('uyPc').style.visibility = $('uyRol').value === 'yonetici' ? 'hidden' : ''; };
+$('uyEkle').onclick = async () => {
+  const eposta = $('uyEposta').value.trim(), ad = $('uyAd').value.trim(), unvan = $('uyUnvan').value.trim(), rolSec = $('uyRol').value, cihaz = $('uyPc').value;
+  $('uyHata').textContent = ''; $('uySonuc').innerHTML = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta)) return $('uyHata').textContent = 'Geçerli bir e-posta yaz.';
+  if (!ad) return $('uyHata').textContent = 'İsim soyisim yaz.';
+  if (rolSec === 'personel' && !cihaz) return $('uyHata').textContent = 'Personel için bir PC seç.';
+  $('uyEkle').disabled = true; $('uyEkle').textContent = 'Ekleniyor…';
+  try { const d = await uyeIslem({ islem: 'ekle', eposta, ad, unvan, rol: rolSec, cihaz });
+    ['uyEposta', 'uyAd', 'uyUnvan'].forEach(i => $(i).value = ''); sifreKart(`${ad} eklendi`, d.eposta, d.sifre); kullanicilarYukle();
+  } catch (e) { $('uyHata').textContent = e.message; }
+  $('uyEkle').disabled = false; $('uyEkle').innerHTML = '<i class="ti ti-user-plus"></i> Üyeyi ekle';
+};
+window.uyeSil = async (uid, ad) => {
+  if (!confirm(`${ad} silinsin mi?\nHesabı tamamen silinir, panele bir daha giremez.`)) return;
+  try { await uyeIslem({ islem: 'sil', uid }); $('uySonuc').innerHTML = `<div class="m" style="margin-top:8px">${esc(ad)} silindi.</div>`; kullanicilarYukle(); } catch (e) { alert('Silinemedi: ' + e.message); }
+};
+window.uyeSifre = async (uid, ad, eposta) => {
+  if (!confirm(`${ad} için yeni geçici şifre oluşturulsun mu? Eski şifresi çalışmaz.`)) return;
+  try { const d = await uyeIslem({ islem: 'sifre', uid }); sifreKart(`${ad} için yeni şifre`, eposta, d.sifre); } catch (e) { alert('Şifre sıfırlanamadı: ' + e.message); }
+};
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
