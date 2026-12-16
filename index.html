@@ -251,6 +251,11 @@ body.acik .fbYok{background:#fbf4e0}
 #acilis.bekle .hos,#acilis.bekle .yz,#acilis.bekle .tara{display:none}
 #acilis .hal,#acilis .tara{pointer-events:none}#acilis.bekle{cursor:pointer}#acilis.bekle .hal{animation:hal 2.4s ease-out infinite}#acilis.bekle .hal.h2{animation-delay:1.2s}
 @keyframes girNab{0%{box-shadow:0 0 0 0 rgba(34,164,71,.7)}70%{box-shadow:0 0 0 22px rgba(34,164,71,0)}100%{box-shadow:0 0 0 0 rgba(34,164,71,0)}}
+.adim{text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;font-weight:700;color:#6f8f78;margin:6px 0 6px}
+.lKart{border:1px solid rgba(34,164,71,.45);background:rgba(34,164,71,.1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.lKart b{font-size:18px}.lKart span{color:#b9c7bc;font-size:14px}
+.lGonder{display:none;align-items:center;justify-content:center;gap:10px;margin-top:4px;padding:15px;font-size:16px;font-weight:700;color:#fff;border:none;border-radius:14px;background:linear-gradient(180deg,#2bbf55,#1e9440);box-shadow:0 0 0 0 rgba(34,164,71,.7);animation:girNab 1.6s infinite}
+body.acik .lKart span{color:#4b5b50}
 </style>
 </head>
 <body>
@@ -370,10 +375,23 @@ body.acik .fbYok{background:#fbf4e0}
   <div class="hd"><span class="rz"><i class="ti ti-device-desktop"></i></span><div><p class="t1">PC ve dosyalar</p><p class="t2">Bilgisayarım · dosya gönder · kullanıcılar</p></div></div>
   <div id="pcListe"></div>
   <div class="cd">
-    <div class="m" style="margin-bottom:6px">Dosya indir · link yapıştır</div>
-    <div class="row"><input id="link" placeholder="WeTransfer, Drive, SendGB linki" style="margin:0"><button class="bg" id="indirBtn" style="flex:0 0 52px"><i class="ti ti-download"></i></button></div>
-    <label class="m" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="montajla" checked style="width:auto;margin:0"> İnince röportaj montajına başla (KJ'yi sana sorar)</label>
-    <div class="m" style="margin-top:4px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner</div>
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-movie" style="color:#22a447"></i> Uzaktan montaj</div>
+    <div class="m adim">1 · Röportaj linki</div>
+    <input id="link" placeholder="SendGB, Drive veya WeTransfer linki" inputmode="url">
+    <div class="m adim">2 · Röportajdaki kişi</div>
+    <input id="lIsim" placeholder="İsim soyisim (örn. Ahmet Yılmaz)">
+    <input id="lUnvan" placeholder="Ünvan (örn. Denizli Ticaret Odası Başkanı)">
+    <div class="hata" id="lHata"></div>
+    <button class="bg" id="lDevam">Devam</button>
+    <div id="lOnay" class="lOnay" style="display:none">
+      <div class="m adim">3 · Kontrol et</div>
+      <div class="lKart"><div class="m">KJ'de yazacak:</div><b id="lOIsim"></b><span id="lOUnvan"></span></div>
+      <div style="font-weight:600;margin:10px 0">İsim ve ünvan doğru mu, emin misin?</div>
+      <div class="g2" id="lSor"><button id="lDuzelt"><i class="ti ti-pencil"></i> Düzelt</button><button class="bg" id="lEmin"><i class="ti ti-check"></i> Eminim</button></div>
+      <button class="lGonder" id="indirBtn" style="display:none"><i class="ti ti-send"></i> Gönder · montaja başla</button>
+    </div>
+    <div class="m" id="lNot" style="margin-top:8px"></div>
+    <div class="m" style="margin-top:6px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner, montaj kurallara göre otomatik başlar.</div>
   </div>
   <div class="yon"><div class="m" style="margin:14px 0 6px">Kullanıcılar</div><div id="kullanicilar"></div></div>
 </div>
@@ -551,7 +569,24 @@ function pcDetayCiz() {
 $('pcdIndir').onclick = () => { const u = $('pcdLink').value.trim(); if (!/^https?:\/\//.test(u)) return alert('Geçerli bir link yapıştır');
   komut('indir', { url: u, montaj: $('pcdMontaj').checked }, seciliPc); $('pcdLink').value = ''; $('pcdNot').textContent = 'Link ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
 $('pcdGonder').onclick = () => { const t = $('pcdYazi').value.trim(); if (!t) return; komut('claude', { metin: t }, seciliPc); $('pcdYazi').value = ''; $('pcdNot').textContent = 'Komut ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
-$('indirBtn').onclick = () => { const u = $('link').value.trim(); if (!/^https?:\/\//.test(u)) return alert('Geçerli bir link yapıştır'); komut('indir', { url: u, montaj: $('montajla').checked }); $('link').value = ''; };
+const lSifirla = () => { $('lOnay').style.display = 'none'; $('lDevam').style.display = ''; $('lSor').style.display = ''; $('indirBtn').style.display = 'none'; };
+['link', 'lIsim', 'lUnvan'].forEach(i => $(i).addEventListener('input', () => { $('lHata').textContent = ''; lSifirla(); }));
+$('lDevam').onclick = () => {
+  const u = $('link').value.trim(), is = $('lIsim').value.trim(), un = $('lUnvan').value.trim();
+  if (!/^https?:\/\//.test(u)) return $('lHata').textContent = 'Geçerli bir link yapıştır.';
+  if (!is) return $('lHata').textContent = 'Röportajdaki kişinin isim soyismini yaz.';
+  if (!un) return $('lHata').textContent = 'Ünvanını yaz.';
+  $('lOIsim').textContent = is; $('lOUnvan').textContent = un;
+  $('lDevam').style.display = 'none'; $('lOnay').style.display = 'block'; $('lNot').textContent = '';
+};
+$('lDuzelt').onclick = () => { lSifirla(); $('lIsim').focus(); };
+$('lEmin').onclick = () => { $('lSor').style.display = 'none'; $('indirBtn').style.display = 'flex'; };
+$('indirBtn').onclick = () => {
+  const u = $('link').value.trim(), isim = $('lIsim').value.trim(), unvan = $('lUnvan').value.trim();
+  komut('indir', { url: u, montaj: true, isim, unvan });
+  ['link', 'lIsim', 'lUnvan'].forEach(i => $(i).value = ''); lSifirla();
+  $('lNot').innerHTML = `<span class="pcAcik"><i class="ti ti-circle-check"></i> Gönderildi.</span> ${esc((cihazlar[benimCihaz] || {}).ad || 'PC')} indirip montaja başlayacak: ${esc(isim)} · ${esc(unvan)}`;
+};
 
 function durumCiz() {
   const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
@@ -566,9 +601,9 @@ function durumCiz() {
 }
 async function cihazYukle() { const { data } = await sb.from('cihaz').select('*'); (data || []).forEach(c => cihazlar[c.id] = c); durumCiz(); }
 async function komutlariYukle() {
-  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not').order('id', { ascending: false }).limit(8);
+  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim').order('id', { ascending: false }).limit(8);
   (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
-  const ad = { claude: 'Claude', indir: 'İndir', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat' };
+  const ad = { claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat' };
   const dn = { bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
   $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad[k.tur] || k.tur)}</b><span><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
     ${k.veri && (k.veri.metin || k.veri.url || k.veri.manset || k.veri.baslik || k.veri.not) ? `<div class="m kl">${esc(k.veri.metin || k.veri.url || k.veri.not || k.veri.manset || k.veri.baslik)}</div>` : ''}
