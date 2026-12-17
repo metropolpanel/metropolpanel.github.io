@@ -96,8 +96,8 @@ let arka = true, canli = true, kadin = false, cizim = null;
 let rec = null, parcalar = [], recBas = 0, sayacT = null;
 // reklam/jenerik durumu
 let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle'; // bekle|reklam|kj|jenerik
-let jenBas = 0; const JEN_SURE = 3.0;
 let audioCtx = null, dest = null;
+let jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto';
 video.playsInline = true; video.muted = true;
 
 // ---- Reklamları buluttan çek (kurallara göre sırala) ----
@@ -181,10 +181,13 @@ function kjCiz() {
   cx.restore();
 }
 function jenerikCiz() {
-  // placeholder jenerik: siyah zemin + ortada logo
-  cx.fillStyle = '#000'; cx.fillRect(0, 0, 1080, 1920);
-  if (logo.complete && logo.naturalWidth) { const lw = 620, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, (1080 - lw) / 2, (1920 - lh) / 2 - 60, lw, lh); }
-  cx.fillStyle = '#7bd88f'; cx.font = '34px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.fillText('metropoltv', 540, 1920 / 2 + 160); cx.textAlign = 'left';
+  const W = 1080, H = 1920;
+  if (jenVideo.videoWidth) {
+    const hedef = W / H, kv = jenVideo.videoWidth / jenVideo.videoHeight; let sx, sy, sw, sh;
+    if (kv > hedef) { sh = jenVideo.videoHeight; sw = jenVideo.videoHeight * hedef; sx = (jenVideo.videoWidth - sw) / 2; sy = 0; }
+    else { sw = jenVideo.videoWidth; sh = jenVideo.videoWidth / hedef; sx = 0; sy = (jenVideo.videoHeight - sh) / 2; }
+    cx.drawImage(jenVideo, sx, sy, sw, sh, 0, 0, W, H);
+  } else { cx.fillStyle = '#0a3a1a'; cx.fillRect(0, 0, W, H); }
 }
 function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function kis(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
@@ -203,6 +206,7 @@ async function kayitBasla() {
     dest = audioCtx.createMediaStreamDestination();
     const mic = audioCtx.createMediaStreamSource(akis); mic.connect(dest);
     reklamVideo.forEach(rv => { try { const s = audioCtx.createMediaElementSource(rv); s.connect(dest); } catch (e) {} });
+    try { const js = audioCtx.createMediaElementSource(jenVideo); js.connect(dest); } catch (e) {}
   } catch (e) { dest = null; }
 
   const vstream = tuval.captureStream(30);
@@ -241,15 +245,20 @@ function sayac() {
 }
 function bilgi(t) { $('bilgi').textContent = t; }
 
+function jenerikBitir() {
+  if (rec && rec.state !== 'inactive') rec.stop();
+  $('kayit').classList.remove('rec'); $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
+  faz = 'bekle'; bilgi('');
+}
 function kayitDur() {
-  // önce jenerik oynat, sonra gerçekten durdur
+  // önce jenerik oynat (sesiyle), bitince kaydı durdur
   reklamVideo.forEach(rv => { try { rv.pause(); } catch (e) {} });
-  faz = 'jenerik'; jenBas = Date.now(); bilgi('Jenerik…');
-  setTimeout(() => {
-    if (rec && rec.state !== 'inactive') rec.stop();
-    $('kayit').classList.remove('rec'); $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
-    faz = 'bekle'; bilgi('');
-  }, JEN_SURE * 1000);
+  faz = 'jenerik'; bilgi('Jenerik…');
+  try { jenVideo.currentTime = 0; } catch (e) {}
+  jenVideo.play().catch(() => {});
+  jenVideo.onended = jenerikBitir;
+  // güvenlik: jenerik oynamazsa 9 sn sonra yine durdur
+  setTimeout(() => { if (faz === 'jenerik') jenerikBitir(); }, 9000);
 }
 
 $('baslaBtn').onclick = kameraBaslat;
