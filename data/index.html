@@ -138,7 +138,7 @@ const ALT = [
 async function basla(){
   const { data } = await sb.auth.getSession();
   if (!data.session){ goster('giris'); return; }
-  const u = data.session.user; $('kim').textContent = u.email;
+  const u = data.session.user; window._uid = u.id; $('kim').textContent = u.email;
   const s = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle();
   sahip = !!s.data;
   if (!sahip){ goster('yetkisiz'); return; }
@@ -153,8 +153,12 @@ function ciz(){
 }
 
 async function durumYukle(){
-  const { data } = await sb.from('ayar').select('deger').eq('anahtar','sistem_kilit').maybeSingle();
-  kilitli = !!(data && data.deger && data.deger.acik);
+  const { data: rows } = await sb.from('ayar').select('anahtar,deger').in('anahtar',['sistem_kilit','kilit_onizleme']);
+  const M = Object.fromEntries((rows||[]).map(x => [x.anahtar, x.deger || {}]));
+  const data = { deger: M.sistem_kilit || {} };
+  kilitli = !!(data.deger && data.deger.acik);
+  window._onizleme = !!(M.kilit_onizleme && M.kilit_onizleme.acik && M.kilit_onizleme.uid === window._uid);
+  $('testBtn').textContent = window._onizleme ? '⏹ Önizlemeyi bitir (tabletindeki kilidi kaldır)' : '🧪 Başka biri gibi dene (sadece senin cihazların)';
   const b = $('durumBox'); b.classList.toggle('kilitli', kilitli);
   $('halka').textContent = kilitli ? '⛔' : '◉';
   $('bd').textContent = kilitli ? 'SİSTEM KİLİTLİ' : 'SİSTEM AKTİF';
@@ -190,10 +194,20 @@ $('anaBtn').onclick = async () => {
 };
 $('testBtn').onclick = async () => {
   $('testBtn').disabled = true;
-  const { data, error } = await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari_test' } });
-  $('testBtn').disabled = false;
-  if (error){ alert('Test gönderilemedi: ' + error.message); return; }
-  alert(data && data.gitti ? 'Test bildirimi telefonuna gönderildi.' : 'Bu cihaz bildirime kayıtlı değil. Önce Metropol Panel’de bildirimlere izin ver.');
+  const baslat = !window._onizleme;
+  const { error } = await sb.from('ayar').upsert({ anahtar: 'kilit_onizleme', deger: { acik: baslat, uid: window._uid }, guncelleme: new Date().toISOString() });
+  if (error){ $('testBtn').disabled = false; alert('İşlem başarısız: ' + error.message); return; }
+  window._onizleme = baslat;
+  if (baslat){
+    let bildirimDurum = '';
+    try { const { data } = await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari_test' } }); bildirimDurum = (data && data.gitti) ? '' : '\n\n(Bildirim için önce Metropol Panel’de bildirimlere izin vermen gerekiyor.)'; } catch (e) {}
+    clearTimeout(window._onizT); window._onizT = setTimeout(() => { if (window._onizleme) $('testBtn').click(); }, 60000);
+    alert('Önizleme başladı. Tabletinde (ve bildirime kayıtlı cihazlarında) kilit ekranı + uyarı görünecek. Personel etkilenmez.\n\n1 dakika sonra otomatik kapanır, ya da bu düğmeye tekrar basarak sen kapatabilirsin.' + bildirimDurum);
+  } else {
+    clearTimeout(window._onizT);
+    alert('Önizleme kapatıldı. Cihazlarındaki kilit ekranı kalktı.');
+  }
+  durumYukle();
 };
 
 sb.auth.onAuthStateChange(() => {});
