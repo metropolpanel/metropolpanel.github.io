@@ -52,6 +52,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 .kilitli .rozet{background:rgba(255,77,77,.12);color:var(--kirmizi);border-color:rgba(255,77,77,.3)}
 .anaBtn{padding:17px;font-size:16px;letter-spacing:1px;margin-top:4px}
 .kilitleBtn{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+.testAktif{background:#ffd27a!important;border-color:#ffd27a!important;color:#2a1c00!important}
 .imza{text-align:center;font-size:11px;color:var(--dim);margin:16px 2px 0;line-height:1.6}
 .imza b{color:var(--g);letter-spacing:1px}
 .ust{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:10px}
@@ -105,7 +106,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
     </div>
 
     <button class="anaBtn kilitleBtn" id="anaBtn">◼ TÜM SİSTEMİ KİLİTLE</button>
-    <button id="testBtn" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--dim)">🧪 Başka biri gibi dene (sadece senin cihazların)</button>
+    <button id="testBtn" style="margin-top:10px;font-size:14px">🧪 Başka biri gibi dene (sadece senin cihazların)</button>
     <div class="imza">Yalnızca sen açıp kapatabilirsin.<br><b>TUNAHAN ALPEREN KACAR</b></div>
   </div>
 </div>
@@ -159,7 +160,8 @@ async function durumYukle(){
   const data = { deger: M.sistem_kilit || {} };
   kilitli = !!(data.deger && data.deger.acik);
   window._onizleme = !!(M.kilit_onizleme && M.kilit_onizleme.acik && M.kilit_onizleme.uid === window._uid);
-  $('testBtn').textContent = window._onizleme ? '⏹ Önizlemeyi bitir (tabletindeki kilidi kaldır)' : '🧪 Başka biri gibi dene (sadece senin cihazların)';
+  $('testBtn').textContent = window._onizleme ? '⏹ Önizlemeyi kaldır' : '🧪 Başka biri gibi dene (sadece senin cihazların)';
+  $('testBtn').classList.toggle('testAktif', window._onizleme);
   const b = $('durumBox'); b.classList.toggle('kilitli', kilitli);
   $('halka').textContent = kilitli ? '⛔' : '◉';
   $('bd').textContent = kilitli ? 'SİSTEM KİLİTLİ' : 'SİSTEM AKTİF';
