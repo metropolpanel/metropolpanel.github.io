@@ -113,6 +113,8 @@ async function reklamlariGetir() {
   // video elemanlarını hazırla
   reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; return v; });
 }
+// jenerik elemanını taze oluştur (createMediaElementSource bir elemanda 1 kez çağrılabildiği için her çekimde yeni)
+function jenVideoYap() { try { jenVideo.pause(); } catch (e) {} jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto'; }
 
 async function kameraBaslat() {
   $('hata').textContent = '';
@@ -121,8 +123,9 @@ async function kameraBaslat() {
     akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
     video.srcObject = akis; await video.play();
     $('basla').style.display = 'none';
+    faz = 'bekle'; $('onizle').style.display = 'none'; $('durumRoz').style.display = 'none'; bilgi('');
     if (!cizim) ciz();
-    reklamlariGetir();
+    await reklamlariGetir(); jenVideoYap();
   } catch (e) { $('hata').textContent = 'Kamera açılamadı: ' + (e.message || e.name) + '. İzin verildi mi?'; }
 }
 
@@ -155,30 +158,31 @@ function kjCiz() {
   const W = 1080;
   const isim = ($('isim').value || '').trim(), unvan = ($('unvan').value || '').trim();
   const h1 = ($('haber1').value || '').trim(), h2 = ($('haber2').value || '').trim();
+  if (!isim && !unvan && !h1 && !h2) return; // boşsa hiçbir şey çıkmasın
   // alttan hafif transparan siyah (okunurluk)
   const g = cx.createLinearGradient(0, 1300, 0, 1920);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.58)');
   cx.fillStyle = g; cx.fillRect(0, 1300, W, 620);
-  const x = 115; const y = 1380;
+  const x = 115; let y = 1380;
   cx.textBaseline = 'alphabetic';
-  // isim: Tahoma Bold beyaz + gölge (kutusuz)
-  cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
-  cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui";
-  cx.fillText(isim || 'İsim Soyisim', x, y); cx.restore();
-  // ünvan: siyah kutu içinde beyaz (Tahoma Regular)
-  if (unvan) {
-    cx.font = "31px Tahoma, Verdana, system-ui";
-    const tw = cx.measureText(unvan).width;
-    cx.fillStyle = 'rgba(0,0,0,.85)'; cx.fillRect(x - 8, y + 16, tw + 28, 48);
-    cx.fillStyle = '#fff'; cx.fillText(unvan, x + 6, y + 49);
+  if (isim) {
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
+    cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui";
+    cx.fillText(isim, x, y); cx.restore(); y += 16;
   }
-  // haber KJ: Tahoma Regular beyaz + gölge, 2 satıra kadar
-  let hy = y + (unvan ? 128 : 92);
-  cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
-  cx.fillStyle = '#fff'; cx.font = "41px Tahoma, Verdana, system-ui";
-  if (h1) { cx.fillText(h1, x, hy); hy += 54; }
-  if (h2) { cx.fillText(h2, x, hy); }
-  cx.restore();
+  if (unvan) {
+    cx.font = "31px Tahoma, Verdana, system-ui"; const tw = cx.measureText(unvan).width;
+    cx.fillStyle = 'rgba(0,0,0,.85)'; cx.fillRect(x - 8, y, tw + 28, 48);
+    cx.fillStyle = '#fff'; cx.fillText(unvan, x + 6, y + 33); y += 48;
+  }
+  if (h1 || h2) {
+    y += 30;
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
+    cx.fillStyle = '#fff'; cx.font = "41px Tahoma, Verdana, system-ui";
+    if (h1) { cx.fillText(h1, x, y); y += 54; }
+    if (h2) { cx.fillText(h2, x, y); }
+    cx.restore();
+  }
 }
 function jenerikCiz() {
   const W = 1080, H = 1920;
@@ -199,8 +203,9 @@ function mime() { for (const m of ['video/mp4;codecs=h264,aac', 'video/mp4', 'vi
 
 // ---- Kayıt + reklam sekansı ----
 async function kayitBasla() {
-  // ses karışımı (mic + reklam sesleri)
+  // ses karışımı (mic + reklam/jenerik) — her çekimde taze AudioContext
   try {
+    if (audioCtx) { try { await audioCtx.close(); } catch (e) {} audioCtx = null; }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     dest = audioCtx.createMediaStreamDestination();
@@ -265,7 +270,7 @@ $('baslaBtn').onclick = kameraBaslat;
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; kameraBaslat(); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamlariGetir(); };
-$('yeniden').onclick = () => { $('onizle').style.display = 'none'; reklamlariGetir(); };
+$('yeniden').onclick = () => { kameraBaslat(); };
 kilavuzKonum();
 </script>
 </body>
