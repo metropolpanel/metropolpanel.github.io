@@ -229,12 +229,16 @@ function konumCiz() {
   if (konImg.complete && konImg.naturalWidth) cx.drawImage(konImg, 0, 0, 1080, 1920);
   const kt = ($('konum').value || '').trim();
   if (!kt) return;
-  let fs = 44; const maxW = 800;
+  // Beyaz pill kutunun pin sağındaki alanı: x ~190–455 (orta 322), y orta ~400, yükseklik ~37
+  const solX = 190, sagX = 455, ortaX = (solX + sagX) / 2, ortaY = 401, maxW = sagX - solX;
+  let fs = 30;
   cx.font = 'bold ' + fs + 'px Tahoma, Verdana, system-ui';
-  while (cx.measureText(kt).width > maxW && fs > 20) { fs -= 2; cx.font = 'bold ' + fs + 'px Tahoma, Verdana, system-ui'; }
-  cx.save(); cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 8; cx.shadowOffsetY = 2;
-  cx.fillStyle = '#fff'; cx.textBaseline = 'middle'; cx.fillText(kt, 210, 400); cx.restore();
-  cx.textBaseline = 'alphabetic';
+  while (cx.measureText(kt).width > maxW && fs > 15) { fs -= 1; cx.font = 'bold ' + fs + 'px Tahoma, Verdana, system-ui'; }
+  cx.save();
+  cx.fillStyle = '#111'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(kt, ortaX, ortaY, maxW);
+  cx.restore();
+  cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
 }
 function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function kis(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
