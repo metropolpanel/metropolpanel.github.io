@@ -53,6 +53,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 .anaBtn{padding:17px;font-size:16px;letter-spacing:1px;margin-top:4px}
 .kilitleBtn{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
 .testAktif{background:#ffd27a!important;border-color:#ffd27a!important;color:#2a1c00!important}
+#espri{text-align:center;font-size:12.5px;color:#c98b8b;margin:9px 0 2px;font-style:italic;letter-spacing:.3px}
 .imza{text-align:center;font-size:11px;color:var(--dim);margin:16px 2px 0;line-height:1.6}
 .imza b{color:var(--g);letter-spacing:1px}
 .ust{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:10px}
@@ -106,6 +107,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
     </div>
 
     <button class="anaBtn kilitleBtn" id="anaBtn">◼ TÜM SİSTEMİ KİLİTLE</button>
+    <div id="espri">👀 Sakın şu kırmızı butona basma…</div>
     <button id="testBtn" style="margin-top:10px;font-size:14px">🧪 Başka biri gibi dene (sadece senin cihazların)</button>
     <div class="imza">Yalnızca sen açıp kapatabilirsin.<br><b>TUNAHAN ALPEREN KACAR</b></div>
   </div>
@@ -170,6 +172,7 @@ async function durumYukle(){
   document.querySelectorAll('#liste li').forEach(li => { li.classList.toggle('kilitli', kilitli); li.querySelector('.rozet').textContent = kilitli ? 'KİLİTLİ' : 'AKTİF'; });
   $('anaBtn').className = 'anaBtn ' + (kilitli ? 'bg' : 'kilitleBtn');
   $('anaBtn').textContent = kilitli ? '▶ SİSTEMİ YENİDEN AÇ' : '◼ TÜM SİSTEMİ KİLİTLE';
+  $('espri').textContent = kilitli ? '😏 Eee, bastın işte… açmak da sende.' : '👀 Sakın şu kırmızı butona basma…';
 }
 
 $('girisBtn').onclick = async () => {
