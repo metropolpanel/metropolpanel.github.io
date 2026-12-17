@@ -665,6 +665,22 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="m" id="lNot" style="margin-top:8px"></div>
     <div class="m" style="margin-top:6px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner, montaj kurallara göre otomatik başlar.</div>
   </div>
+  <div class="cd">
+    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-microphone" style="color:#22a447"></i> Seslendirme stüdyosu</div>
+    <div class="m" style="margin-bottom:10px">Metni yaz, Türkçe sesle okusun — Reels anlatımı, haber sesi, jenerik.</div>
+    <textarea id="ssMetin" placeholder="Okunacak metni yaz…" style="min-height:90px"></textarea>
+    <div class="m adim">Ses</div>
+    <select id="ssSes">
+      <option value="onwK4e9ZLuTAKqWW03F9">Haber · erkek (otoriter)</option>
+      <option value="EXAVITQu4vr4xnSDxMaL" selected>Sıcak · kadın</option>
+      <option value="pNInz6obpgDQGcFmaJgB">Enerjik · erkek</option>
+      <option value="21m00Tcm4TlvDq8ikWAM">Sakin · kadın</option>
+    </select>
+    <button class="bg" id="ssBtn"><i class="ti ti-volume"></i> Seslendir</button>
+    <div class="m" id="ssDurum" style="margin-top:6px"></div>
+    <audio id="ssCal" controls style="display:none;width:100%;margin-top:10px"></audio>
+    <a id="ssIndir" class="lGonder" style="display:none;margin-top:8px;text-align:center" download="metropol-ses.mp3"><i class="ti ti-download"></i> İndir</a>
+  </div>
 </div>
 
 <div class="pg" id="p-ayar">
@@ -1668,6 +1684,25 @@ async function sezonKapat() { $('szn').classList.remove('acik'); if (sznKaydet &
 $('szX').onclick = sezonKapat; $('szKapat').onclick = sezonKapat;
 $('szn').onclick = e => { if (e.target.id === 'szn') sezonKapat(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('szn').classList.contains('acik')) sezonKapat(); });
+$('ssBtn').onclick = async () => {
+  const metin = $('ssMetin').value.trim();
+  if (!metin) { $('ssDurum').textContent = 'Önce bir metin yaz.'; return; }
+  $('ssBtn').disabled = true; $('ssDurum').textContent = '🎙️ Seslendiriliyor…';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch('https://juzziuloxagsrkyfyrvs.supabase.co/functions/v1/seslendir', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ metin, ses: $('ssSes').value })
+    });
+    if (!r.ok) { let e = {}; try { e = await r.json(); } catch (x) {} $('ssDurum').textContent = e.hata || ('Hata (' + r.status + ')'); $('ssBtn').disabled = false; return; }
+    const url = URL.createObjectURL(await r.blob());
+    const a = $('ssCal'); a.src = url; a.style.display = 'block'; a.play().catch(() => {});
+    const d = $('ssIndir'); d.href = url; d.style.display = 'block';
+    $('ssDurum').textContent = '✅ Hazır — dinle veya indir.';
+  } catch (e) { $('ssDurum').textContent = 'Bağlantı hatası.'; }
+  $('ssBtn').disabled = false;
+};
 $('ksBtn').onclick = async () => {
   const kapat = window._sistemKilit;
   const onay = kapat
