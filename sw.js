@@ -1,4 +1,4 @@
-const K = 'metropol-v84';
+const K = 'metropol-v85';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(a => Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))))));
 self.addEventListener('fetch', e => {
@@ -7,7 +7,7 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch { d = { metin: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.baslik || 'Metropol Panel', { body: d.metin || '', icon: 'ikon192.png', badge: 'ikon192.png', tag: d.etiket || 'duyuru', renotify: true, data: { url: d.url || './' } }));
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Metropol Panel', { body: d.metin || '', icon: 'ikon192.png', badge: 'ikon192.png', tag: d.etiket || 'duyuru', renotify: true, requireInteraction: !!d.kalici, data: { url: d.url || './' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
