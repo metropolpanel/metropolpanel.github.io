@@ -57,7 +57,6 @@ video{display:none}
     <input id="haber2" placeholder="Haber KJ · 2. satır (uzunsa)" maxlength="70">
   </div>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
-  <button class="ikbtn" id="canliBtn" title="CANLI rozeti">🔴</button>
 </div>
 
 <div id="durumRoz"><b></b><span id="durumYazi">00:00</span></div>
@@ -137,8 +136,6 @@ function ciz() {
   cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   // logo (sol üst — referanstaki yer)
   if (logo.complete && logo.naturalWidth) { const lw = 355, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 110, 285, lw, lh); }
-  // CANLI
-  if (canli) { cx.fillStyle = '#d22828'; yuvarlak(W - 250, 300, 200, 60, 30); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(W - 226, 330, 12, 0, 7); cx.fill(); cx.font = 'bold 32px system-ui'; cx.textBaseline = 'middle'; cx.fillText('CANLI', W - 196, 332); }
   // alt: reklam fazında bant reklamı, değilse KJ
   if (faz === 'reklam' && aktifReklam >= 0 && reklamVideo[aktifReklam]) {
     const rv = reklamVideo[aktifReklam], bandY = 1360, bandH = 400;
@@ -162,7 +159,7 @@ function kjCiz() {
   const g = cx.createLinearGradient(0, 1300, 0, 1920);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.58)');
   cx.fillStyle = g; cx.fillRect(0, 1300, W, 620);
-  const x = 115; const y = 1480;
+  const x = 115; const y = 1380;
   cx.textBaseline = 'alphabetic';
   // isim: Tahoma Bold beyaz + gölge (kutusuz)
   cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
@@ -258,7 +255,6 @@ function kayitDur() {
 $('baslaBtn').onclick = kameraBaslat;
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; kameraBaslat(); };
-$('canliBtn').onclick = () => { canli = !canli; $('canliBtn').classList.toggle('kapali', !canli); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamlariGetir(); };
 $('yeniden').onclick = () => { $('onizle').style.display = 'none'; reklamlariGetir(); };
 kilavuzKonum();
