@@ -170,7 +170,17 @@ body.sarsil .wrap{animation:sars .09s infinite}
 .liste li.kilitli .ad{opacity:.55}
 
 /* açılış (boot) */
-#boot{position:fixed;inset:0;z-index:70;background:#010302;color:var(--g);font:12.5px/1.6 var(--mono);padding:calc(env(safe-area-inset-top) + 24px) 22px;white-space:pre-wrap;transition:opacity .45s;text-shadow:0 0 8px rgba(34,255,136,.4)}
+#boot{position:fixed;inset:0;z-index:70;background:#010302;transition:opacity .5s;overflow:hidden}
+#bootAkis{position:absolute;inset:0;white-space:pre;margin:0;padding:calc(env(safe-area-inset-top) + 14px) 14px 14px;font:11px/1.45 var(--mono);color:#2fe07f;white-space:pre;overflow:hidden;text-shadow:0 0 6px rgba(34,255,136,.35)}
+#bootAkis .c{color:#d6f7e3}#bootAkis .y{color:#ffd27a}#bootAkis .r{color:#ff4d4d;text-shadow:0 0 8px #ff3b3b}#bootAkis .d{color:#3d6b50}
+#bootAkis .imlec{display:inline-block;width:8px;height:13px;background:#ff4d4d;vertical-align:-2px;animation:yan .5s steps(1) infinite}
+#boot.durdu #bootAkis{animation:donma .18s steps(2) 3;filter:brightness(.55)}
+@keyframes donma{50%{transform:translateX(-4px);filter:brightness(1.4) hue-rotate(-90deg)}}
+#bootKutu{position:absolute;left:50%;top:50%;width:min(92vw,560px);transform:translate(-50%,-50%) scale(.6);opacity:0;padding:22px 22px 16px;background:rgba(20,0,0,.92);border:2px solid #ff3b3b;box-shadow:0 0 0 1px #000,0 0 60px rgba(255,40,40,.45),inset 0 0 40px rgba(255,40,40,.15);font-family:var(--mono);transition:transform .25s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+#bootKutu.goster{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bkBas{font-size:clamp(17px,4.6vw,30px);font-weight:900;letter-spacing:.12em;color:#ff3b3b;text-align:center;text-shadow:0 0 18px #ff3b3b;animation:yan .4s steps(1) 4}
+#bootKutuLog{margin:16px 0 0;font-size:clamp(11px,2.6vw,14px);line-height:1.7;color:#ffb3b3;white-space:pre-wrap;min-height:5.1em}
+#bootGec{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:auto;padding:7px 12px;font-size:11px;background:rgba(0,0,0,.6);color:#5f8a70;border-color:#163a26;z-index:2}
 #boot.bitti{opacity:0;pointer-events:none}
 
 /* masaüstü HUD + sahte pencereler (sadece geniş ekranda) */
@@ -208,7 +218,8 @@ body.sarsil .wrap{animation:sars .09s infinite}
   .wrap::before{content:"";position:fixed;top:38px;bottom:28px;left:50%;width:calc(640px * var(--s,1));transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(3,6,4,.92) 40%,rgba(3,6,4,0) 72%);z-index:-1;pointer-events:none}
   .kart{background:rgba(3,10,6,.96)}
   #kodBg{opacity:0!important}
-  #boot{font-size:14px;padding:60px 80px}
+  #bootAkis{font-size:12.5px;padding:40px 40px 20px;column-count:3;column-gap:40px;column-fill:auto}
+  #bootAkis .imlec{display:none}
 }
 @media (min-width:820px) and (max-width:1279px){#hud .ortaSaat{display:none}}
 @media (prefers-reduced-motion: reduce){#kodBg .ak,#crt::after,#sahne::before,.kapak b,.glitch::before,.glitch::after,#alt span{animation:none!important}}
@@ -219,7 +230,11 @@ body.sarsil .wrap{animation:sars .09s infinite}
 <pre id="kodBg" aria-hidden="true"></pre>
 <div id="crt" aria-hidden="true"></div>
 <div id="pen" aria-hidden="true"></div>
-<pre id="boot" aria-hidden="true"></pre>
+<div id="boot" aria-hidden="true">
+  <pre id="bootAkis"></pre>
+  <div id="bootKutu"><div class="bkBas">⚠ SİSTEME YÖNETİCİ SIZDI</div><pre id="bootKutuLog"></pre></div>
+  <button id="bootGec" type="button">GEÇ ›</button>
+</div>
 <div id="sahne" aria-live="assertive"><div class="sahneSerit s1"></div><div class="sahneIc"><div class="sahneBas" id="sahneBas">LOCKDOWN</div><div class="sahneAlt" id="sahneAlt">TÜM SİSTEMLER KAPATILIYOR</div><pre class="sahneLog" id="sahneLog"></pre></div><div class="sahneSerit s2"></div></div>
 
 <div id="hud" aria-hidden="true">
@@ -563,26 +578,51 @@ if ('serviceWorker' in navigator) {
   const ip = () => [r(11,223),r(0,255),r(0,255),r(1,254)].map(x=>x|0).join('.');
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-  // --- Açılış ekranı ---
-  const boot = $('boot');
-  const bootSatir = [
-    'METROPOL//DATA  bios v4.2.0',
-    '[ ok ] çekirdek yüklendi ............ 0x' + hex(8),
-    '[ ok ] şifreli kanal açılıyor ........ AES-256',
-    '[ ok ] supabase.realtime ............. bağlı',
-    '[ ok ] ajan ağı taranıyor ............ 5 düğüm',
-    '[ ok ] kimlik modülü ................. hazır',
-    '',
-    '>> ERİŞİM KONTROLÜ BAŞLATILIYOR_'
-  ];
-  if (az) { boot.classList.add('bitti'); }
+  // --- Açılış: ~10 sn terminal → donma → "SİSTEME YÖNETİCİ SIZDI" → panel ---
+  const boot = $('boot'), akis = $('bootAkis'), kutu = $('bootKutu'), kutuLog = $('bootKutuLog');
+  let bootBitti = false, bootT = [];
+  function bootKapat(){ if (bootBitti) return; bootBitti = true; bootT.forEach(clearTimeout); boot.classList.add('bitti'); setTimeout(() => boot.style.display = 'none', 600); }
+  $('bootGec').onclick = bootKapat;
+  if (az) bootKapat();
   else {
-    let i = 0;
-    const t = setInterval(() => {
-      boot.textContent += bootSatir[i++] + '\n';
-      if (i >= bootSatir.length){ clearInterval(t); setTimeout(() => boot.classList.add('bitti'), 380); }
-    }, 115);
-    boot.addEventListener('click', () => { clearInterval(t); boot.classList.add('bitti'); });
+    const SABLON = [
+      () => `<span class="d">[${(performance.now()/1000).toFixed(3)}]</span> mount /dev/sd${'abc'[Math.random()*3|0]}${r(1,9)|0} → /sys/metropol`,
+      () => `<span class="c">[ ok ]</span> modül yüklendi: ${sec(['auth','crypto','realtime','ajan_agi','telegram','vmix_kopru','site_api','kilit'])}.so`,
+      () => `0x${hex(8)}  ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)}  ${hex(2)} ${hex(2)} ${hex(2)} ${hex(2)}`,
+      () => `ssh ${ip()}:${r(1024,65535)|0} … <span class="c">bağlandı</span>`,
+      () => `<span class="y">[*]</span> paket ${hex(4)} ${sec(['SYN','ACK','PSH','FIN'])} ${ip()} → ${ip()}  ${(r(1,99)).toFixed(1)} ms`,
+      () => `sha256(${hex(6)}) = ${hex(40)}`,
+      () => `<span class="c">SELECT</span> * <span class="c">FROM</span> ${sec(['ayar','cihaz','komut','profil','aktivite'])} <span class="c">LIMIT</span> ${r(10,999)|0};  <span class="d">-- ${r(1,40)|0} satır</span>`,
+      () => `ajan[${sec(['kurgucu','desifreci','kj_yazari','kapak','kontrolcu','gonderici'])}] durum=${sec(['hazır','beklemede','çalışıyor'])} pid=${r(1000,9999)|0}`,
+      () => `firewall: ${ip()} ${sec(['izin verildi','reddedildi','izleniyor'])}`,
+      () => `decrypt blok ${hex(4)}/${hex(4)} [${'█'.repeat(r(2,22)|0).padEnd(22,'░')}]`,
+      () => `${hex(2)}${hex(2)}:${hex(2)}${hex(2)}:${hex(2)}${hex(2)} ${sec(['ARP','DNS','TLS','RTC'])} ${sec(['istek','yanıt','el sıkışma'])}`,
+    ];
+    const satirlar = []; let hiz = 1, baslangic = performance.now();
+    const satirYuk = () => parseFloat(getComputedStyle(akis).lineHeight) || 20;
+    const tick = setInterval(() => {
+      if (bootBitti) return clearInterval(tick);
+      const gecen = performance.now() - baslangic;
+      hiz = Math.min(9, 1 + gecen / 900);
+      for (let k = 0; k < hiz; k++) satirlar.push(sec(SABLON)());
+      const sut = parseInt(getComputedStyle(akis).columnCount) || 1, max = Math.floor((akis.clientHeight - 60) / satirYuk()) * sut;
+      if (satirlar.length > max) satirlar.splice(0, satirlar.length - max);
+      akis.innerHTML = satirlar.join('\n');
+    }, 33);
+    // 7.6 sn: bir anda dur
+    bootT.push(setTimeout(() => {
+      clearInterval(tick);
+      satirlar.push('<span class="r">!! yetki_kontrol(): beklenmeyen oturum — root seviyesi</span>');
+      satirlar.push('<span class="r">!! bütünlük ihlali · iz sürülüyor…</span><span class="imlec"></span>');
+      akis.innerHTML = satirlar.slice(-(Math.floor((akis.clientHeight - 60) / satirYuk()) * (parseInt(getComputedStyle(akis).columnCount) || 1))).join('\n');
+      boot.classList.add('durdu');
+    }, 7600));
+    bootT.push(setTimeout(() => {
+      kutu.classList.add('goster');
+      const log = ['kimlik doğrulandı ......... TUNAHAN ALPEREN KACAR', 'yetki seviyesi ........... SAHİP', 'kontrol paneli açılıyor…'];
+      log.forEach((l, i) => bootT.push(setTimeout(() => { kutuLog.textContent += l + '\n'; }, 400 + i * 450)));
+    }, 8300));
+    bootT.push(setTimeout(bootKapat, 10600));
   }
 
   // --- Üst HUD ---
