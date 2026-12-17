@@ -104,7 +104,7 @@ let konumAcik = false;
 let arka = true, canli = true, kadin = false, genis = false, cizim = null;
 let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
-let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle'; // bekle|reklam|kj|jenerik
+let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle', seciliId = []; // bekle|reklam|kj|jenerik
 let audioCtx = null, dest = null;
 let jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto';
 video.playsInline = true; video.muted = true;
@@ -115,7 +115,7 @@ video.playsInline = true; video.muted = true;
 function reklamSec(liste) {
   const ad = a => ((a.firma || a.dosya || '') + ' ' + (a.kategori || '')).toLocaleLowerCase('tr');
   const kuyum = a => /kuyum/.test(ad(a));
-  const cw = a => /cw.?enerji/.test(ad(a));
+  const cw = a => /cw.?ener/.test(ad(a));
   const katman = a => /katman/.test(ad(a));
   const ebru = a => /ebru.?tolun/.test(ad(a));
   const dervis = a => /(derviş|dervis).*(küçük|kucuk)|(küçük|kucuk).*sigorta/.test(ad(a));
@@ -132,8 +132,10 @@ function reklamSec(liste) {
   return secili.slice(0, 3);
 }
 async function reklamlariGetir() {
-  const { data } = await sb.from('reklam_bulut').select('*').eq('aktif', true).order('id');
+  // kullanılmayanlar önce (rotasyon), sonra id sırası → Reklam Yönetimi sırası
+  const { data } = await sb.from('reklam_bulut').select('*').eq('aktif', true).order('kullanildi', { ascending: true }).order('id');
   reklamlar = reklamSec((data || []).slice());
+  seciliId = reklamlar.map(a => a.id).filter(x => x != null);
   reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; return v; });
 }
 // jenerik elemanını taze oluştur (createMediaElementSource bir elemanda 1 kez çağrılabildiği için her çekimde yeni)
@@ -296,6 +298,8 @@ function jenerikBitir() {
   if (rec && rec.state !== 'inactive') rec.stop();
   $('kayit').classList.remove('rec'); $('duraklat').disabled = true; $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
   faz = 'bekle'; bilgi('');
+  // tamamlanan Reels → kullanılan reklamları rotasyonda "kullanıldı" say
+  if (seciliId.length) { try { sb.rpc('reklam_kullan', { p_ids: seciliId }); } catch (e) {} seciliId = []; }
 }
 function kayitDur() {
   if (rec && rec.state === 'paused') { try { rec.resume(); } catch (e) {} }
