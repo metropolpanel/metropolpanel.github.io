@@ -56,6 +56,7 @@ button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background
   </div>
 
   <div class="ust"><h2>Yüklü reklamlar</h2><span class="m" id="adet"></span></div>
+  <div style="margin:6px 0 10px"><button class="br" id="sifirla">↺ Rotasyonu sıfırla (hepsini kullanılmadı yap)</button></div>
   <div id="liste"></div>
 </div>
 
@@ -80,9 +81,12 @@ async function basla() {
 
 async function listele() {
   const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
-  $('adet').textContent = (data || []).length + ' reklam';
-  $('liste').innerHTML = (data || []).map(a => `<div class="sira"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  const list = data || [];
+  const kull = list.filter(a => a.kullanildi).length;
+  $('adet').textContent = list.length + ' reklam · ' + kull + ' kullanıldı';
+  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
 }
+window.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('sifirla'); if (b) b.onclick = async () => { if (!confirm('Tüm reklamlar yeniden kullanılabilir olsun mu?')) return; await sb.from('reklam_bulut').update({ kullanildi: false }).eq('aktif', true); listele(); }; });
 
 function videoSure(file) { return new Promise((res) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { res(Math.round(v.duration) || null); URL.revokeObjectURL(v.src); }; v.onerror = () => res(null); v.src = URL.createObjectURL(file); }); }
 
