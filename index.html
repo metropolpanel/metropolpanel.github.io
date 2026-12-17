@@ -460,6 +460,14 @@ body.acik #sbYanit{background:#f6f8f6;border-color:#e3e6e3}body.acik .sbAl{backg
 .kgS{padding:8px 0}.kgUst{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}.kgUst span{font-variant-numeric:tabular-nums;color:#c8d0ca}
 .kgBar{height:6px;border-radius:3px;background:rgba(255,255,255,.06);margin-bottom:4px}.kgBar i{display:block;height:100%;border-radius:3px;background:#22a447}
 body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}body.acik .kgBar{background:rgba(0,0,0,.06)}body.acik .kgUst span{color:#333}
+.imz{position:relative;margin:22px 0 8px;padding:12px 10px 10px;border-top:1px solid rgba(34,164,71,.18);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;overflow:hidden}
+.imz canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+.imzK{position:relative;font-size:11px;color:#3f8f57;min-height:16px}
+.imzA{position:relative;font-size:13.5px;letter-spacing:.08em;color:#c4f0d0;text-shadow:0 0 6px rgba(34,164,71,.6),0 0 16px rgba(34,164,71,.25);filter:blur(.3px);min-height:22px;margin-top:4px}
+.imzA b{font-weight:400;color:#6ee08f}
+.imzC{display:inline-block;width:7px;height:13px;background:#22a447;vertical-align:-2px;margin-left:2px;animation:imzB 1s steps(1) infinite}
+@keyframes imzB{50%{opacity:0}}
+body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </style>
 </head>
 <body>
@@ -691,6 +699,7 @@ body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}bod
     <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
   </div>
   <button id="cikisBtn" class="br">Çıkış yap</button>
+  <div class="imz" id="imz"><canvas id="imzCv"></canvas><div class="imzK" id="imzK"></div><div class="imzA" id="imzA">Tunahan Alperen Kacar</div><div style="position:relative;font-size:10.5px;color:#4f5852;margin-top:6px">Yapay zekâ mimarı · Metropol Panel</div></div>
   </div>
 </div>
 
@@ -1742,6 +1751,18 @@ if ('serviceWorker' in navigator) {
   let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; location.reload(); } });
 }
 oturum();
+
+// ===== İmza (yapay zekâ mimarı) =====
+(() => { const cv = $('imzCv'), x = cv.getContext('2d'), km = $('imzK'), ad = $('imzA'), AD = 'Tunahan Alperen Kacar', KMT = '> ai.mimar.yukle()', ch = '01アイウエオ{}[]<>/=;:+*#', hs = '01{}<>/#=;*', fs = 10; let dr = [], son = 0;
+  const gorunur = () => cv.offsetParent && !document.hidden;
+  function yag() { if (!gorunur()) return; if (cv.width !== cv.offsetWidth) { cv.width = cv.offsetWidth; cv.height = cv.offsetHeight; }
+    const n = Math.floor(cv.width / fs); if (dr.length !== n) dr = Array.from({ length: n }, () => Math.random() * -20);
+    x.fillStyle = 'rgba(7,9,7,.25)'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#22a447'; x.font = fs + 'px monospace';
+    dr.forEach((y, i) => { x.fillText(ch[Math.floor(Math.random() * ch.length)], i * fs, y * fs); dr[i] = y * fs > cv.height && Math.random() > .95 ? 0 : y + 1; }); }
+  function coz() { let t = 0; const s = setInterval(() => { ad.innerHTML = AD.split('').map((c, i) => c === ' ' ? ' ' : i < t ? c : '<b>' + hs[Math.floor(Math.random() * hs.length)] + '</b>').join('') + '<span class="imzC"></span>'; t += .5; if (t > AD.length) { clearInterval(s); ad.innerHTML = AD + '<span class="imzC"></span>'; } }, 40); }
+  function dongu() { if (!gorunur() || Date.now() - son < 8500) return; son = Date.now(); km.textContent = ''; let i = 0;
+    const y = setInterval(() => { km.textContent = KMT.slice(0, ++i); if (i >= KMT.length) { clearInterval(y); setTimeout(coz, 250); } }, 55); }
+  setInterval(yag, 70); setInterval(dongu, 500); })();
 </script>
 </body>
 </html>
