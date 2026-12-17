@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000">
+<title>Metropol Kamera</title>
+<link rel="icon" href="../ikon192.png">
+<style>
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden}
+#sahne{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+canvas{max-width:100%;max-height:100%;object-fit:contain;background:#111}
+video{display:none}
+/* reklam-güvenli kılavuz (sadece ekranda, videoda değil) */
+#kilavuz{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.35);text-align:center;color:rgba(255,255,255,.6);font-size:12px;pointer-events:none}
+#kilavuz span{background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px;position:relative;top:-11px}
+/* üst kontrol */
+.ust{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:8px;align-items:center;z-index:5;background:linear-gradient(#000a,transparent)}
+.ust input{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px}
+.ikbtn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+/* alt kontrol */
+.alt{position:fixed;bottom:0;left:0;right:0;padding:16px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;align-items:center;justify-content:space-between;z-index:5;background:linear-gradient(transparent,#000c)}
+.yan{width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+#kayit{width:82px;height:82px;border-radius:50%;border:5px solid #fff;background:#e23;display:flex;align-items:center;justify-content:center;transition:all .2s}
+#kayit.rec{border-radius:22px;background:#e23}
+#kayit .ic{width:30px;height:30px;border-radius:50%;background:#fff;transition:all .2s}
+#kayit.rec .ic{width:26px;height:26px;border-radius:5px}
+#sure{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);z-index:6;background:#e23;color:#fff;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;display:none;align-items:center;gap:7px}
+#sure b{width:9px;height:9px;border-radius:50%;background:#fff;animation:yan 1s infinite}
+@keyframes yan{50%{opacity:.2}}
+/* başlat ekranı */
+#basla{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:#060a08}
+#basla img{width:150px}
+#basla h1{font-size:20px;letter-spacing:1px}
+#basla p{font-size:14px;color:#9aa39d;line-height:1.5;max-width:300px}
+#baslaBtn{background:#22a447;border:none;color:#fff;font-size:16px;font-weight:700;padding:15px 34px;border-radius:14px}
+#hata{color:#ff8f8f;font-size:13px;min-height:16px}
+/* önizleme */
+#onizle{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#onizle video{display:block;max-width:100%;max-height:72vh;border-radius:12px}
+#onizle .row{display:flex;gap:12px}
+#onizle button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:13px 20px;border-radius:12px;font-size:15px;font-weight:600}
+#onizle .kaydet{background:#22a447;border-color:#22a447}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <canvas id="tuval" width="1080" height="1920"></canvas>
+  <div id="kilavuz"><span>KJ / reklam bandı · altını boş bırak</span></div>
+</div>
+
+<div class="ust">
+  <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+    <input id="isim" placeholder="İsim soyisim" maxlength="40">
+    <input id="unvan" placeholder="Ünvan (örn. Denizli Ticaret Odası Başkanı)" maxlength="60">
+  </div>
+  <button class="ikbtn" id="canliBtn" title="CANLI rozeti">🔴</button>
+</div>
+
+<div id="sure"><b></b><span id="sureYazi">00:00</span></div>
+
+<div class="alt">
+  <button class="yan" id="cevir" title="Kamerayı çevir">🔄</button>
+  <button id="kayit" aria-label="Kaydet"><span class="ic"></span></button>
+  <button class="yan" id="altYazi" title="Alt bant aç/kapat">🏷️</button>
+</div>
+
+<div id="basla">
+  <img src="../logo.png" alt="Metropol TV">
+  <h1>METROPOL KAMERA</h1>
+  <p>Logolu çerçeveyle çek — video zaten çerçeveli çıkar, ayrıca montaj gerekmez.</p>
+  <button id="baslaBtn">Kamerayı başlat</button>
+  <div id="hata"></div>
+  <p style="font-size:12px;opacity:.6">iPhone'da ana ekrandan açılmıyorsa Safari'de aç.</p>
+</div>
+
+<div id="onizle">
+  <video id="onVideo" controls playsinline></video>
+  <div class="row">
+    <button id="yeniden">↺ Yeniden çek</button>
+    <a id="indir" class="kaydet" style="text-decoration:none;display:inline-flex;align-items:center" download="metropol-kamera.mp4">⬇ Kaydet / Paylaş</a>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const tuval = $('tuval'), cx = tuval.getContext('2d');
+let akis = null, video = document.createElement('video'), on = false, arka = true;
+let logo = new Image(); logo.src = '../logo.png';
+let canli = true, altAcik = true, cizim = null;
+let rec = null, parcalar = [], recBas = 0, sayacT = null, sonBlob = null;
+video.playsInline = true; video.muted = true;
+
+async function kameraBaslat() {
+  $('hata').textContent = '';
+  try {
+    if (akis) akis.getTracks().forEach(t => t.stop());
+    akis = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: true
+    });
+    video.srcObject = akis; await video.play();
+    $('basla').style.display = 'none';
+    if (!cizim) ciz();
+  } catch (e) {
+    $('hata').textContent = 'Kamera açılamadı: ' + (e.message || e.name) + '. İzin verildi mi?';
+  }
+}
+
+function ciz() {
+  cizim = requestAnimationFrame(ciz);
+  const W = 1080, H = 1920;
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw) return;
+  // 9:16 cover kırpma
+  const hedef = W / H, kaynak = vw / vh;
+  let sx, sy, sw, sh;
+  if (kaynak > hedef) { sh = vh; sw = vh * hedef; sx = (vw - sw) / 2; sy = 0; }
+  else { sw = vw; sh = vw / hedef; sx = 0; sy = (vh - sh) / 2; }
+  cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+
+  // logo sol üst
+  if (logo.complete && logo.naturalWidth) {
+    const lw = 250, lh = lw * logo.naturalHeight / logo.naturalWidth;
+    cx.drawImage(logo, 40, 70, lw, lh);
+  }
+  // CANLI rozeti
+  if (canli) {
+    cx.fillStyle = '#d22828'; yuvarlak(W - 250, 74, 210, 64, 32); cx.fill();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(W - 222, 106, 13, 0, 7); cx.fill();
+    cx.font = 'bold 34px system-ui'; cx.textBaseline = 'middle'; cx.fillText('CANLI', W - 190, 108);
+  }
+  // KJ / alt bant — sizin stiliniz: isim Tahoma Bold üstte, ünvan Tahoma Regular altta (KJ bandı y~1390)
+  if (altAcik) {
+    const isim = ($('isim').value || '').trim();
+    const unvan = ($('unvan').value || '').trim();
+    if (isim || unvan) {
+      const bantY = 1390;
+      cx.fillStyle = 'rgba(8,10,9,.9)'; cx.fillRect(0, bantY, W, 190);
+      cx.fillStyle = '#1f9c48'; cx.fillRect(0, bantY, 14, 190);
+      cx.textBaseline = 'alphabetic';
+      cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui";
+      cx.fillText(kis(isim.toLocaleUpperCase('tr'), 28), 48, bantY + 74);
+      cx.fillStyle = '#e8efe9'; cx.font = "34px Tahoma, Verdana, system-ui";
+      cx.fillText(kis(unvan, 42), 48, bantY + 134);
+    }
+  }
+}
+function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function kis(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+// reklam kılavuzu konumu (ekranda)
+function kilavuzKonum() {
+  const r = tuval.getBoundingClientRect();
+  const oran = r.height / 1920;
+  $('kilavuz').style.top = (r.top + 1390 * oran) + 'px';
+}
+addEventListener('resize', kilavuzKonum); setInterval(kilavuzKonum, 500);
+
+function mime() {
+  for (const m of ['video/mp4;codecs=h264,aac', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return '';
+}
+
+function kayitBasla() {
+  const m = mime();
+  const vstream = tuval.captureStream(30);
+  const ses = akis.getAudioTracks();
+  if (ses[0]) vstream.addTrack(ses[0]);
+  try { rec = new MediaRecorder(vstream, m ? { mimeType: m, videoBitsPerSecond: 8000000 } : undefined); }
+  catch (e) { alert('Kayıt desteklenmiyor: ' + e.message); return; }
+  parcalar = [];
+  rec.ondataavailable = e => { if (e.data.size) parcalar.push(e.data); };
+  rec.onstop = () => {
+    sonBlob = new Blob(parcalar, { type: (rec.mimeType || 'video/mp4') });
+    const url = URL.createObjectURL(sonBlob);
+    $('onVideo').src = url; $('indir').href = url;
+    $('indir').download = 'metropol-kamera.' + (rec.mimeType.includes('mp4') ? 'mp4' : 'webm');
+    $('onizle').style.display = 'flex';
+  };
+  rec.start();
+  on = true; $('kayit').classList.add('rec'); $('sure').style.display = 'flex';
+  recBas = Date.now(); sayac();
+}
+function sayac() {
+  if (!on) return;
+  const s = Math.floor((Date.now() - recBas) / 1000);
+  $('sureYazi').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  sayacT = setTimeout(sayac, 500);
+}
+function kayitDur() { if (rec && rec.state !== 'inactive') rec.stop(); on = false; $('kayit').classList.remove('rec'); $('sure').style.display = 'none'; clearTimeout(sayacT); }
+
+$('baslaBtn').onclick = kameraBaslat;
+$('kayit').onclick = () => on ? kayitDur() : kayitBasla();
+$('cevir').onclick = () => { arka = !arka; kameraBaslat(); };
+$('canliBtn').onclick = () => { canli = !canli; $('canliBtn').style.opacity = canli ? 1 : .4; };
+$('altYazi').onclick = () => { altAcik = !altAcik; $('altYazi').style.opacity = altAcik ? 1 : .4; };
+$('yeniden').onclick = () => { $('onizle').style.display = 'none'; };
+kilavuzKonum();
+</script>
+</body>
+</html>
