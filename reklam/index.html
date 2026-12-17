@@ -76,11 +76,8 @@ async function basla() {
   const { data } = await sb.auth.getSession();
   if (!data.session) { goster('giris'); return; }
   const u = data.session.user;
-  const [{ data: y }, { data: p }, { data: s }] = await Promise.all([
-    sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle(),
-    sb.from('personel').select('uid').eq('uid', u.id).maybeSingle(),
-    sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle()]);
-  if (!y && !p && !s) { $('girisHata').textContent = 'Bu hesabın yetkisi yok.'; await sb.auth.signOut(); goster('giris'); return; }
+  const { data: s } = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle();
+  if (!s) { $('girisHata').textContent = 'Bu sayfa yalnızca sistem sahibine açıktır.'; await sb.auth.signOut(); goster('giris'); return; }
   goster('panel'); listele();
   sb.channel('reklam-depo').on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, listele).subscribe();
 }

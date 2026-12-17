@@ -156,12 +156,16 @@ function ciz() {
 }
 function kjCiz(bandY) {
   const isim = ($('isim').value || '').trim(), unvan = ($('unvan').value || '').trim();
-  if (!isim && !unvan) return;
-  cx.fillStyle = 'rgba(8,10,9,.9)'; cx.fillRect(0, bandY, 1080, 190);
+  // siyah transparan bant otomatik (boşken bile hazır durur)
+  const grad = cx.createLinearGradient(0, bandY - 40, 0, bandY + 190);
+  grad.addColorStop(0, 'rgba(8,10,9,0)'); grad.addColorStop(1, 'rgba(8,10,9,.92)');
+  cx.fillStyle = grad; cx.fillRect(0, bandY - 40, 1080, 230);
   cx.fillStyle = '#1f9c48'; cx.fillRect(0, bandY, 14, 190);
   cx.textBaseline = 'alphabetic';
-  cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui"; cx.fillText(kis(isim.toLocaleUpperCase('tr'), 28), 48, bandY + 74);
-  cx.fillStyle = '#e8efe9'; cx.font = "34px Tahoma, Verdana, system-ui"; cx.fillText(kis(unvan, 42), 48, bandY + 134);
+  cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui";
+  cx.fillText(kis((isim || 'İSİM SOYİSİM').toLocaleUpperCase('tr'), 28), 48, bandY + 74);
+  cx.fillStyle = '#e8efe9'; cx.font = "34px Tahoma, Verdana, system-ui";
+  cx.fillText(kis(unvan || 'Ünvan', 42), 48, bandY + 134);
 }
 function jenerikCiz() {
   // placeholder jenerik: siyah zemin + ortada logo
