@@ -52,7 +52,9 @@ video{display:none}
 <div class="ust">
   <div class="alan">
     <input id="isim" placeholder="İsim soyisim" maxlength="40">
-    <input id="unvan" placeholder="Ünvan (örn. Denizli Ticaret Odası Başkanı)" maxlength="60">
+    <input id="unvan" placeholder="Ünvan" maxlength="60">
+    <input id="haber1" placeholder="Haber KJ · 1. satır" maxlength="70">
+    <input id="haber2" placeholder="Haber KJ · 2. satır (uzunsa)" maxlength="70">
   </div>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
   <button class="ikbtn" id="canliBtn" title="CANLI rozeti">🔴</button>
@@ -133,39 +135,53 @@ function ciz() {
   const hedef = W / H, kaynak = vw / vh; let sx, sy, sw, sh;
   if (kaynak > hedef) { sh = vh; sw = vh * hedef; sx = (vw - sw) / 2; sy = 0; } else { sw = vw; sh = vw / hedef; sx = 0; sy = (vh - sh) / 2; }
   cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
-  // logo
-  if (logo.complete && logo.naturalWidth) { const lw = 250, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 40, 70, lw, lh); }
+  // logo (sol üst — referanstaki yer)
+  if (logo.complete && logo.naturalWidth) { const lw = 355, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 110, 285, lw, lh); }
   // CANLI
-  if (canli) { cx.fillStyle = '#d22828'; yuvarlak(W - 250, 74, 210, 64, 32); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(W - 222, 106, 13, 0, 7); cx.fill(); cx.font = 'bold 34px system-ui'; cx.textBaseline = 'middle'; cx.fillText('CANLI', W - 190, 108); }
-  // alt bant: reklam fazında reklam, değilse KJ
-  const bandY = 1390, bandH = 384;
+  if (canli) { cx.fillStyle = '#d22828'; yuvarlak(W - 250, 300, 200, 60, 30); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(W - 226, 330, 12, 0, 7); cx.fill(); cx.font = 'bold 32px system-ui'; cx.textBaseline = 'middle'; cx.fillText('CANLI', W - 196, 332); }
+  // alt: reklam fazında bant reklamı, değilse KJ
   if (faz === 'reklam' && aktifReklam >= 0 && reklamVideo[aktifReklam]) {
-    const rv = reklamVideo[aktifReklam];
+    const rv = reklamVideo[aktifReklam], bandY = 1360, bandH = 400;
     cx.fillStyle = '#000'; cx.fillRect(0, bandY, W, bandH);
-    if (rv.videoWidth) { // reklamı banda cover sığdır
-      const bh = bandH / W, kv = rv.videoWidth / rv.videoHeight; let rx, ry, rw, rh2;
+    if (rv.videoWidth) {
+      const kv = rv.videoWidth / rv.videoHeight; let rx, ry, rw, rh2;
       if (kv > (W / bandH)) { rh2 = rv.videoHeight; rw = rv.videoHeight * (W / bandH); rx = (rv.videoWidth - rw) / 2; ry = 0; }
       else { rw = rv.videoWidth; rh2 = rv.videoWidth * bandH / W; rx = 0; ry = (rv.videoHeight - rh2) / 2; }
       cx.drawImage(rv, rx, ry, rw, rh2, 0, bandY, W, bandH);
     }
-    // "REKLAM" etiketi
-    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = 'bold 20px system-ui'; cx.textBaseline = 'top'; cx.fillText('REKLAM ' + (aktifReklam + 1) + '/' + reklamlar.length, 24, bandY + 14);
+    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = 'bold 20px system-ui'; cx.textBaseline = 'top'; cx.fillText('REKLAM ' + (aktifReklam + 1) + '/' + reklamlar.length, 24, bandY + 12);
   } else {
-    kjCiz(bandY);
+    kjCiz();
   }
 }
-function kjCiz(bandY) {
+function kjCiz() {
+  const W = 1080;
   const isim = ($('isim').value || '').trim(), unvan = ($('unvan').value || '').trim();
-  // siyah transparan bant otomatik (boşken bile hazır durur)
-  const grad = cx.createLinearGradient(0, bandY - 40, 0, bandY + 190);
-  grad.addColorStop(0, 'rgba(8,10,9,0)'); grad.addColorStop(1, 'rgba(8,10,9,.92)');
-  cx.fillStyle = grad; cx.fillRect(0, bandY - 40, 1080, 230);
-  cx.fillStyle = '#1f9c48'; cx.fillRect(0, bandY, 14, 190);
+  const h1 = ($('haber1').value || '').trim(), h2 = ($('haber2').value || '').trim();
+  // alttan hafif transparan siyah (okunurluk)
+  const g = cx.createLinearGradient(0, 1300, 0, 1920);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.58)');
+  cx.fillStyle = g; cx.fillRect(0, 1300, W, 620);
+  const x = 115; const y = 1480;
   cx.textBaseline = 'alphabetic';
+  // isim: Tahoma Bold beyaz + gölge (kutusuz)
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
   cx.fillStyle = '#fff'; cx.font = "bold 52px Tahoma, Verdana, system-ui";
-  cx.fillText(kis((isim || 'İSİM SOYİSİM').toLocaleUpperCase('tr'), 28), 48, bandY + 74);
-  cx.fillStyle = '#e8efe9'; cx.font = "34px Tahoma, Verdana, system-ui";
-  cx.fillText(kis(unvan || 'Ünvan', 42), 48, bandY + 134);
+  cx.fillText(isim || 'İsim Soyisim', x, y); cx.restore();
+  // ünvan: siyah kutu içinde beyaz (Tahoma Regular)
+  if (unvan) {
+    cx.font = "31px Tahoma, Verdana, system-ui";
+    const tw = cx.measureText(unvan).width;
+    cx.fillStyle = 'rgba(0,0,0,.85)'; cx.fillRect(x - 8, y + 16, tw + 28, 48);
+    cx.fillStyle = '#fff'; cx.fillText(unvan, x + 6, y + 49);
+  }
+  // haber KJ: Tahoma Regular beyaz + gölge, 2 satıra kadar
+  let hy = y + (unvan ? 128 : 92);
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2;
+  cx.fillStyle = '#fff'; cx.font = "41px Tahoma, Verdana, system-ui";
+  if (h1) { cx.fillText(h1, x, hy); hy += 54; }
+  if (h2) { cx.fillText(h2, x, hy); }
+  cx.restore();
 }
 function jenerikCiz() {
   // placeholder jenerik: siyah zemin + ortada logo
