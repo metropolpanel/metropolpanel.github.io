@@ -55,7 +55,9 @@ video{display:none}
     <input id="unvan" placeholder="Ünvan" maxlength="60">
     <input id="haber1" placeholder="Haber KJ · 1. satır" maxlength="70">
     <input id="haber2" placeholder="Haber KJ · 2. satır (uzunsa)" maxlength="70">
+    <input id="konum" placeholder="Konum (şehir/ülke)" maxlength="40" style="display:none">
   </div>
+  <button class="ikbtn kapali" id="konumBtn" title="Konum ekle (şehir dışı / yurt dışı)">📍</button>
   <button class="ikbtn" id="genisBtn" title="0.5x geniş" style="font-size:13px;font-weight:700">0.5×</button>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
 </div>
@@ -93,6 +95,9 @@ const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb
 const tuval = $('tuval'), cx = tuval.getContext('2d');
 let akis = null, video = document.createElement('video');
 let logo = new Image(); logo.src = '../logo.png';
+let trImg = new Image(); trImg.src = 'transparan.png';
+let konImg = new Image(); konImg.src = 'konum.png';
+let konumAcik = false;
 let arka = true, canli = true, kadin = false, genis = false, cizim = null;
 let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
@@ -166,6 +171,7 @@ function ciz() {
   cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   // logo (sol üst — referanstaki yer)
   if (logo.complete && logo.naturalWidth) { const lw = 355, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 110, 285, lw, lh); }
+  konumCiz();
   // alt: reklam fazında bant reklamı, değilse KJ
   if (faz === 'reklam' && aktifReklam >= 0 && reklamVideo[aktifReklam]) {
     const rv = reklamVideo[aktifReklam], bandY = 1360, bandH = 400;
@@ -186,10 +192,9 @@ function kjCiz() {
   const isim = ($('isim').value || '').trim(), unvan = ($('unvan').value || '').trim();
   const h1 = ($('haber1').value || '').trim(), h2 = ($('haber2').value || '').trim();
   if (!isim && !unvan && !h1 && !h2) return; // boşsa hiçbir şey çıkmasın
-  // alttan hafif transparan siyah (okunurluk)
-  const g = cx.createLinearGradient(0, 1300, 0, 1920);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.58)');
-  cx.fillStyle = g; cx.fillRect(0, 1300, W, 620);
+  // alt transparan degrade (malzeme: transparan.png)
+  if (trImg.complete && trImg.naturalWidth) cx.drawImage(trImg, 0, 0, W, 1920);
+  else { const g = cx.createLinearGradient(0, 1300, 0, 1920); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.58)'); cx.fillStyle = g; cx.fillRect(0, 1300, W, 620); }
   const x = 115; let y = 1380;
   cx.textBaseline = 'alphabetic';
   if (isim) {
@@ -219,6 +224,18 @@ function jenerikCiz() {
     else { sw = jenVideo.videoWidth; sh = jenVideo.videoWidth / hedef; sx = 0; sy = (jenVideo.videoHeight - sh) / 2; }
     cx.drawImage(jenVideo, sx, sy, sw, sh, 0, 0, W, H);
   } else { cx.fillStyle = '#0a3a1a'; cx.fillRect(0, 0, W, H); }
+}
+function konumCiz() {
+  if (!konumAcik) return;
+  if (konImg.complete && konImg.naturalWidth) cx.drawImage(konImg, 0, 0, 1080, 1920);
+  const kt = ($('konum').value || '').trim();
+  if (!kt) return;
+  let fs = 44; const maxW = 800;
+  cx.font = 'bold ' + fs + 'px Tahoma, Verdana, system-ui';
+  while (cx.measureText(kt).width > maxW && fs > 20) { fs -= 2; cx.font = 'bold ' + fs + 'px Tahoma, Verdana, system-ui'; }
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 8; cx.shadowOffsetY = 2;
+  cx.fillStyle = '#fff'; cx.textBaseline = 'middle'; cx.fillText(kt, 210, 400); cx.restore();
+  cx.textBaseline = 'alphabetic';
 }
 function yuvarlak(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function kis(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
@@ -300,6 +317,7 @@ $('baslaBtn').onclick = kameraBaslat;
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; kameraBaslat(); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamlariGetir(); };
+$('konumBtn').onclick = () => { konumAcik = !konumAcik; $('konumBtn').classList.toggle('kapali', !konumAcik); $('konum').style.display = konumAcik ? 'block' : 'none'; if (konumAcik) $('konum').focus(); };
 $('genisBtn').onclick = () => { genis = !genis; $('genisBtn').classList.toggle('kapali', !genis); $('genisBtn').textContent = genis ? '1×' : '0.5×'; kameraBaslat(); };
 $('duraklat').onclick = () => {
   if (!rec || rec.state === 'inactive' || faz === 'jenerik') return;
