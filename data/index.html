@@ -16,7 +16,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:#d6e8dd;font-family:'SFMono-Regular',ui-monospace,'Liberation Mono',Menlo,Consolas,monospace;min-height:100%}
 body{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:460px;margin:0 auto;position:relative;overflow-x:hidden}
-#mx{position:fixed;inset:0;z-index:0;opacity:.11;pointer-events:none}
+#mx{position:fixed;inset:0;z-index:0;opacity:.11;pointer-events:none;transition:opacity .5s}
+body.girisEkrani #mx{opacity:.2}
+#kodBg{position:fixed;inset:0;z-index:0;margin:0;padding:16px;color:#1c8a52;font:12px/1.55 ui-monospace,'Liberation Mono',monospace;white-space:pre;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .6s;text-shadow:0 0 6px rgba(34,255,136,.22)}
+body.girisEkrani #kodBg{opacity:.45}
+#kodBg .ak{display:block;animation:kay 34s linear infinite;will-change:transform}
+@keyframes kay{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media (prefers-reduced-motion: reduce){#kodBg .ak{animation:none}}
 .wrap{position:relative;z-index:1}
 .logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .logo img{width:46px;height:46px;border-radius:11px}
@@ -66,6 +72,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 </head>
 <body>
 <canvas id="mx"></canvas>
+<pre id="kodBg" aria-hidden="true"></pre>
 <div class="wrap">
   <div class="logo"><img src="ikon192.png" alt="DATA"><div><b>DATA</b><span>SİSTEM KONTROL</span></div></div>
 
@@ -117,7 +124,37 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 <script>
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
 const $ = id => document.getElementById(id);
-const goster = id => ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).classList.toggle('gizle', x !== id));
+const goster = id => { ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).classList.toggle('gizle', x !== id)); document.body.classList.toggle('girisEkrani', id === 'giris'); };
+
+// Giriş ekranı arka planı: sürekli akan kod
+(function(){
+  const satirlar = [
+    '> init metropol.core --secure',
+    'auth: oturum doğrulanıyor…',
+    'const sahip = await auth.verify(token);',
+    'if (!sahip) kilitle(sistem);   // yetkisiz erişim',
+    "SELECT * FROM ayar WHERE anahtar='sistem_kilit';",
+    '[ok] montaj ajanı bağlandı :: node-07',
+    'scan 0x1f3a7c … bütünlük doğrulandı',
+    'grant access -> TUNAHAN.A.KACAR',
+    'push notify :: 5 cihaz · kuyruk temiz',
+    '> watch youtube.live --auto-restart',
+    'firewall: yetkisiz oturum reddedildi',
+    "UPDATE ayar SET kilit=true WHERE id='sistem';",
+    'sha256: 9f2c…a81b ✓',
+    'ajan[kurgucu] render 1080x1920 … %100',
+    ' ░▒▓ ERİŞİM KONTROL ▓▒░ ',
+    'socket: realtime/ayar bağlı',
+    'if (kilit) { herkesi_at(); bildir(); }',
+    'sys: yalnızca mimar yetkili',
+    '01001101 01455452 01001111 01010000',
+    'bash$ ./pasife_al.sh --tum-sistem',
+  ];
+  let blok = '';
+  for (let i = 0; i < 70; i++) blok += satirlar[i % satirlar.length] + '\n';
+  $('kodBg').innerHTML = '<span class="ak"></span>';
+  $('kodBg').firstChild.textContent = blok + blok;
+})();
 let sahip = false, kilitli = false;
 
 const ALT = [
