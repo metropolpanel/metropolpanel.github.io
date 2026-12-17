@@ -73,6 +73,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 .nokta{width:8px;height:8px;border-radius:50%;background:var(--g);animation:yan 2s infinite}
 @keyframes yan{50%{opacity:.3}}
 .yukleniyor{text-align:center;color:var(--dim);padding:40px;font-size:13px}
+#ptr{position:fixed;top:0;left:0;right:0;z-index:40;text-align:center;padding:12px;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--g);background:linear-gradient(#070a08,rgba(7,10,8,0));opacity:0;transform:translateY(-60px);pointer-events:none;text-shadow:0 0 8px rgba(34,255,136,.4)}
 </style>
 </head>
 <body>
@@ -256,6 +257,30 @@ $('testBtn').onclick = async () => {
   $('testBtn').disabled = false;
   durumYukle();
 };
+
+// Yukarıdan aşağı çekince yenile (pull-to-refresh)
+(function(){
+  const ind = document.createElement('div'); ind.id = 'ptr'; ind.textContent = '↓ Yenile'; document.body.appendChild(ind);
+  let bas = 0, cek = 0, aktif = false, esik = 75;
+  addEventListener('touchstart', e => { aktif = (window.scrollY || document.documentElement.scrollTop || 0) <= 0; bas = e.touches[0].clientY; cek = 0; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!aktif) return;
+    cek = e.touches[0].clientY - bas;
+    if (cek > 0) {
+      if (e.cancelable) e.preventDefault();
+      const d = Math.min(cek * 0.6, 90);
+      ind.style.transition = 'none';
+      ind.style.transform = 'translateY(' + (d - 12) + 'px)';
+      ind.style.opacity = Math.min(d / 60, 1);
+      ind.textContent = cek > esik ? '↻ Bırak, yenilensin' : '↓ Çek ve yenile';
+    }
+  }, { passive: false });
+  addEventListener('touchend', () => {
+    if (aktif && cek > esik) { ind.textContent = '↻ Yenileniyor…'; ind.style.opacity = 1; location.reload(); }
+    else { ind.style.transition = 'transform .25s, opacity .25s'; ind.style.transform = 'translateY(-60px)'; ind.style.opacity = 0; }
+    aktif = false; cek = 0;
+  });
+})();
 
 sb.auth.onAuthStateChange(() => {});
 basla();
