@@ -105,6 +105,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
     </div>
 
     <button class="anaBtn kilitleBtn" id="anaBtn">◼ TÜM SİSTEMİ KİLİTLE</button>
+    <button id="testBtn" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--dim)">🧪 Uyarı bildirimini test et (sadece sana)</button>
     <div class="imza">Yalnızca sen açıp kapatabilirsin.<br><b>TUNAHAN ALPEREN KACAR</b></div>
   </div>
 </div>
@@ -182,9 +183,17 @@ $('anaBtn').onclick = async () => {
   if (!confirm(onay)) return;
   $('anaBtn').disabled = true;
   const { error } = await sb.rpc('sistem_kilit_ayarla', { p_acik: !kapat });
+  if (error){ $('anaBtn').disabled = false; alert('İşlem başarısız: ' + error.message); return; }
+  if (!kapat){ try { await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari' } }); } catch (e) {} }
   $('anaBtn').disabled = false;
-  if (error){ alert('İşlem başarısız: ' + error.message); return; }
   durumYukle();
+};
+$('testBtn').onclick = async () => {
+  $('testBtn').disabled = true;
+  const { data, error } = await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari_test' } });
+  $('testBtn').disabled = false;
+  if (error){ alert('Test gönderilemedi: ' + error.message); return; }
+  alert(data && data.gitti ? 'Test bildirimi telefonuna gönderildi.' : 'Bu cihaz bildirime kayıtlı değil. Önce Metropol Panel’de bildirimlere izin ver.');
 };
 
 sb.auth.onAuthStateChange(() => {});

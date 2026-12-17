@@ -1673,8 +1673,9 @@ $('ksBtn').onclick = async () => {
   if (!confirm(onay)) return;
   $('ksBtn').disabled = true;
   const { error } = await sb.rpc('sistem_kilit_ayarla', { p_acik: !kapat });
+  if (error) { $('ksBtn').disabled = false; alert('İşlem başarısız: ' + error.message); return; }
+  if (!kapat) { try { await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari' } }); } catch (e) {} }
   $('ksBtn').disabled = false;
-  if (error) { alert('İşlem başarısız: ' + error.message); return; }
   ayarKontrol();
 };
 $('mkSezon').onclick = async () => {
