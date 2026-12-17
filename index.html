@@ -558,7 +558,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <textarea id="komutYazi" placeholder="Örn: KULLAN klasöründeki uzun röportajı montajla"></textarea>
     <div class="row"><button class="bg" id="gonderBtn">Gönder</button><button id="yeniSohbetBtn" style="flex:0 0 auto;width:auto">Yeni sohbet</button></div>
   </div>
-  <div class="m" style="margin:14px 0 6px">Son komutlar</div>
+  <div class="m" style="margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center">Son komutlar<button id="komutTemizle" class="yon" style="width:auto;flex:0 0 auto;padding:5px 11px;font-size:12px">Temizle</button></div>
   <div id="komutlar"></div>
   <div class="yon"><div class="m" style="margin:14px 0 6px">Son hareketler</div>
   <div id="olaylar"></div></div>
@@ -1668,6 +1668,14 @@ async function sezonKapat() { $('szn').classList.remove('acik'); if (sznKaydet &
 $('szX').onclick = sezonKapat; $('szKapat').onclick = sezonKapat;
 $('szn').onclick = e => { if (e.target.id === 'szn') sezonKapat(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('szn').classList.contains('acik')) sezonKapat(); });
+$('komutTemizle').onclick = async () => {
+  if (!confirm('Biten ve hatalı komut kayıtları listeden silinsin mi? (Bekleyen/çalışan komutlara dokunulmaz)')) return;
+  $('komutTemizle').disabled = true;
+  const { error } = await sb.from('komut').delete().in('durum', ['bitti', 'hata']);
+  $('komutTemizle').disabled = false;
+  if (error) { alert('Silinemedi: ' + error.message); return; }
+  komutlariYukle();
+};
 $('ksBtn').onclick = async () => {
   const kapat = window._sistemKilit;
   const onay = kapat
