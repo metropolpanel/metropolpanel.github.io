@@ -56,6 +56,7 @@ video{display:none}
     <input id="haber1" placeholder="Haber KJ · 1. satır" maxlength="70">
     <input id="haber2" placeholder="Haber KJ · 2. satır (uzunsa)" maxlength="70">
   </div>
+  <button class="ikbtn" id="genisBtn" title="0.5x geniş" style="font-size:13px;font-weight:700">0.5×</button>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
 </div>
 
@@ -65,7 +66,7 @@ video{display:none}
 <div class="alt">
   <button class="yan" id="cevir" title="Kamerayı çevir">🔄</button>
   <button id="kayit" aria-label="Kaydet"><span class="ic"></span></button>
-  <button class="yan" id="jenBtn" title="Sonda jenerik" style="font-size:15px;font-weight:700">JEN</button>
+  <button class="yan" id="duraklat" title="Duraklat / Devam" disabled style="font-size:22px">⏸</button>
 </div>
 
 <div id="basla">
@@ -92,8 +93,8 @@ const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb
 const tuval = $('tuval'), cx = tuval.getContext('2d');
 let akis = null, video = document.createElement('video');
 let logo = new Image(); logo.src = '../logo.png';
-let arka = true, canli = true, kadin = false, cizim = null;
-let rec = null, parcalar = [], recBas = 0, sayacT = null;
+let arka = true, canli = true, kadin = false, genis = false, cizim = null;
+let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
 let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle'; // bekle|reklam|kj|jenerik
 let audioCtx = null, dest = null;
@@ -101,16 +102,30 @@ let jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; je
 video.playsInline = true; video.muted = true;
 
 // ---- Reklamları buluttan çek (kurallara göre sırala) ----
+// Reklam kuralları: sıraya uy; kadın→kuyumcu ilk; aynı kategori art arda yok;
+// CW Enerji↔Katman Enerji ve Ebru Tolun↔Derviş Küçük aynı videoda olmaz.
+function reklamSec(liste) {
+  const ad = a => ((a.firma || a.dosya || '') + ' ' + (a.kategori || '')).toLocaleLowerCase('tr');
+  const kuyum = a => /kuyum/.test(ad(a));
+  const cw = a => /cw.?enerji/.test(ad(a));
+  const katman = a => /katman/.test(ad(a));
+  const ebru = a => /ebru.?tolun/.test(ad(a));
+  const dervis = a => /(derviş|dervis).*(küçük|kucuk)|(küçük|kucuk).*sigorta/.test(ad(a));
+  const ayniVideo = (a, b) => (cw(a) && katman(b)) || (katman(a) && cw(b)) || (ebru(a) && dervis(b)) || (dervis(a) && ebru(b)) || (cw(a) && cw(b)) || (katman(a) && katman(b));
+  const artArda = (a, b) => (kuyum(a) && kuyum(b)) || (cw(a) && katman(b)) || (katman(a) && cw(b));
+  let havuz = liste.slice(), secili = [];
+  if (kadin) { const k = havuz.find(kuyum); if (k) { secili.push(k); havuz = havuz.filter(x => x !== k); } }
+  for (const a of havuz) {
+    if (secili.length >= 3) break;
+    if (secili.some(s => s === a || ayniVideo(s, a))) continue;
+    if (secili.length && artArda(secili[secili.length - 1], a)) continue;
+    secili.push(a);
+  }
+  return secili.slice(0, 3);
+}
 async function reklamlariGetir() {
   const { data } = await sb.from('reklam_bulut').select('*').eq('aktif', true).order('id');
-  let liste = (data || []).slice();
-  if (kadin) {
-    const ku = liste.filter(a => (a.kategori || '').includes('kuyum'));
-    const dig = liste.filter(a => !(a.kategori || '').includes('kuyum'));
-    liste = ku.concat(dig);
-  }
-  reklamlar = liste.slice(0, 3);
-  // video elemanlarını hazırla
+  reklamlar = reklamSec((data || []).slice());
   reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; return v; });
 }
 // jenerik elemanını taze oluştur (createMediaElementSource bir elemanda 1 kez çağrılabildiği için her çekimde yeni)
@@ -120,7 +135,19 @@ async function kameraBaslat() {
   $('hata').textContent = '';
   try {
     if (akis) akis.getTracks().forEach(t => t.stop());
-    akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
+    // dış mikrofon (USB-C / DJI / kablosuz) varsa onu seç
+    let ses = true;
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const dis = devs.find(d => d.kind === 'audioinput' && /usb|type.?c|dji|rode|wireless|external|kablosuz|mikrofon|headset|airpod/i.test(d.label || ''));
+      if (dis) { ses = { deviceId: { exact: dis.deviceId } }; }
+    } catch (e) {}
+    const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
+    akis = await navigator.mediaDevices.getUserMedia({ video: vk, audio: ses });
+    // 0.5x geniş açı dene (destekleyen cihazlarda)
+    if (genis) { try { const tr = akis.getVideoTracks()[0], caps = tr.getCapabilities && tr.getCapabilities(); if (caps && caps.zoom && caps.zoom.min < 1) await tr.applyConstraints({ advanced: [{ zoom: Math.max(caps.zoom.min, 0.5) }] }); } catch (e) {} }
+    // dış mikrofon bilgisi
+    try { const t = akis.getAudioTracks()[0]; bilgi(t ? ('🎙️ ' + (t.label || 'mikrofon')) : ''); setTimeout(() => { if (faz === 'bekle') bilgi(''); }, 2500); } catch (e) {}
     video.srcObject = akis; await video.play();
     $('basla').style.display = 'none';
     faz = 'bekle'; $('onizle').style.display = 'none'; $('durumRoz').style.display = 'none'; bilgi('');
@@ -209,7 +236,7 @@ async function kayitBasla() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     dest = audioCtx.createMediaStreamDestination();
-    const mic = audioCtx.createMediaStreamSource(akis); mic.connect(dest);
+    micNode = audioCtx.createMediaStreamSource(akis); micNode.connect(dest);
     reklamVideo.forEach(rv => { try { const s = audioCtx.createMediaElementSource(rv); s.connect(dest); } catch (e) {} });
     try { const js = audioCtx.createMediaElementSource(jenVideo); js.connect(dest); } catch (e) {}
   } catch (e) { dest = null; }
@@ -231,7 +258,7 @@ async function kayitBasla() {
     $('onizle').style.display = 'flex';
   };
   rec.start();
-  recBas = Date.now(); $('kayit').classList.add('rec'); $('durumRoz').style.display = 'flex'; sayac();
+  recBas = Date.now(); durakMs = 0; $('kayit').classList.add('rec'); $('duraklat').disabled = false; $('duraklat').textContent = '⏸'; $('durumRoz').style.display = 'flex'; sayac();
 
   // reklam sekansını başlat
   if (reklamVideo.length) { faz = 'reklam'; aktifReklam = -1; sonrakiReklam(); }
@@ -246,19 +273,22 @@ function sonrakiReklam() {
   rv.onended = () => sonrakiReklam();
 }
 function sayac() {
-  if (rec && rec.state === 'recording') { const s = Math.floor((Date.now() - recBas) / 1000); $('durumYazi').textContent = (faz === 'reklam' ? 'REKLAM · ' : faz === 'jenerik' ? 'JENERİK · ' : '') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); sayacT = setTimeout(sayac, 300); }
+  if (rec && rec.state === 'recording') { const s = Math.floor((Date.now() - recBas - durakMs) / 1000); $('durumYazi').textContent = (faz === 'reklam' ? 'REKLAM · ' : faz === 'jenerik' ? 'JENERİK · ' : '') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); sayacT = setTimeout(sayac, 300); }
+  else if (rec && rec.state === 'paused') { sayacT = setTimeout(sayac, 300); }
 }
 function bilgi(t) { $('bilgi').textContent = t; }
 
 function jenerikBitir() {
   if (rec && rec.state !== 'inactive') rec.stop();
-  $('kayit').classList.remove('rec'); $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
+  $('kayit').classList.remove('rec'); $('duraklat').disabled = true; $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
   faz = 'bekle'; bilgi('');
 }
 function kayitDur() {
-  // önce jenerik oynat (sesiyle), bitince kaydı durdur
+  if (rec && rec.state === 'paused') { try { rec.resume(); } catch (e) {} }
+  // jeneriğe geçerken mikrofonu kes → sadece jenerik müziği kaydedilsin (konuşma girmesin)
+  try { micNode && micNode.disconnect(); } catch (e) {}
   reklamVideo.forEach(rv => { try { rv.pause(); } catch (e) {} });
-  faz = 'jenerik'; bilgi('Jenerik…');
+  faz = 'jenerik'; bilgi('Jenerik…'); $('duraklat').disabled = true;
   try { jenVideo.currentTime = 0; } catch (e) {}
   jenVideo.play().catch(() => {});
   jenVideo.onended = jenerikBitir;
@@ -270,6 +300,17 @@ $('baslaBtn').onclick = kameraBaslat;
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; kameraBaslat(); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamlariGetir(); };
+$('genisBtn').onclick = () => { genis = !genis; $('genisBtn').classList.toggle('kapali', !genis); $('genisBtn').textContent = genis ? '1×' : '0.5×'; kameraBaslat(); };
+$('duraklat').onclick = () => {
+  if (!rec || rec.state === 'inactive' || faz === 'jenerik') return;
+  if (rec.state === 'recording') {
+    rec.pause(); durakBas = Date.now(); $('duraklat').textContent = '▶'; $('durumRoz').style.opacity = '.5';
+    if (faz === 'reklam' && reklamVideo[aktifReklam]) { try { reklamVideo[aktifReklam].pause(); } catch (e) {} }
+  } else if (rec.state === 'paused') {
+    rec.resume(); durakMs += Date.now() - durakBas; $('duraklat').textContent = '⏸'; $('durumRoz').style.opacity = '1';
+    if (faz === 'reklam' && reklamVideo[aktifReklam]) { try { reklamVideo[aktifReklam].play().catch(() => {}); } catch (e) {} }
+  }
+};
 $('yeniden').onclick = () => { kameraBaslat(); };
 kilavuzKonum();
 </script>

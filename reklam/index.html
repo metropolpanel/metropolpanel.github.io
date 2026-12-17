@@ -48,14 +48,10 @@ button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background
 
 <div id="panel" class="gizle">
   <div class="kart">
-    <label>Yeni reklam yükle</label>
-    <input type="file" id="dosya" accept="video/*">
-    <input id="firma" placeholder="Firma adı">
-    <div class="sat">
-      <input id="kategori" placeholder="Kategori (örn. kuyumcu)">
-      <label class="chk"><input type="checkbox" id="reklamveren"> Reklamveren</label>
-    </div>
-    <button class="bg" id="yukle">Buluta yükle</button>
+    <label>Reklam ekle · toplu veya tek</label>
+    <div class="m" style="margin-bottom:10px">Dosyaları seç, firma adı dosya adından alınır. Birden fazla seçebilirsin.</div>
+    <input type="file" id="dosya" accept="video/*" multiple>
+    <button class="bg" id="yukle" style="margin-top:4px">Seçilenleri buluta ekle</button>
     <div class="hata" id="durum"></div>
   </div>
 
@@ -90,21 +86,27 @@ async function listele() {
 
 function videoSure(file) { return new Promise((res) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { res(Math.round(v.duration) || null); URL.revokeObjectURL(v.src); }; v.onerror = () => res(null); v.src = URL.createObjectURL(file); }); }
 
+function firmaAdi(dosya) { return dosya.replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function kategoriTahmin(ad) { const a = ad.toLocaleLowerCase('tr'); if (/kuyum|altın|altin|gold/.test(a)) return 'kuyumcu'; if (/enerji|solar|güneş|gunes/.test(a)) return 'enerji'; if (/sigorta/.test(a)) return 'sigorta'; return null; }
 $('yukle').onclick = async () => {
-  const f = $('dosya').files[0];
-  if (!f) { $('durum').textContent = 'Önce bir video seç.'; return; }
-  $('yukle').disabled = true; $('durum').textContent = 'Yükleniyor…';
-  try {
-    const yol = Date.now() + '_' + f.name.replace(/[^\w.\-]+/g, '_');
-    const up = await sb.storage.from('reklam').upload(yol, f, { upsert: false, contentType: f.type || 'video/mp4' });
-    if (up.error) throw up.error;
-    const url = sb.storage.from('reklam').getPublicUrl(yol).data.publicUrl;
-    const sure = await videoSure(f);
-    const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: $('firma').value.trim() || null, kategori: $('kategori').value.trim().toLocaleLowerCase('tr') || null, reklamveren: $('reklamveren').checked, sure });
-    if (ins.error) throw ins.error;
-    $('dosya').value = ''; $('firma').value = ''; $('kategori').value = ''; $('reklamveren').checked = false;
-    $('durum').textContent = '✅ Yüklendi.'; listele();
-  } catch (e) { $('durum').textContent = 'Hata: ' + (e.message || e); }
+  const fs = Array.from($('dosya').files);
+  if (!fs.length) { $('durum').textContent = 'Önce dosya seç.'; return; }
+  $('yukle').disabled = true;
+  let ok = 0, hata = 0;
+  for (let i = 0; i < fs.length; i++) {
+    const f = fs[i]; $('durum').textContent = `Yükleniyor… ${i + 1}/${fs.length} · ${f.name}`;
+    try {
+      const yol = Date.now() + '_' + i + '_' + f.name.replace(/[^\w.\-]+/g, '_');
+      const up = await sb.storage.from('reklam').upload(yol, f, { upsert: false, contentType: f.type || 'video/mp4' });
+      if (up.error) throw up.error;
+      const url = sb.storage.from('reklam').getPublicUrl(yol).data.publicUrl;
+      const sure = await videoSure(f); const fa = firmaAdi(f.name);
+      const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: fa, kategori: kategoriTahmin(f.name), reklamveren: false, sure });
+      if (ins.error) throw ins.error; ok++;
+    } catch (e) { hata++; }
+  }
+  $('dosya').value = '';
+  $('durum').textContent = `✅ ${ok} eklendi${hata ? ' · ' + hata + ' hata' : ''}.`; listele();
   $('yukle').disabled = false;
 };
 window.sil = async (id, yol) => { if (!confirm('Reklam silinsin mi?')) return; try { await sb.storage.from('reklam').remove([yol]); } catch (e) {} await sb.from('reklam_bulut').delete().eq('id', id); listele(); };
