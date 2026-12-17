@@ -50,6 +50,7 @@ video{display:none}
 </div>
 
 <div class="ust">
+  <a class="ikbtn" id="geriBtn" href="../" title="Panele dön" style="text-decoration:none">←</a>
   <div class="alan">
     <input id="isim" placeholder="İsim soyisim" maxlength="40">
     <input id="unvan" placeholder="Ünvan" maxlength="60">
@@ -76,6 +77,7 @@ video{display:none}
   <h1>TELEFONLA ÇEK</h1>
   <p>Çek → reklamlar bantta otomatik, logo + KJ yerinde, sonda jenerik. Montaj beklemeden hazır Reels çıkar.</p>
   <button id="baslaBtn">Kamerayı başlat</button>
+  <a href="../" style="color:rgba(255,255,255,.6);font-size:14px;text-decoration:none">← Panele dön</a>
   <div id="hata"></div>
   <p style="font-size:12px;opacity:.6">iPhone'da ana ekrandan açılmıyorsa Safari'de aç.</p>
 </div>
@@ -86,6 +88,7 @@ video{display:none}
     <button id="yeniden">↺ Yeniden çek</button>
     <a id="indir" class="kaydet" download="metropol-reels.mp4">⬇ Kaydet / Paylaş</a>
   </div>
+  <a href="../" style="color:rgba(255,255,255,.6);font-size:14px;text-decoration:none;margin-top:4px">← Panele dön</a>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -174,15 +177,9 @@ function ciz() {
   konumCiz();
   // alt: reklam fazında bant reklamı, değilse KJ
   if (faz === 'reklam' && aktifReklam >= 0 && reklamVideo[aktifReklam]) {
-    const rv = reklamVideo[aktifReklam], bandY = 1360, bandH = 400;
-    cx.fillStyle = '#000'; cx.fillRect(0, bandY, W, bandH);
-    if (rv.videoWidth) {
-      const kv = rv.videoWidth / rv.videoHeight; let rx, ry, rw, rh2;
-      if (kv > (W / bandH)) { rh2 = rv.videoHeight; rw = rv.videoHeight * (W / bandH); rx = (rv.videoWidth - rw) / 2; ry = 0; }
-      else { rw = rv.videoWidth; rh2 = rv.videoWidth * bandH / W; rx = 0; ry = (rv.videoHeight - rh2) / 2; }
-      cx.drawImage(rv, rx, ry, rw, rh2, 0, bandY, W, bandH);
-    }
-    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = 'bold 20px system-ui'; cx.textBaseline = 'top'; cx.fillText('REKLAM ' + (aktifReklam + 1) + '/' + reklamlar.length, 24, bandY + 12);
+    const rv = reklamVideo[aktifReklam], a = reklamlar[aktifReklam] || {};
+    // reklamı kendi konumunda, tam boyutunda çiz — band dışı görüntü kalır, siyahlık yok
+    if (rv.videoWidth) cx.drawImage(rv, a.bx || 0, a.by || 1390, a.bw || 1080, a.bh || 338);
   } else {
     kjCiz();
   }
