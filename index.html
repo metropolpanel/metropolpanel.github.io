@@ -366,6 +366,7 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 .mkK{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(229,72,77,.15);color:#f09595}
 .mkD{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
 .mkX{width:32px;height:32px;padding:0;flex:none;border-radius:10px}
+.mkTk{width:auto;height:30px;padding:0 12px;margin-top:8px;font-size:12px;border-radius:9px}
 #bld,#duy,#bakim{position:fixed;inset:0;z-index:955;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
 #bld.acik,#duy.acik,#bakim.acik{opacity:1;pointer-events:auto}#bakim{background:#070907;z-index:958}
 .dyK{width:100%;max-width:360px;padding:22px;border-radius:20px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
@@ -1624,13 +1625,18 @@ async function duyListeYukle() {
   const P = pr.data || [];
   const O = dok.data || [];
   $('mkDuyListe').innerHTML = (du.data || []).filter(d => d.aktif).map(d => { const kisiler = P.filter(x => x.uid !== benimId && x.uid !== d.gonderen), ok = O.filter(o => o.duyuru_id === d.id), okU = new Set(ok.map(o => o.uid));
-    return `<div class="mkD"><div style="flex:1;min-width:0"><div style="font-size:13.5px">${esc(d.metin)}</div><div class="m" style="font-size:11px;margin-top:3px">${esc(d.gonderen_ad || '')}</div><div class="m" style="font-size:11px;margin-top:4px"><i class="ti ti-checks"></i> ${kisiler.filter(k => okU.has(k.uid)).length}/${kisiler.length} okudu${kisiler.length ? ' · ' + kisiler.map(k => `<span style="color:${okU.has(k.uid) ? '#7bd88f' : '#8a948c'}">${esc((k.ad || k.eposta).split(' ')[0])}</span>`).join(', ') : ''}</div></div>
+    return `<div class="mkD"><div style="flex:1;min-width:0"><div style="font-size:13.5px">${esc(d.metin)}</div><div class="m" style="font-size:11px;margin-top:3px">${esc(d.gonderen_ad || '')}</div><div class="m" style="font-size:11px;margin-top:4px"><i class="ti ti-checks"></i> ${kisiler.filter(k => okU.has(k.uid)).length}/${kisiler.length} okudu${kisiler.length ? ' · ' + kisiler.map(k => `<span style="color:${okU.has(k.uid) ? '#7bd88f' : '#8a948c'}">${esc((k.ad || k.eposta).split(' ')[0])}</span>`).join(', ') : ''}</div>
+      ${kisiler.some(k => !okU.has(k.uid)) ? `<button class="mkTk" id="dyTk${d.id}" onclick="duyTekrar(${d.id})"><i class="ti ti-bell-ringing"></i> Okumayanlara tekrar gönder</button><div class="m" id="dyTkB${d.id}" style="font-size:11px;margin-top:4px"></div>` : ''}</div>
       <button class="mkX" onclick="duyKaldir(${d.id})" aria-label="Kaldır"><i class="ti ti-x"></i></button></div>`; }).join('');
 }
 $('mkDuyGonder').onclick = async () => { const m = $('mkDuy').value.trim(); if (!m) return; const { error } = await sb.from('duyuru').insert({ metin: m }); if (error) return alert('Gönderilemedi: ' + error.message);
   $('mkDuy').value = ''; bildirGonder('Duyuru', m, 'duyuru').then(r => $('mkDuyBilgi').textContent = r && r.kisiler ? `Bildirim ${r.kisiler} kişinin telefonuna gitti.` : 'Henüz kimse bildirimleri açmamış; duyuru panelde görünecek.').catch(e => $('mkDuyBilgi').textContent = 'Bildirim gitmedi: ' + e.message);
   await sb.from('duyuru_okundu').insert({ duyuru_id: (await sb.from('duyuru').select('id').order('id', { ascending: false }).limit(1))
 .data[0].id }); duyListeYukle(); };
+window.duyTekrar = async id => { const b = $('dyTk' + id), bl = $('dyTkB' + id); b.disabled = true; bl.textContent = 'Gönderiliyor…';
+  try { const r = await sb.functions.invoke('bildir', { body: { tur: 'duyuru_tekrar', duyuru_id: id } }); if (r.error) { let m = r.error.message; try { m = (await r.error.context.json()).hata || m; } catch {} throw new Error(m); }
+    const d = r.data || {}; bl.textContent = !d.okumayan ? 'Herkes okumuş.' : d.kisiler ? `Bildirim okumayan ${d.kisiler} kişiye tekrar gitti.` + (d.okumayan > d.kisiler ? ` ${d.okumayan - d.kisiler} kişinin bildirimi kapalı.` : '') : 'Okumayanların bildirimleri kapalı; panelde görecekler.'; }
+  catch (e) { bl.textContent = 'Gönderilemedi: ' + e.message; } setTimeout(() => { if (b) b.disabled = false; }, 30000); };
 window.duyKaldir = async id => { if (!confirm('Duyuru kaldırılsın mı?')) return; await sb.from('duyuru').update({ aktif: false }).eq('id', id); duyListeYukle(); };
 $('mkBakim').onclick = async () => { const ac = !(window._bakim || {}).acik; if (!confirm(ac ? 'Bakım modu açılsın mı? Personel paneli kullanamaz.' : 'Bakım modu kapatılsın mı?')) return;
   await sb.from('ayar').upsert({ anahtar: 'bakim', deger: { acik: ac, mesaj: $('mkBakMesaj').value.trim() || 'Panel güncelleniyor, birazdan dönün.' }, guncelleme: new Date().toISOString() }); ayarKontrol(); };
