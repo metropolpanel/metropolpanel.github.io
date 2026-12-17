@@ -377,6 +377,22 @@ body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + e
 body.olarakgor #ogBant{display:flex}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
 body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
+#szn{position:fixed;inset:0;z-index:956;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+#szn.acik{opacity:1;pointer-events:auto}
+.szK{position:relative;width:100%;max-width:380px;max-height:86vh;overflow:auto;padding:22px;border-radius:20px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9);transform:translateY(12px);transition:transform .35s}
+#szn.acik .szK{transform:none}
+.szX{position:absolute;top:14px;right:14px;width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.szB{font-size:20px;font-weight:700;margin:2px 0 4px}.szA{font-size:13px;color:#7d877f;margin-bottom:16px}
+.szL{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.szS{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.szS.ben{border-color:rgba(123,216,143,.45);background:rgba(34,164,71,.08)}
+.szI{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(34,164,71,.12);color:#7bd88f}
+.szS.bag .szI{background:rgba(240,180,80,.12);color:#e9b45a}
+.szT{min-width:0;flex:1}.szT b{display:block;font-size:14.5px}.szT span{display:block;font-size:12.5px;color:#9aa39d;line-height:1.4}
+.szKim{flex:none;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;max-width:42%;text-align:right}
+.szAv{flex:none;width:26px;height:26px;border-radius:50%;background:#1d2a20 center/cover;color:#7bd88f;font-size:10.5px;display:flex;align-items:center;justify-content:center}
+.szSen{font-size:10px;letter-spacing:.1em;color:#7bd88f;font-weight:700}
+body.acik .szK{background:#fff;border-color:#e3e6e3}body.acik .szS{background:#f7f8f7;border-color:#e6e8e6}body.acik .szS.ben{background:#eef8f1;border-color:#b6e0c2}body.acik .szA,body.acik .szT span{color:#6b6b6b}body.acik .szAv{background:#e8f6ec;color:#167a34}
 #sbBtn{position:fixed;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:300;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#e9efe9;background:rgba(22,28,24,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px -8px rgba(0,0,0,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #sbRoz{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#22a447;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;display:none}
 body.sbVar #sbBtn,body.olarakgor #sbBtn{display:none}
@@ -675,6 +691,8 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="m" id="mkBakDurum" style="margin-top:6px">Kapalı · personel paneli normal kullanıyor</div>
     <div class="m adim" style="margin-top:16px">Personel gözüyle gör</div>
     <div class="row"><select id="mkGor" style="margin:0"></select><button id="mkGorBtn" style="flex:0 0 auto;width:auto;padding:0 16px"><i class="ti ti-eye"></i> Gör</button></div>
+    <div class="m adim" style="margin-top:16px">Sezon ligi</div>
+    <button id="mkSezon"><i class="ti ti-trophy"></i> Bu ayın gidişatını gör</button>
   </div>
   <div class="cd yon">
     <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-users" style="color:#22a447"></i> Üye yönetimi</div>
@@ -716,6 +734,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </div></div>
 <div id="bld"><div class="dyK"><div class="dyU"><i class="ti ti-bell"></i> Bildirimler</div><div class="dyM" id="bldM" style="font-size:15.5px">Duyurular telefonunun üstüne bildirim olarak gelsin mi?</div><div class="g2" style="margin-top:14px"><button id="bldSonra">Sonra</button><button class="bg" id="bldAc">Bildirimleri aç</button></div></div></div>
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
+<div id="szn" role="dialog" aria-modal="true" aria-labelledby="szB"><div class="szK"><button class="szX" id="szX" aria-label="Kapat"><i class="ti ti-x"></i></button><div class="dyU"><i class="ti ti-trophy"></i> Sezon ligi</div><div class="szB" id="szB">Ayın ünvanları</div><div class="szA" id="szA"></div><div class="szL" id="szL"></div><button class="bg" id="szKapat">Kapat</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
 <button id="ogCik2"><i class="ti ti-arrow-back-up"></i> Personel gözünden çık</button>
@@ -1037,7 +1056,7 @@ function baslat() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') kullanimYukle(); }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle();
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(sezonKontrol, 2500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
@@ -1584,6 +1603,37 @@ function kullanimCiz() {
   $('kgListe').innerHTML = L.length ? L.map(x => `<div class="kgS"><div class="kgUst"><b>${esc(x.ad || 'Üye')}</b><span>${sure(x.dakika)}</span></div><div class="kgBar"><i style="width:${x.dakika / mxK * 100}%"></i></div><div class="m" style="font-size:11.5px">${saat(x.ilk)} – ${saat(x.son)} · ${x.giris} giriş</div></div>`).join('') : '<div class="m" style="padding:8px 0">Bu gün panele giren olmadı.</div>';
 }
 window.kgSec = g => { kgSecili = g; kullanimCiz(); };
+
+// ===== Sezon ligi: her ay başında geçen ayın ünvanları =====
+let sznAy = null, sznKaydet = false;
+function sznAyAd(ay) { return new Date(ay + 'T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); }
+async function sezonKontrol() {
+  if (olarakGor || !benimId) return;
+  const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  const ay = d.toLocaleDateString('sv-SE').slice(0, 7) + '-01';
+  const g = await sb.from('unvan_gorulme').select('ay').eq('uid', benimId).eq('ay', ay).maybeSingle(); if (g.data) return;
+  const { data } = await sb.rpc('sezon_unvan', { p_ay: ay }); if (!data || !data.length) return;
+  sezonGoster(data, ay, true, `${sznAyAd(ay)} sezonu kapandı. İşte ayın ünvanları:`);
+}
+function sezonGoster(L, ay, kaydet, alt) {
+  sznAy = ay; sznKaydet = kaydet;
+  $('szB').textContent = sznAyAd(ay).replace(/^./, c => c.toLocaleUpperCase('tr')) + ' ünvanları'; $('szA').textContent = alt;
+  const harf = a => (a || '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toLocaleUpperCase('tr');
+  const sirali = [...L].sort((a, b) => (b.uid === benimId) - (a.uid === benimId) || a.sira - b.sira);
+  $('szL').innerHTML = sirali.map(x => `<div class="szS ${x.uid === benimId ? 'ben' : ''} ${x.sira === 1 ? 'bag' : ''}"><div class="szI"><i class="ti ${esc(x.ikon)}"></i></div><div class="szT"><b>${esc(x.unvan)}</b><span>${esc(x.aciklama)}</span></div><div class="szKim">${x.uid === benimId ? '<span class="szSen">SEN</span>' : esc((x.ad || '').split(' ')[0])}<span class="szAv" style="${x.foto ? `background-image:url(&quot;${esc(x.foto)}&quot;)` : ''}">${x.foto ? '' : esc(harf(x.ad))}</span></div></div>`).join('');
+  const ac = () => ($('acilis') || $('hosg').classList.contains('acik') || $('duy').classList.contains('acik')) ? setTimeout(ac, 500) : $('szn').classList.add('acik');
+  ac();
+}
+async function sezonKapat() { $('szn').classList.remove('acik'); if (sznKaydet && sznAy) { sznKaydet = false; try { await sb.from('unvan_gorulme').insert({ ay: sznAy }); } catch {} } }
+$('szX').onclick = sezonKapat; $('szKapat').onclick = sezonKapat;
+$('szn').onclick = e => { if (e.target.id === 'szn') sezonKapat(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('szn').classList.contains('acik')) sezonKapat(); });
+$('mkSezon').onclick = async () => {
+  const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })); const ay = d.toLocaleDateString('sv-SE').slice(0, 7) + '-01';
+  const { data } = await sb.rpc('sezon_unvan', { p_ay: ay });
+  if (!data || !data.length) { alert('Bu ay henüz ünvan alan yok.'); return; }
+  sezonGoster(data, ay, false, 'Önizleme · sezon devam ediyor, ay sonunda kesinleşir.');
+};
 
 async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
 const oturumBas = Date.now();
