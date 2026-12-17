@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>Reklam Deposu · Metropol</title>
+<link rel="icon" href="../ikon192.png">
+<style>
+:root{--g:#22a447;--bg:#0b0f0d;--kart:#11161300;--ciz:#1d2a22;--dim:#8a938d;--kirmizi:#e24}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:#e6efe9;min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 30px);max-width:560px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.logo img{width:40px;height:40px;border-radius:9px}
+.logo b{font-size:17px;letter-spacing:.5px}
+.logo span{display:block;font-size:11px;color:var(--dim)}
+.kart{background:#11161a00;border:1px solid var(--ciz);border-radius:16px;padding:18px;margin-bottom:14px;background:#0f1512}
+label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+input,select{width:100%;padding:12px 13px;background:#080c0a;border:1px solid var(--ciz);border-radius:11px;color:#e6efe9;font-size:15px;margin-bottom:12px}
+input[type=file]{padding:10px}
+.sat{display:flex;gap:10px;align-items:center}
+.sat label.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:#e6efe9;text-transform:none;letter-spacing:0;white-space:nowrap;margin:0 0 12px}
+.sat input[type=checkbox]{width:auto;margin:0}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background:#121a16;color:#e6efe9;border-radius:12px;font-size:15px;font-weight:700;padding:13px;width:100%}
+.bg{background:var(--g);border-color:var(--g);color:#042}
+.br{background:#2a1414;border-color:#5a2626;color:#ff9a9a;width:auto;padding:8px 14px;font-size:13px}
+.m{font-size:13px;color:var(--dim)}
+.hata{color:#ff8f8f;font-size:13px;min-height:16px;margin-top:4px}
+.gizle{display:none!important}
+.sira{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--ciz);border-radius:12px;margin-bottom:8px;background:#0f1512}
+.sira .bilgi{min-width:0}.sira b{font-size:14.5px}.sira .m{margin-top:2px}
+.rozet{font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:999px;background:rgba(34,164,71,.14);color:#4fd483;border:1px solid rgba(34,164,71,.3);margin-left:6px}
+.ust{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}
+.ust h2{font-size:15px}
+.cik{width:auto;padding:7px 12px;font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="logo"><img src="../ikon192.png" alt=""><div><b>Reklam Deposu</b><span>Metropol TV · telefon montajı reklamları</span></div></div>
+
+<div id="giris" class="kart gizle">
+  <label>Yetkili girişi</label>
+  <input id="eposta" type="email" placeholder="E-posta" autocomplete="username">
+  <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password">
+  <button class="bg" id="girisBtn">Giriş yap</button>
+  <div class="hata" id="girisHata"></div>
+</div>
+
+<div id="panel" class="gizle">
+  <div class="kart">
+    <label>Yeni reklam yükle</label>
+    <input type="file" id="dosya" accept="video/*">
+    <input id="firma" placeholder="Firma adı">
+    <div class="sat">
+      <input id="kategori" placeholder="Kategori (örn. kuyumcu)">
+      <label class="chk"><input type="checkbox" id="reklamveren"> Reklamveren</label>
+    </div>
+    <button class="bg" id="yukle">Buluta yükle</button>
+    <div class="hata" id="durum"></div>
+  </div>
+
+  <div class="ust"><h2>Yüklü reklamlar</h2><span class="m" id="adet"></span></div>
+  <div id="liste"></div>
+</div>
+
+<div id="bekle" class="kart"><div class="m" style="text-align:center;padding:20px">Bağlanıyor…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
+const $ = id => document.getElementById(id);
+const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const goster = id => ['giris', 'panel', 'bekle'].forEach(x => $(x).classList.toggle('gizle', x !== id));
+
+async function basla() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { goster('giris'); return; }
+  const u = data.session.user;
+  const [{ data: y }, { data: p }, { data: s }] = await Promise.all([
+    sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle(),
+    sb.from('personel').select('uid').eq('uid', u.id).maybeSingle(),
+    sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle()]);
+  if (!y && !p && !s) { $('girisHata').textContent = 'Bu hesabın yetkisi yok.'; await sb.auth.signOut(); goster('giris'); return; }
+  goster('panel'); listele();
+  sb.channel('reklam-depo').on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, listele).subscribe();
+}
+
+async function listele() {
+  const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
+  $('adet').textContent = (data || []).length + ' reklam';
+  $('liste').innerHTML = (data || []).map(a => `<div class="sira"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+}
+
+function videoSure(file) { return new Promise((res) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { res(Math.round(v.duration) || null); URL.revokeObjectURL(v.src); }; v.onerror = () => res(null); v.src = URL.createObjectURL(file); }); }
+
+$('yukle').onclick = async () => {
+  const f = $('dosya').files[0];
+  if (!f) { $('durum').textContent = 'Önce bir video seç.'; return; }
+  $('yukle').disabled = true; $('durum').textContent = 'Yükleniyor…';
+  try {
+    const yol = Date.now() + '_' + f.name.replace(/[^\w.\-]+/g, '_');
+    const up = await sb.storage.from('reklam').upload(yol, f, { upsert: false, contentType: f.type || 'video/mp4' });
+    if (up.error) throw up.error;
+    const url = sb.storage.from('reklam').getPublicUrl(yol).data.publicUrl;
+    const sure = await videoSure(f);
+    const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: $('firma').value.trim() || null, kategori: $('kategori').value.trim().toLocaleLowerCase('tr') || null, reklamveren: $('reklamveren').checked, sure });
+    if (ins.error) throw ins.error;
+    $('dosya').value = ''; $('firma').value = ''; $('kategori').value = ''; $('reklamveren').checked = false;
+    $('durum').textContent = '✅ Yüklendi.'; listele();
+  } catch (e) { $('durum').textContent = 'Hata: ' + (e.message || e); }
+  $('yukle').disabled = false;
+};
+window.sil = async (id, yol) => { if (!confirm('Reklam silinsin mi?')) return; try { await sb.storage.from('reklam').remove([yol]); } catch (e) {} await sb.from('reklam_bulut').delete().eq('id', id); listele(); };
+
+$('girisBtn').onclick = async () => {
+  $('girisHata').textContent = ''; $('girisBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value });
+  $('girisBtn').disabled = false;
+  if (error) { $('girisHata').textContent = 'Giriş başarısız.'; return; }
+  goster('bekle'); basla();
+};
+$('sifre').addEventListener('keydown', e => { if (e.key === 'Enter') $('girisBtn').click(); });
+basla();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+</script>
+</body>
+</html>

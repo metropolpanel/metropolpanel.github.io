@@ -670,16 +670,6 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="m" style="margin-bottom:10px">Sahada PC yokken: çek → logo + KJ yerinde, reklamlar bantta otomatik, sonda jenerik. Montaj beklemeden hazır çıkar.</div>
     <a class="lGonder" href="kamera/" style="display:block;text-align:center;text-decoration:none"><i class="ti ti-camera"></i> Kamerayı aç</a>
   </div>
-  <div class="cd">
-    <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-ad-2" style="color:#22a447"></i> Bulut reklamları</div>
-    <div class="m" style="margin-bottom:10px">Telefonla çekimde bantta otomatik eklenir. Buraya yüklediklerin ortak sıraya girer.</div>
-    <input type="file" id="rbDosya" accept="video/*">
-    <input id="rbFirma" placeholder="Firma adı" style="margin-top:8px">
-    <div class="row" style="margin-top:8px"><input id="rbKategori" placeholder="Kategori (örn. kuyumcu)"><label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;flex:0 0 auto"><input type="checkbox" id="rbReklamveren" style="width:auto"> Reklamveren</label></div>
-    <button class="bg" id="rbYukle" style="margin-top:8px">Buluta yükle</button>
-    <div class="m" id="rbDurum" style="margin-top:6px"></div>
-    <div id="rbListe" style="margin-top:10px"></div>
-  </div>
 </div>
 
 <div class="pg" id="p-ayar">
@@ -1092,13 +1082,12 @@ window.rolVer = async (uid, r) => {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } else veriYukle(); ekranYukle(); reklamBulutYukle();
+  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); } else veriYukle(); ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'olay' }, olaylariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ekran' }, () => { ekranYukle(); kapakYukle(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, reklamBulutYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri' }, veriYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); duyListeYukle(); })
@@ -1684,33 +1673,6 @@ async function sezonKapat() { $('szn').classList.remove('acik'); if (sznKaydet &
 $('szX').onclick = sezonKapat; $('szKapat').onclick = sezonKapat;
 $('szn').onclick = e => { if (e.target.id === 'szn') sezonKapat(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('szn').classList.contains('acik')) sezonKapat(); });
-function videoSure(file) { return new Promise((res, rej) => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { res(Math.round(v.duration) || null); URL.revokeObjectURL(v.src); }; v.onerror = () => rej(); v.src = URL.createObjectURL(file); }); }
-async function reklamBulutYukle() {
-  if (!$('rbListe')) return;
-  const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
-  $('rbListe').innerHTML = (data || []).map(a => `<div class="cd" style="display:flex;justify-content:space-between;gap:10px;align-items:center">
-    <div style="min-width:0"><b>${esc(a.firma || a.dosya)}</b><div class="m">${esc(a.kategori || '—')}${a.reklamveren ? ' · reklamveren' : ''}${a.sure ? ' · ' + a.sure + 'sn' : ''}</div></div>
-    <div style="display:flex;gap:6px;flex:0 0 auto"><a class="b" href="${esc(a.url)}" target="_blank" style="text-decoration:none">Oynat</a><button class="br" onclick="reklamBulutSil(${a.id},'${esc(a.yol)}')">Sil</button></div>
-  </div>`).join('') || '<div class="cd m">Henüz bulut reklamı yok.</div>';
-}
-$('rbYukle').onclick = async () => {
-  const f = $('rbDosya').files[0];
-  if (!f) { $('rbDurum').textContent = 'Önce bir video seç.'; return; }
-  $('rbYukle').disabled = true; $('rbDurum').textContent = 'Yükleniyor…';
-  try {
-    const yol = Date.now() + '_' + f.name.replace(/[^\w.\-]+/g, '_');
-    const up = await sb.storage.from('reklam').upload(yol, f, { upsert: false, contentType: f.type || 'video/mp4' });
-    if (up.error) throw up.error;
-    const url = sb.storage.from('reklam').getPublicUrl(yol).data.publicUrl;
-    let sure = null; try { sure = await videoSure(f); } catch (e) {}
-    const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: $('rbFirma').value.trim() || null, kategori: $('rbKategori').value.trim().toLocaleLowerCase('tr') || null, reklamveren: $('rbReklamveren').checked, sure });
-    if (ins.error) throw ins.error;
-    $('rbDosya').value = ''; $('rbFirma').value = ''; $('rbKategori').value = ''; $('rbReklamveren').checked = false;
-    $('rbDurum').textContent = '✅ Yüklendi.'; reklamBulutYukle();
-  } catch (e) { $('rbDurum').textContent = 'Hata: ' + (e.message || e); }
-  $('rbYukle').disabled = false;
-};
-window.reklamBulutSil = async (id, yol) => { if (!confirm('Reklam silinsin mi?')) return; try { await sb.storage.from('reklam').remove([yol]); } catch (e) {} await sb.from('reklam_bulut').delete().eq('id', id); reklamBulutYukle(); };
 $('komutTemizle').onclick = async () => {
   if (!confirm('Tüm komut kayıtları listeden silinsin mi? (Bekleyen/takılı kalanlar dahil)')) return;
   $('komutTemizle').disabled = true;
