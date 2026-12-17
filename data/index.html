@@ -208,6 +208,7 @@ $('testBtn').onclick = async () => {
   } else {
     alert('Önizleme kapatıldı. Cihazlarındaki kilit ekranı kalktı.');
   }
+  $('testBtn').disabled = false;
   durumYukle();
 };
 
