@@ -1783,10 +1783,7 @@ oturum();
     const ty = setInterval(() => { i++; T.innerHTML = sat.slice(0, L).map(x => '<div class="k">' + x + '</div>').join('') + '<div>' + sat[L].slice(0, i) + '<span class="imzC"></span></div>'; if (i >= sat[L].length) { L++; i = 0; if (L >= sat.length) clearInterval(ty); } }, 40);
     let p = 0; B.style.width = '0';
     const pb = setInterval(() => { p += 2; B.style.width = p + '%'; if (p >= 100) { clearInterval(pb); clearInterval(ty); clearInterval(r);
-      const ua = navigator.userAgent, slug = LI.split('/in/')[1];
-      if (/Android/i.test(ua)) location.href = 'intent://www.linkedin.com/in/' + slug + '#Intent;scheme=https;package=com.linkedin.android;S.browser_fallback_url=' + encodeURIComponent(LI) + ';end';
-      else if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { location.href = 'linkedin://in/' + slug; setTimeout(() => { if (!document.hidden) { const w = window.open(LI, '_blank'); if (!w) location.href = LI; } }, 1200); }
-      else { const w = window.open(LI, '_blank'); if (!w) location.href = LI; } setTimeout(() => { g.classList.remove('on'); T.innerHTML = ''; gx.clearRect(0, 0, gc.width, gc.height); }, 800); } }, 50); };
+      const w = window.open(LI, '_blank'); if (!w) location.href = LI; setTimeout(() => { g.classList.remove('on'); T.innerHTML = ''; gx.clearRect(0, 0, gc.width, gc.height); }, 800); } }, 50); };
 })();
 </script>
 </body>
