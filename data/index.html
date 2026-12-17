@@ -145,6 +145,7 @@ async function basla(){
   goster('panel');
   ciz(); durumYukle();
   sb.channel('data-kilit').on('postgres_changes', { event:'*', schema:'public', table:'ayar' }, durumYukle).subscribe();
+  setInterval(() => { if (!document.hidden) durumYukle(); }, 4000);
 }
 
 function ciz(){

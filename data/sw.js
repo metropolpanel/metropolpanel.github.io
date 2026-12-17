@@ -1,4 +1,4 @@
-const K = 'data-v3';
+const K = 'data-v4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'ikon192.png', 'ikon512.png', 'manifest.json']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(a => Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))))));
 self.addEventListener('fetch', e => {
