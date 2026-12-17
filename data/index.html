@@ -17,9 +17,9 @@
 html,body{margin:0;background:var(--bg);color:#d6e8dd;font-family:'SFMono-Regular',ui-monospace,'Liberation Mono',Menlo,Consolas,monospace;min-height:100%}
 body{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:460px;margin:0 auto;position:relative;overflow-x:hidden}
 #mx{position:fixed;inset:0;z-index:0;opacity:.11;pointer-events:none;transition:opacity .5s}
-body.girisEkrani #mx{opacity:.2}
+body.akisVar #mx{opacity:.18}
 #kodBg{position:fixed;inset:0;z-index:0;margin:0;padding:16px;color:#1c8a52;font:12px/1.55 ui-monospace,'Liberation Mono',monospace;white-space:pre;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .6s;text-shadow:0 0 6px rgba(34,255,136,.22)}
-body.girisEkrani #kodBg{opacity:.45}
+body.akisVar #kodBg{opacity:.4}
 #kodBg .ak{display:block;animation:kay 34s linear infinite;will-change:transform}
 @keyframes kay{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media (prefers-reduced-motion: reduce){#kodBg .ak{animation:none}}
@@ -41,11 +41,16 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 .hata{color:var(--kirmizi);font-size:13px;min-height:18px;margin-top:2px}
 .gizle{display:none!important}
 /* durum */
-.durumBox{text-align:center;padding:26px 20px}
-.halka{width:118px;height:118px;border-radius:50%;margin:4px auto 16px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative;border:2px solid var(--g);color:var(--g);box-shadow:0 0 30px -6px rgba(34,255,136,.5),inset 0 0 24px -10px rgba(34,255,136,.5)}
-.durumBox.kilitli .halka{border-color:var(--kirmizi);color:var(--kirmizi);box-shadow:0 0 34px -6px rgba(255,77,77,.55),inset 0 0 24px -10px rgba(255,77,77,.5)}
-.halka::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(34,255,136,.18)}
-.durumBox.kilitli .halka::after{border-color:rgba(255,77,77,.22)}
+.durumBox{text-align:center;padding:28px 20px 22px}
+#anaBtn{width:188px;height:188px;border-radius:50%;margin:0 auto 18px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;font-weight:800;font-size:20px;letter-spacing:1.5px;color:#fff;position:relative;background:radial-gradient(circle at 50% 34%,#ff7a7a,#cf1c1c 72%);box-shadow:0 0 0 2px rgba(255,90,90,.4),0 0 48px -4px rgba(255,55,55,.6),inset 0 -10px 22px rgba(0,0,0,.4),inset 0 7px 16px rgba(255,255,255,.3);transition:transform .1s,box-shadow .35s,background .35s;animation:nabizK 2.4s ease-in-out infinite}
+#anaBtn:active{transform:scale(.95)}
+#anaBtn:disabled{opacity:.6;animation:none}
+#anaBtn .ikon{font-size:40px;line-height:1}
+#anaBtn::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(255,80,80,.22)}
+#anaBtn.acikDurum{background:radial-gradient(circle at 50% 34%,#5bffa8,#12a85a 72%);color:#042;box-shadow:0 0 0 2px rgba(80,255,160,.4),0 0 48px -4px rgba(34,255,136,.55),inset 0 -10px 22px rgba(0,0,0,.32),inset 0 7px 16px rgba(255,255,255,.3);animation:none}
+#anaBtn.acikDurum::after{border-color:rgba(34,255,136,.22)}
+@keyframes nabizK{0%,100%{box-shadow:0 0 0 2px rgba(255,90,90,.4),0 0 44px -6px rgba(255,55,55,.5),inset 0 -10px 22px rgba(0,0,0,.4),inset 0 7px 16px rgba(255,255,255,.3)}50%{box-shadow:0 0 0 2px rgba(255,90,90,.55),0 0 60px 0 rgba(255,55,55,.75),inset 0 -10px 22px rgba(0,0,0,.4),inset 0 7px 16px rgba(255,255,255,.3)}}
+@media (prefers-reduced-motion: reduce){#anaBtn{animation:none}}
 .bd{font-size:20px;font-weight:700;letter-spacing:1px;color:var(--g)}
 .durumBox.kilitli .bd{color:var(--kirmizi)}
 .ba{font-size:12.5px;color:var(--dim);margin-top:6px;letter-spacing:.5px}
@@ -103,9 +108,10 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
     <div class="ust"><span class="canli"><span class="nokta"></span><span id="kim">bağlı</span></span><button id="cikis">Çıkış</button></div>
 
     <div class="kart durumBox" id="durumBox">
-      <div class="halka" id="halka">◉</div>
+      <button id="anaBtn" aria-label="Sistemi kilitle"><span class="ikon" id="anaIkon">⏻</span><span id="anaMetin">KİLİTLE</span></button>
       <div class="bd" id="bd">SİSTEM AKTİF</div>
       <div class="ba" id="ba">Tüm sistemler çalışıyor</div>
+      <div id="espri">👀 Sakın şu kırmızı butona basma…</div>
     </div>
 
     <div class="kart">
@@ -113,9 +119,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
       <ul class="liste" id="liste"></ul>
     </div>
 
-    <button class="anaBtn kilitleBtn" id="anaBtn">◼ TÜM SİSTEMİ KİLİTLE</button>
-    <div id="espri">👀 Sakın şu kırmızı butona basma…</div>
-    <button id="testBtn" style="margin-top:10px;font-size:14px">🧪 Başka biri gibi dene (sadece senin cihazların)</button>
+    <button id="testBtn" style="font-size:14px">🧪 Başka biri gibi dene (sadece senin cihazların)</button>
     <div class="imza">Yalnızca sen açıp kapatabilirsin.<br><b>TUNAHAN ALPEREN KACAR</b></div>
   </div>
 </div>
@@ -124,7 +128,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 <script>
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
 const $ = id => document.getElementById(id);
-const goster = id => { ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).classList.toggle('gizle', x !== id)); document.body.classList.toggle('girisEkrani', id === 'giris'); };
+const goster = id => { ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).classList.toggle('gizle', x !== id)); document.body.classList.toggle('akisVar', id === 'giris' || id === 'panel'); };
 
 // Giriş ekranı arka planı: sürekli akan kod
 (function(){
@@ -202,13 +206,14 @@ async function durumYukle(){
   $('testBtn').textContent = window._onizleme ? '⏹ Önizlemeyi kaldır' : '🧪 Başka biri gibi dene (sadece senin cihazların)';
   $('testBtn').classList.toggle('testAktif', window._onizleme);
   const b = $('durumBox'); b.classList.toggle('kilitli', kilitli);
-  $('halka').textContent = kilitli ? '⛔' : '◉';
+  $('anaBtn').classList.toggle('acikDurum', kilitli);
+  $('anaIkon').textContent = kilitli ? '▶' : '⏻';
+  $('anaMetin').textContent = kilitli ? 'AÇ' : 'KİLİTLE';
+  $('anaBtn').setAttribute('aria-label', kilitli ? 'Sistemi yeniden aç' : 'Sistemi kilitle');
   $('bd').textContent = kilitli ? 'SİSTEM KİLİTLİ' : 'SİSTEM AKTİF';
   const z = data && data.deger && data.deger.zaman ? new Date(data.deger.zaman).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '';
   $('ba').textContent = kilitli ? ('Pasife alındı' + (z ? ' · ' + z : '') + ' · sadece sana açık') : 'Tüm sistemler çalışıyor';
   document.querySelectorAll('#liste li').forEach(li => { li.classList.toggle('kilitli', kilitli); li.querySelector('.rozet').textContent = kilitli ? 'KİLİTLİ' : 'AKTİF'; });
-  $('anaBtn').className = 'anaBtn ' + (kilitli ? 'bg' : 'kilitleBtn');
-  $('anaBtn').textContent = kilitli ? '▶ SİSTEMİ YENİDEN AÇ' : '◼ TÜM SİSTEMİ KİLİTLE';
   $('espri').textContent = kilitli ? '😏 Eee, bastın işte… açmak da sende.' : '👀 Sakın şu kırmızı butona basma…';
 }
 
