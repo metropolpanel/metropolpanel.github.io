@@ -1,0 +1,16 @@
+{
+  "name": "DATA",
+  "short_name": "DATA",
+  "description": "Metropol sistem ana şalteri",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070a08",
+  "theme_color": "#070a08",
+  "icons": [
+    { "src": "ikon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

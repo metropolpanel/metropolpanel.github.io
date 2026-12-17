@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#070a08">
+<title>DATA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DATA">
+<style>
+:root{--g:#22ff88;--g2:#0e3; --dim:#5f7a68;--bg:#070a08;--kart:#0d120f;--ciz:#17251d;--kirmizi:#ff4d4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:#d6e8dd;font-family:'SFMono-Regular',ui-monospace,'Liberation Mono',Menlo,Consolas,monospace;min-height:100%}
+body{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:460px;margin:0 auto;position:relative;overflow-x:hidden}
+#mx{position:fixed;inset:0;z-index:0;opacity:.11;pointer-events:none}
+.wrap{position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo img{width:46px;height:46px;border-radius:11px}
+.logo b{font-size:25px;letter-spacing:5px;color:var(--g);text-shadow:0 0 14px rgba(34,255,136,.45)}
+.logo span{display:block;font-size:10.5px;letter-spacing:2px;color:var(--dim);margin-top:2px}
+.kart{background:var(--kart);border:1px solid var(--ciz);border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+input{width:100%;padding:13px 14px;background:#060908;border:1px solid var(--ciz);border-radius:11px;color:#d6e8dd;font-family:inherit;font-size:15px;margin-bottom:14px}
+input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(34,255,136,.12)}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background:#0f1613;color:#d6e8dd;border-radius:12px;font-size:15px;font-weight:700;padding:13px;width:100%;transition:transform .08s,opacity .2s}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}
+.bg{background:var(--g);border-color:var(--g);color:#042}
+.giris b{display:block;font-size:17px;color:#d6e8dd;margin-bottom:4px;letter-spacing:1px}
+.prompt{font-size:12px;color:var(--dim);margin-bottom:16px;line-height:1.5}
+.prompt::before{content:"> ";color:var(--g)}
+.hata{color:var(--kirmizi);font-size:13px;min-height:18px;margin-top:2px}
+.gizle{display:none!important}
+/* durum */
+.durumBox{text-align:center;padding:26px 20px}
+.halka{width:118px;height:118px;border-radius:50%;margin:4px auto 16px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative;border:2px solid var(--g);color:var(--g);box-shadow:0 0 30px -6px rgba(34,255,136,.5),inset 0 0 24px -10px rgba(34,255,136,.5)}
+.durumBox.kilitli .halka{border-color:var(--kirmizi);color:var(--kirmizi);box-shadow:0 0 34px -6px rgba(255,77,77,.55),inset 0 0 24px -10px rgba(255,77,77,.5)}
+.halka::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(34,255,136,.18)}
+.durumBox.kilitli .halka::after{border-color:rgba(255,77,77,.22)}
+.bd{font-size:20px;font-weight:700;letter-spacing:1px;color:var(--g)}
+.durumBox.kilitli .bd{color:var(--kirmizi)}
+.ba{font-size:12.5px;color:var(--dim);margin-top:6px;letter-spacing:.5px}
+.liste{list-style:none;padding:0;margin:0}
+.liste li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--ciz);font-size:13.5px}
+.liste li:last-child{border-bottom:0}
+.liste .ad{color:#cfe0d6;display:flex;gap:9px;align-items:center}
+.liste .ad i{font-style:normal;color:var(--dim);width:16px;text-align:center}
+.rozet{font-size:10.5px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:999px;background:rgba(34,255,136,.12);color:var(--g);border:1px solid rgba(34,255,136,.3);white-space:nowrap}
+.kilitli .rozet{background:rgba(255,77,77,.12);color:var(--kirmizi);border-color:rgba(255,77,77,.3)}
+.anaBtn{padding:17px;font-size:16px;letter-spacing:1px;margin-top:4px}
+.kilitleBtn{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+.imza{text-align:center;font-size:11px;color:var(--dim);margin:16px 2px 0;line-height:1.6}
+.imza b{color:var(--g);letter-spacing:1px}
+.ust{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.ust button{width:auto;padding:7px 12px;font-size:12px;font-weight:600}
+.canli{display:inline-flex;align-items:center;gap:6px}
+.nokta{width:8px;height:8px;border-radius:50%;background:var(--g);animation:yan 2s infinite}
+@keyframes yan{50%{opacity:.3}}
+.yukleniyor{text-align:center;color:var(--dim);padding:40px;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="mx"></canvas>
+<div class="wrap">
+  <div class="logo"><img src="ikon192.png" alt="DATA"><div><b>DATA</b><span>SİSTEM KONTROL</span></div></div>
+
+  <!-- Giriş -->
+  <div id="giris" class="kart giris gizle">
+    <b>Yetkili girişi</b>
+    <div class="prompt">Bu panel yalnızca sistem sahibine açıktır.</div>
+    <label>E-posta</label>
+    <input id="eposta" type="email" autocomplete="username" inputmode="email" placeholder="ornek@metropol.tv">
+    <label>Şifre</label>
+    <input id="sifre" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="bg" id="girisBtn">Giriş yap</button>
+    <div class="hata" id="girisHata"></div>
+  </div>
+
+  <!-- Yetkisiz -->
+  <div id="yetkisiz" class="kart gizle">
+    <b style="color:var(--kirmizi);font-size:16px;display:block;margin-bottom:6px">Erişim reddedildi</b>
+    <div class="prompt" style="margin-bottom:16px">Bu hesap sistem sahibi değil. DATA paneli yalnızca sahibe açıktır.</div>
+    <button id="cikis2">Çıkış yap</button>
+  </div>
+
+  <!-- Yükleniyor -->
+  <div id="bekle" class="kart"><div class="yukleniyor">Bağlanıyor…</div></div>
+
+  <!-- Panel -->
+  <div id="panel" class="gizle">
+    <div class="ust"><span class="canli"><span class="nokta"></span><span id="kim">bağlı</span></span><button id="cikis">Çıkış</button></div>
+
+    <div class="kart durumBox" id="durumBox">
+      <div class="halka" id="halka">◉</div>
+      <div class="bd" id="bd">SİSTEM AKTİF</div>
+      <div class="ba" id="ba">Tüm sistemler çalışıyor</div>
+    </div>
+
+    <div class="kart">
+      <label style="margin-bottom:12px">Alt sistemler</label>
+      <ul class="liste" id="liste"></ul>
+    </div>
+
+    <button class="anaBtn kilitleBtn" id="anaBtn">◼ TÜM SİSTEMİ KİLİTLE</button>
+    <div class="imza">Yalnızca sen açıp kapatabilirsin.<br><b>TUNAHAN ALPEREN KACAR</b></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
+const $ = id => document.getElementById(id);
+const goster = id => ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).classList.toggle('gizle', x !== id));
+let sahip = false, kilitli = false;
+
+const ALT = [
+  ['▣', 'Panel erişimi', 'Personel + yöneticiler'],
+  ['⌁', 'Montaj ajanları', 'Claude montaj'],
+  ['✉', 'Otomatik mesajlar', 'Bildirim + Telegram akışı'],
+  ['⊕', 'Siteye haber girişi', 'denizlimetropol.com'],
+  ['◉', 'Canlı yayın otomasyonu', 'İzleme + yeniden açma'],
+];
+
+// Matrix arka plan
+(function(){
+  const c = $('mx'), x = c.getContext('2d'); let W,H,sut,y;
+  const kar = '01ﾊﾐﾋｰｳ░▒<>/{}[]';
+  function boyut(){ W=c.width=innerWidth; H=c.height=innerHeight; sut=Math.floor(W/14); y=Array(sut).fill(0); }
+  boyut(); addEventListener('resize', boyut);
+  setInterval(()=>{ x.fillStyle='rgba(7,10,8,.1)'; x.fillRect(0,0,W,H); x.fillStyle='#22ff88'; x.font='13px monospace';
+    for(let i=0;i<sut;i++){ x.fillText(kar[Math.floor(Math.random()*kar.length)], i*14, y[i]*14); if(y[i]*14>H && Math.random()>.975) y[i]=0; y[i]++; } }, 70);
+})();
+
+async function basla(){
+  const { data } = await sb.auth.getSession();
+  if (!data.session){ goster('giris'); return; }
+  const u = data.session.user; $('kim').textContent = u.email;
+  const s = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle();
+  sahip = !!s.data;
+  if (!sahip){ goster('yetkisiz'); return; }
+  goster('panel');
+  ciz(); durumYukle();
+  sb.channel('data-kilit').on('postgres_changes', { event:'*', schema:'public', table:'ayar' }, durumYukle).subscribe();
+}
+
+function ciz(){
+  $('liste').innerHTML = ALT.map(([ik,ad,alt]) =>
+    `<li><span class="ad"><i>${ik}</i><span>${ad}<br><span style="color:var(--dim);font-size:11px">${alt}</span></span></span><span class="rozet">—</span></li>`).join('');
+}
+
+async function durumYukle(){
+  const { data } = await sb.from('ayar').select('deger').eq('anahtar','sistem_kilit').maybeSingle();
+  kilitli = !!(data && data.deger && data.deger.acik);
+  const b = $('durumBox'); b.classList.toggle('kilitli', kilitli);
+  $('halka').textContent = kilitli ? '⛔' : '◉';
+  $('bd').textContent = kilitli ? 'SİSTEM KİLİTLİ' : 'SİSTEM AKTİF';
+  const z = data && data.deger && data.deger.zaman ? new Date(data.deger.zaman).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '';
+  $('ba').textContent = kilitli ? ('Pasife alındı' + (z ? ' · ' + z : '') + ' · sadece sana açık') : 'Tüm sistemler çalışıyor';
+  document.querySelectorAll('#liste li').forEach(li => { li.classList.toggle('kilitli', kilitli); li.querySelector('.rozet').textContent = kilitli ? 'KİLİTLİ' : 'AKTİF'; });
+  $('anaBtn').className = 'anaBtn ' + (kilitli ? 'bg' : 'kilitleBtn');
+  $('anaBtn').textContent = kilitli ? '▶ SİSTEMİ YENİDEN AÇ' : '◼ TÜM SİSTEMİ KİLİTLE';
+}
+
+$('girisBtn').onclick = async () => {
+  $('girisHata').textContent = ''; $('girisBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value });
+  $('girisBtn').disabled = false;
+  if (error){ $('girisHata').textContent = 'Giriş başarısız. E-posta veya şifre hatalı.'; return; }
+  goster('bekle'); basla();
+};
+$('sifre').addEventListener('keydown', e => { if (e.key === 'Enter') $('girisBtn').click(); });
+$('cikis').onclick = $('cikis2').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+$('anaBtn').onclick = async () => {
+  const kapat = kilitli;
+  const onay = kapat
+    ? 'Sistemin kilidini açmak istiyor musun?\n\nMontaj, otomatik mesajlar (Telegram dahil), siteye giriş, canlı yayın ve panel erişimi yeniden başlar.'
+    : 'TÜM SİSTEMİ KİLİTLE\n\nSen hariç herkes için:\n• Panel erişimi kapanır\n• Montaj ajanları durur\n• Otomatik mesajlar (Telegram dahil) gitmez\n• Siteye otomatik giriş durur\n• Canlı yayın otomasyonu durur\n\nDevam edilsin mi?';
+  if (!confirm(onay)) return;
+  $('anaBtn').disabled = true;
+  const { error } = await sb.rpc('sistem_kilit_ayarla', { p_acik: !kapat });
+  $('anaBtn').disabled = false;
+  if (error){ alert('İşlem başarısız: ' + error.message); return; }
+  durumYukle();
+};
+
+sb.auth.onAuthStateChange(() => {});
+basla();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
