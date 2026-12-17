@@ -1669,9 +1669,9 @@ $('szX').onclick = sezonKapat; $('szKapat').onclick = sezonKapat;
 $('szn').onclick = e => { if (e.target.id === 'szn') sezonKapat(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('szn').classList.contains('acik')) sezonKapat(); });
 $('komutTemizle').onclick = async () => {
-  if (!confirm('Biten ve hatalı komut kayıtları listeden silinsin mi? (Bekleyen/çalışan komutlara dokunulmaz)')) return;
+  if (!confirm('Tüm komut kayıtları listeden silinsin mi? (Bekleyen/takılı kalanlar dahil)')) return;
   $('komutTemizle').disabled = true;
-  const { error } = await sb.from('komut').delete().in('durum', ['bitti', 'hata']);
+  const { error } = await sb.from('komut').delete().gte('id', 0);
   $('komutTemizle').disabled = false;
   if (error) { alert('Silinemedi: ' + error.message); return; }
   komutlariYukle();
