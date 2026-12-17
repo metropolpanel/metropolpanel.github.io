@@ -72,18 +72,69 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 /* durum */
 .durumBox{text-align:center;padding:20px 20px 22px}
 .durumBox .kb{margin-bottom:24px;text-align:left}
-.butonAlan{position:relative;width:236px;height:236px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
-.halka{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,70,70,.45);animation:don 18s linear infinite}
-.halka.h2{inset:14px;border:2px solid transparent;border-top-color:rgba(255,70,70,.7);border-bottom-color:rgba(255,70,70,.25);animation:don 4s linear infinite reverse}
-.durumBox.kilitli .halka{border-color:rgba(34,255,136,.4)}
-.durumBox.kilitli .halka.h2{border-color:transparent;border-top-color:rgba(34,255,136,.7);border-bottom-color:rgba(34,255,136,.25)}
+/* ===== ana şalter: askeri kill switch ===== */
+.salter{position:relative;width:272px;margin:0 auto 20px;padding:13px;border-radius:7px;background:repeating-linear-gradient(-45deg,#e8b800 0 13px,#0c0c0c 13px 26px);box-shadow:0 0 0 1px #000,0 14px 40px rgba(0,0,0,.7),0 0 40px -12px rgba(255,60,40,.35);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.durumBox.kilitli .salter{box-shadow:0 0 0 1px #000,0 14px 40px rgba(0,0,0,.7),0 0 40px -12px rgba(34,255,136,.35)}
+.plaka{position:relative;border-radius:4px;padding:14px 14px 12px;background:linear-gradient(160deg,#2c322f 0%,#171b19 45%,#0e1110 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -4px 10px rgba(0,0,0,.7),0 0 0 2px #050505}
+.plaka::before{content:"";position:absolute;inset:0;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);pointer-events:none}
+.vida{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8a918d,#2a2e2c 70%);box-shadow:0 1px 1px rgba(0,0,0,.8),inset 0 0 0 1px rgba(0,0,0,.5)}
+.vida::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:1.5px;background:#151817;transform:rotate(35deg)}
+.vida.v1{top:6px;left:6px}.vida.v2{top:6px;right:6px}.vida.v3{bottom:6px;left:6px}.vida.v4{bottom:6px;right:6px}
+.vida.v2::after{transform:rotate(-20deg)}.vida.v3::after{transform:rotate(80deg)}
+.plakaUst{display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:9.5px;font-weight:800;letter-spacing:2px;color:#9aa39e}
+.led{display:inline-flex;align-items:center;gap:5px}
+.led i{width:9px;height:9px;border-radius:50%;background:#2a1010;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.led.yesil i{background:#0f2a1a}
+.salter.silahli .led.arm i{background:#ffb020;box-shadow:0 0 10px #ffb020,0 0 2px #fff inset;animation:yan .35s steps(1) infinite}
+.led.kilit i{background:#ff2d2d;box-shadow:0 0 10px #ff2d2d}
+.durumBox.kilitli .led.kilit i{background:#2a1010;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+.durumBox.kilitli .led.yesil i{background:#22ff88;box-shadow:0 0 10px #22ff88}
+.yuva{position:relative;width:178px;height:178px;margin:12px auto 8px;perspective:700px}
+.yuvaIc{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#030403 58%,#3a403d 61%,#151917 66%,#0b0d0c 100%);box-shadow:inset 0 4px 10px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08)}
+.ilerleme{position:absolute;inset:0;width:178px;height:178px;transform:rotate(-90deg);pointer-events:none}
+.ilerleme circle{fill:none;stroke-width:5}
+.ilerleme .iz{stroke:rgba(255,255,255,.05)}
+.ilerleme .dolu{stroke:#ff3b3b;stroke-linecap:round;stroke-dasharray:521;stroke-dashoffset:521;filter:drop-shadow(0 0 6px #ff3b3b)}
+.durumBox.kilitli .ilerleme .dolu{stroke:#22ff88;filter:drop-shadow(0 0 6px #22ff88)}
+#anaBtn{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-60px 0 0 -56px;border-radius:50%;padding:0;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:900;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.92);text-shadow:0 -1px 0 rgba(0,0,0,.5);background:radial-gradient(circle at 50% 30%,#ff6a5c 0%,#d3160f 45%,#7d0705 100%);box-shadow:0 8px 0 #4a0302,0 12px 22px rgba(0,0,0,.75),inset 0 3px 6px rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,filter .2s;touch-action:none;-webkit-touch-callout:none}
+#anaBtn .ikon{font-size:34px;line-height:1}
+#anaBtn.basili{transform:translateY(6px);box-shadow:0 2px 0 #4a0302,0 4px 10px rgba(0,0,0,.75),inset 0 3px 6px rgba(255,255,255,.25),inset 0 -4px 10px rgba(0,0,0,.5);filter:brightness(1.25)}
+#anaBtn.acikDurum{color:#032a16;text-shadow:0 1px 0 rgba(255,255,255,.3);background:radial-gradient(circle at 50% 30%,#7dffb9 0%,#15b862 45%,#06572c 100%);box-shadow:0 8px 0 #033318,0 12px 22px rgba(0,0,0,.75),inset 0 3px 6px rgba(255,255,255,.4),inset 0 -6px 12px rgba(0,0,0,.4)}
+#anaBtn.acikDurum.basili{box-shadow:0 2px 0 #033318,0 4px 10px rgba(0,0,0,.75),inset 0 3px 6px rgba(255,255,255,.3)}
+#anaBtn:disabled{filter:grayscale(.6) brightness(.7)}
+.kapak{position:absolute;inset:6px;z-index:3;border-radius:14px;cursor:pointer;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .3s;background:linear-gradient(170deg,rgba(255,90,80,.42),rgba(150,10,10,.55) 60%,rgba(90,0,0,.65));border:2px solid rgba(255,120,110,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 0 30px rgba(255,60,50,.25),0 6px 16px rgba(0,0,0,.6);backdrop-filter:blur(1.5px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;gap:4px;font-size:10px;font-weight:900;letter-spacing:2.5px;color:rgba(255,230,225,.95);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.kapak::before{content:"";position:absolute;left:12px;right:12px;top:0;height:10px;border-radius:0 0 4px 4px;background:linear-gradient(#5b625e,#232725);box-shadow:0 2px 3px rgba(0,0,0,.6)}
+.kapak::after{content:"";position:absolute;left:10%;right:55%;top:14%;bottom:35%;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
+.kapak b{font-size:17px;line-height:1;animation:yukari 1.4s ease-in-out infinite}
+@keyframes yukari{50%{transform:translateY(-4px)}}
+.durumBox.kilitli .kapak{background:linear-gradient(170deg,rgba(90,255,160,.3),rgba(10,120,60,.5) 60%,rgba(0,70,35,.6));border-color:rgba(120,255,180,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 0 30px rgba(34,255,136,.2),0 6px 16px rgba(0,0,0,.6)}
+.salter.silahli .kapak{transform:rotateX(-118deg);pointer-events:none;opacity:.55}
+.etiket{margin-top:4px;padding:6px 8px;border:1px solid #000;background:#0a0b0a;box-shadow:inset 0 1px 3px rgba(0,0,0,.9);font-size:10.5px;font-weight:800;letter-spacing:2px;color:#9aa39e;text-align:center;min-height:30px;display:flex;align-items:center;justify-content:center}
+.salter.silahli .etiket{color:#ffb020;text-shadow:0 0 8px rgba(255,176,32,.6)}
+.salter.tutuluyor .etiket{color:#fff;background:#5a0606;text-shadow:0 0 8px #ff3b3b}
+.durumBox.kilitli .salter.tutuluyor .etiket{background:#064a25;text-shadow:0 0 8px #22ff88}
+body.sarsil .wrap{animation:sars .09s infinite}
+@keyframes sars{25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
+/* lockdown sahnesi */
+#sahne{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0a0000;overflow:hidden;font-family:var(--mono)}
+#sahne.goster{display:flex}
+#sahne::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,30,30,.45) 340deg,transparent 360deg);animation:don 1.3s linear infinite}
+#sahne::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);animation:flas .5s steps(1) infinite}
 @keyframes don{to{transform:rotate(360deg)}}
-#anaBtn{width:176px;height:176px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;font-weight:800;font-size:19px;letter-spacing:2px;color:#fff;position:relative;background:radial-gradient(circle at 50% 34%,#ff6a6a,#b80f0f 72%);box-shadow:0 0 0 2px rgba(255,90,90,.4),0 0 48px -4px rgba(255,55,55,.6),inset 0 -10px 22px rgba(0,0,0,.45),inset 0 7px 16px rgba(255,255,255,.28);transition:transform .1s,box-shadow .35s,background .35s;animation:nabizK 2.4s ease-in-out infinite}
-#anaBtn:active{transform:scale(.95)}
-#anaBtn:disabled{opacity:.6;animation:none}
-#anaBtn .ikon{font-size:40px;line-height:1}
-#anaBtn.acikDurum{background:radial-gradient(circle at 50% 34%,#5bffa8,#0f9a50 72%);color:#022;box-shadow:0 0 0 2px rgba(80,255,160,.4),0 0 48px -4px rgba(34,255,136,.55),inset 0 -10px 22px rgba(0,0,0,.32),inset 0 7px 16px rgba(255,255,255,.3);animation:none}
-@keyframes nabizK{0%,100%{box-shadow:0 0 0 2px rgba(255,90,90,.4),0 0 44px -6px rgba(255,55,55,.5),inset 0 -10px 22px rgba(0,0,0,.45),inset 0 7px 16px rgba(255,255,255,.28)}50%{box-shadow:0 0 0 2px rgba(255,90,90,.55),0 0 64px 0 rgba(255,55,55,.75),inset 0 -10px 22px rgba(0,0,0,.45),inset 0 7px 16px rgba(255,255,255,.28)}}
+@keyframes flas{50%{background-color:rgba(255,0,0,.12)}}
+#sahne.yesil{background:#000a04}
+#sahne.yesil::before{background:conic-gradient(from 0deg,transparent 0 300deg,rgba(34,255,136,.4) 340deg,transparent 360deg)}
+#sahne.yesil::after{animation:none}
+.sahneIc{position:relative;z-index:2;text-align:center;padding:24px;max-width:94vw}
+.sahneBas{font-size:clamp(34px,9vw,96px);font-weight:900;letter-spacing:.12em;color:#ff2d2d;text-shadow:0 0 30px #ff2d2d,0 0 4px #fff;line-height:1}
+#sahne.yesil .sahneBas{color:#22ff88;text-shadow:0 0 30px #22ff88,0 0 4px #fff}
+.sahneAlt{margin-top:12px;font-size:clamp(11px,2.2vw,16px);letter-spacing:.35em;color:#ffb3b3}
+#sahne.yesil .sahneAlt{color:#b8ffd6}
+.sahneLog{margin:26px auto 0;text-align:left;display:inline-block;font-size:clamp(11px,1.8vw,14px);line-height:1.7;color:#ff8a8a;white-space:pre;min-height:9em}
+#sahne.yesil .sahneLog{color:#7dffb9}
+.sahneSerit{position:absolute;left:0;right:0;height:34px;z-index:2;background:repeating-linear-gradient(-45deg,#e8b800 0 18px,#0c0c0c 18px 36px);opacity:.9}
+.sahneSerit.s1{top:0}.sahneSerit.s2{bottom:0}
+#sahne.yesil .sahneSerit{display:none}
 .bd{font-size:20px;font-weight:800;letter-spacing:3px;color:var(--g);text-shadow:0 0 12px rgba(34,255,136,.5)}
 .durumBox.kilitli .bd{color:var(--kirmizi);text-shadow:0 0 12px rgba(255,59,59,.5)}
 .ba{font-size:12px;color:var(--dim);margin-top:6px;letter-spacing:.6px}
@@ -151,7 +202,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
   #boot{font-size:14px;padding:60px 80px}
 }
 @media (min-width:820px) and (max-width:1279px){#hud .ortaSaat{display:none}}
-@media (prefers-reduced-motion: reduce){#kodBg .ak,#anaBtn,.halka,#crt::after,.glitch::before,.glitch::after,#alt span{animation:none!important}}
+@media (prefers-reduced-motion: reduce){#kodBg .ak,#crt::after,#sahne::before,.kapak b,.glitch::before,.glitch::after,#alt span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -160,6 +211,7 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 <div id="crt" aria-hidden="true"></div>
 <div id="pen" aria-hidden="true"></div>
 <pre id="boot" aria-hidden="true"></pre>
+<div id="sahne" aria-live="assertive"><div class="sahneSerit s1"></div><div class="sahneIc"><div class="sahneBas" id="sahneBas">LOCKDOWN</div><div class="sahneAlt" id="sahneAlt">TÜM SİSTEMLER KAPATILIYOR</div><pre class="sahneLog" id="sahneLog"></pre></div><div class="sahneSerit s2"></div></div>
 
 <div id="hud" aria-hidden="true">
   <span><b>root@metropol-data</b>:~#</span>
@@ -208,8 +260,18 @@ button:active{transform:scale(.98)}button:disabled{opacity:.5}
 
     <div class="kart durumBox" id="durumBox">
       <div class="kb"><i></i><i></i><i></i><span>MASTER :: KILL SWITCH</span></div>
-      <div class="butonAlan"><div class="halka"></div><div class="halka h2"></div>
-        <button id="anaBtn" aria-label="Sistemi kilitle"><span class="ikon" id="anaIkon">⏻</span><span id="anaMetin">KİLİTLE</span></button>
+      <div class="salter" id="salter">
+        <div class="plaka">
+          <span class="vida v1"></span><span class="vida v2"></span><span class="vida v3"></span><span class="vida v4"></span>
+          <div class="plakaUst"><span class="led arm"><i></i>ARM</span><span>KILL-01</span><span class="led kilit"><i></i>SYS</span><span class="led yesil"><i></i>OFF</span></div>
+          <div class="yuva">
+            <div class="yuvaIc"></div>
+            <svg class="ilerleme" viewBox="0 0 178 178"><circle class="iz" cx="89" cy="89" r="83"/><circle class="dolu" id="halkaDolu" cx="89" cy="89" r="83"/></svg>
+            <button id="anaBtn" aria-label="Sistemi kilitle"><span class="ikon" id="anaIkon">⏻</span><span id="anaMetin">KİLİTLE</span></button>
+            <div class="kapak" id="kapak" role="button" aria-label="Koruma kapağını kaldır"><b>▲</b>KAPAĞI KALDIR</div>
+          </div>
+          <div class="etiket" id="etiket">GÜVENLİ · KAPAK KAPALI</div>
+        </div>
       </div>
       <div class="bd" id="bd">SİSTEM AKTİF</div>
       <div class="ba" id="ba">Tüm sistemler çalışıyor</div>
@@ -329,19 +391,87 @@ $('girisBtn').onclick = async () => {
 $('sifre').addEventListener('keydown', e => { if (e.key === 'Enter') $('girisBtn').click(); });
 $('cikis').onclick = $('cikis2').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
-$('anaBtn').onclick = async () => {
-  const kapat = kilitli;
-  const onay = kapat
-    ? 'Sistemin kilidini açmak istiyor musun?\n\nMontaj, otomatik mesajlar (Telegram dahil), siteye giriş, canlı yayın ve panel erişimi yeniden başlar.'
-    : 'TÜM SİSTEMİ KİLİTLE\n\nSen hariç herkes için:\n• Panel erişimi kapanır\n• Montaj ajanları durur\n• Otomatik mesajlar (Telegram dahil) gitmez\n• Siteye otomatik giriş durur\n• Canlı yayın otomasyonu durur\n\nDevam edilsin mi?';
-  if (!confirm(onay)) return;
-  $('anaBtn').disabled = true;
-  const { error } = await sb.rpc('sistem_kilit_ayarla', { p_acik: !kapat });
-  if (error){ $('anaBtn').disabled = false; alert('İşlem başarısız: ' + error.message); return; }
-  if (!kapat){ try { await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari' } }); } catch (e) {} }
-  $('anaBtn').disabled = false;
-  durumYukle();
-};
+// ===== Ana şalter: kapağı kaldır → basılı tut (2 sn) → sahne =====
+(function(){
+  const salter = $('salter'), kapak = $('kapak'), btn = $('anaBtn'), etiket = $('etiket'), dolu = $('halkaDolu');
+  const CEVRE = 521, SURE = 2200;
+  let silahli = false, kapakT = null, raf = null, basT = 0, sonTik = -1, mesgul = false;
+  let ses = null;
+  function bip(f, d, tip, vol){
+    try {
+      ses = ses || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ses.createOscillator(), g = ses.createGain();
+      o.type = tip || 'square'; o.frequency.value = f; g.gain.value = vol || .05;
+      o.connect(g); g.connect(ses.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(.0001, ses.currentTime + d); o.stop(ses.currentTime + d);
+    } catch(e){}
+  }
+  const titre = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
+  const yaz = t => etiket.textContent = t;
+  const halka = p => dolu.style.strokeDashoffset = CEVRE * (1 - p);
+
+  function silahsiz(){
+    silahli = false; clearTimeout(kapakT); iptal(true);
+    salter.classList.remove('silahli','tutuluyor');
+    yaz('GÜVENLİ · KAPAK KAPALI');
+  }
+  kapak.onclick = () => {
+    if (mesgul || btn.disabled) return;
+    silahli = true; salter.classList.add('silahli');
+    bip(660,.09); setTimeout(() => bip(990,.12), 110); titre(40);
+    yaz(kilitli ? 'HAZIR · AÇMAK İÇİN BASILI TUT' : 'SİLAHLANDI · BASILI TUT');
+    clearTimeout(kapakT); kapakT = setTimeout(silahsiz, 9000);
+  };
+
+  function basla(e){
+    if (!silahli || mesgul) return;
+    e.preventDefault(); clearTimeout(kapakT);
+    btn.classList.add('basili'); salter.classList.add('tutuluyor');
+    if (!kilitli) document.body.classList.add('sarsil');
+    basT = performance.now(); sonTik = -1;
+    const adim = (t) => {
+      const p = Math.min(1, (t - basT) / SURE); halka(p);
+      const kalan = Math.ceil((1 - p) * 3);
+      if (kalan !== sonTik && p < 1){ sonTik = kalan; yaz((kilitli ? 'SİSTEM AÇILIYOR · ' : 'KİLİTLENİYOR · ') + kalan); bip(kilitli ? 520 : 440 + (3 - kalan) * 120, .07); titre(30); }
+      if (p >= 1){ raf = null; tetikle(); return; }
+      raf = requestAnimationFrame(adim);
+    };
+    raf = requestAnimationFrame(adim);
+  }
+  function iptal(sessiz){
+    if (raf){ cancelAnimationFrame(raf); raf = null; if (!sessiz && silahli && !mesgul){ yaz('İPTAL · TEKRAR BASILI TUT'); bip(200,.15,'sawtooth'); clearTimeout(kapakT); kapakT = setTimeout(silahsiz, 6000); } }
+    btn.classList.remove('basili'); salter.classList.remove('tutuluyor'); document.body.classList.remove('sarsil');
+    if (!mesgul) { dolu.style.transition = 'stroke-dashoffset .35s'; halka(0); setTimeout(() => dolu.style.transition = '', 360); }
+  }
+  btn.addEventListener('pointerdown', basla);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, () => iptal(false)));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !raf && !e.repeat) basla(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') iptal(false); });
+
+  async function tetikle(){
+    mesgul = true; const kapat = kilitli;
+    btn.classList.remove('basili'); document.body.classList.remove('sarsil');
+    const sahne = $('sahne'), log = $('sahneLog');
+    sahne.classList.toggle('yesil', kapat);
+    $('sahneBas').textContent = kapat ? 'ACCESS RESTORED' : 'LOCKDOWN';
+    $('sahneAlt').textContent = kapat ? 'TÜM SİSTEMLER YENİDEN BAŞLATILIYOR' : 'TÜM SİSTEMLER KAPATILIYOR';
+    log.textContent = ''; sahne.classList.add('goster'); titre(kapat ? [60] : [200,80,200,80,400]);
+    if (!kapat){ [0,450,900].forEach(d => setTimeout(() => { bip(880,.35,'sawtooth',.06); setTimeout(() => bip(620,.35,'sawtooth',.06), 220); }, d)); }
+    else { bip(523,.12,'sine',.08); setTimeout(() => bip(784,.25,'sine',.08), 130); }
+    const satir = kapat
+      ? ['[ ok ] panel erişimi açıldı','[ ok ] montaj ajanları başlatıldı','[ ok ] otomatik mesajlar + telegram','[ ok ] siteye haber girişi','[ ok ] canlı yayın otomasyonu','>> SİSTEM ÇEVRİMİÇİ']
+      : ['[ x ] panel erişimi kesildi','[ x ] montaj ajanları durduruldu','[ x ] otomatik mesajlar + telegram','[ x ] siteye haber girişi','[ x ] canlı yayın otomasyonu','>> YALNIZCA SAHİP ERİŞEBİLİR'];
+    let i = 0; const t = setInterval(() => { log.textContent += satir[i++] + '\n'; bip(kapat ? 1200 : 300, .03, 'square', .03); if (i >= satir.length) clearInterval(t); }, 260);
+    const [sonuc] = await Promise.all([sb.rpc('sistem_kilit_ayarla', { p_acik: !kapat }), new Promise(r => setTimeout(r, 2600))]);
+    clearInterval(t);
+    if (sonuc.error){ sahne.classList.remove('goster'); mesgul = false; silahsiz(); alert('İşlem başarısız: ' + sonuc.error.message); return; }
+    if (!kapat){ try { await sb.functions.invoke('bildir', { body: { tur: 'kilit_uyari' } }); } catch (e) {} }
+    await new Promise(r => setTimeout(r, 500));
+    sahne.classList.remove('goster'); mesgul = false; silahsiz(); halka(0);
+    durumYukle();
+  }
+})();
 
 $('testBtn').onclick = async () => {
   $('testBtn').disabled = true;
