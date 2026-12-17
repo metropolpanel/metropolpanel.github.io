@@ -1715,7 +1715,7 @@ async function ayarKontrol() {
   if (sahip) { $('mkBakim').innerHTML = bk.acik ? '<i class="ti ti-player-play"></i> Bakım modunu kapat' : '<i class="ti ti-tool"></i> Bakım modunu aç'; $('mkBakim').classList.toggle('br', !!bk.acik);
     $('mkBakDurum').textContent = bk.acik ? 'AÇIK · personel bakım ekranını görüyor' : 'Kapalı · personel paneli normal kullanıyor'; if (bk.mesaj && document.activeElement !== $('mkBakMesaj')) $('mkBakMesaj').value = bk.mesaj; window._bakim = bk; window._kilitli = A.kilitli || {}; }
   const sk = A.sistem_kilit || {}; window._sistemKilit = !!sk.acik;
-  const ko = A.kilit_onizleme || {}; const gercekKilit = !!sk.acik && !sahip && !olarakGor;
+  const ko = A.kilit_onizleme || {}; const altPanel = !!(A.alt_kilit || {}).panel; const gercekKilit = (!!sk.acik || altPanel) && !sahip && !olarakGor;
   const onizleme = !gercekKilit && !!ko.acik && ko.uid === benimId;
   $('kilit').classList.toggle('acik', gercekKilit || onizleme);
   $('kilit').classList.toggle('onizleme', onizleme);

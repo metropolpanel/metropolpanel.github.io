@@ -149,6 +149,7 @@ body.sarsil .wrap{animation:sars .09s infinite}
 .testAktif{background:#ffd27a!important;border-color:#ffd27a!important;color:#2a1c00!important}
 #espri{text-align:center;font-size:12px;color:#d08b8b;margin:10px 0 2px;letter-spacing:.3px}
 #espri::before{content:"// ";color:var(--dim)}
+#espri{color:#8fa898}
 .imza{text-align:center;font-size:10.5px;color:var(--dim);margin:18px 2px 0;line-height:1.7;letter-spacing:1px}
 .imza b{color:var(--g);letter-spacing:2px}
 .ust{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:10px}
@@ -159,6 +160,14 @@ body.sarsil .wrap{animation:sars .09s infinite}
 .yukleniyor{text-align:center;color:var(--g);padding:40px;font-size:13px;letter-spacing:2px}
 .yukleniyor::after{content:"█";animation:yan 1s steps(1) infinite;margin-left:4px}
 #ptr{position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;padding:12px;font-size:13px;font-weight:700;letter-spacing:.3px;color:var(--g);background:linear-gradient(#030604,rgba(3,6,4,0));opacity:0;transform:translateY(-60px);pointer-events:none;text-shadow:0 0 8px rgba(34,255,136,.4)}
+
+.sagTaraf{display:flex;align-items:center;gap:10px}
+.anah{width:42px;height:22px;padding:0;border-radius:11px;position:relative;background:rgba(34,255,136,.25);border:1px solid rgba(34,255,136,.5);flex:none}
+.anah span{position:absolute;top:2px;left:22px;width:16px;height:16px;border-radius:50%;background:var(--g);box-shadow:0 0 8px rgba(34,255,136,.6);transition:left .2s,background .2s}
+.anah.kapali{background:#160808;border-color:rgba(255,59,59,.45)}
+.anah.kapali span{left:2px;background:#6b2a2a;box-shadow:none}
+.anah:disabled{opacity:.35;cursor:not-allowed}
+.liste li.kilitli .ad{opacity:.55}
 
 /* açılış (boot) */
 #boot{position:fixed;inset:0;z-index:70;background:#010302;color:var(--g);font:12.5px/1.6 var(--mono);padding:calc(env(safe-area-inset-top) + 24px) 22px;white-space:pre-wrap;transition:opacity .45s;text-shadow:0 0 8px rgba(34,255,136,.4)}
@@ -259,11 +268,11 @@ body.sarsil .wrap{animation:sars .09s infinite}
     <div class="ust"><span class="canli"><span class="nokta"></span><span id="kim">bağlı</span></span><button id="cikis">Çıkış</button></div>
 
     <div class="kart durumBox" id="durumBox">
-      <div class="kb"><i></i><i></i><i></i><span>MASTER :: KILL SWITCH</span></div>
+      <div class="kb"><i></i><i></i><i></i><span>ANA ŞALTER</span></div>
       <div class="salter" id="salter">
         <div class="plaka">
           <span class="vida v1"></span><span class="vida v2"></span><span class="vida v3"></span><span class="vida v4"></span>
-          <div class="plakaUst"><span class="led arm"><i></i>ARM</span><span>KILL-01</span><span class="led kilit"><i></i>SYS</span><span class="led yesil"><i></i>OFF</span></div>
+          <div class="plakaUst"><span class="led arm"><i></i>HAZIR</span><span class="led kilit"><i></i>AKTİF</span><span class="led yesil"><i></i>KİLİT</span></div>
           <div class="yuva">
             <div class="yuvaIc"></div>
             <svg class="ilerleme" viewBox="0 0 178 178"><circle class="iz" cx="89" cy="89" r="83"/><circle class="dolu" id="halkaDolu" cx="89" cy="89" r="83"/></svg>
@@ -275,7 +284,7 @@ body.sarsil .wrap{animation:sars .09s infinite}
       </div>
       <div class="bd" id="bd">SİSTEM AKTİF</div>
       <div class="ba" id="ba">Tüm sistemler çalışıyor</div>
-      <div id="espri">👀 Sakın şu kırmızı butona basma…</div>
+      <div id="espri">Sen hariç herkes için tüm otomasyonu durdurur.</div>
     </div>
 
     <div class="kart">
@@ -326,11 +335,11 @@ const goster = id => { ['giris','yetkisiz','bekle','panel'].forEach(x => $(x).cl
 let sahip = false, kilitli = false;
 
 const ALT = [
-  ['▣', 'Panel erişimi', 'Personel + yöneticiler'],
-  ['⌁', 'Montaj ajanları', 'Claude montaj'],
-  ['✉', 'Otomatik mesajlar', 'Bildirim + Telegram akışı'],
-  ['⊕', 'Siteye haber girişi', 'denizlimetropol.com'],
-  ['◉', 'Canlı yayın otomasyonu', 'İzleme + yeniden açma'],
+  ['▣', 'Panel erişimi', 'Personel + yöneticiler', 'panel'],
+  ['⌁', 'Montaj ajanları', 'Claude montaj', 'montaj'],
+  ['✉', 'Otomatik mesajlar', 'Bildirim + Telegram akışı', 'mesaj'],
+  ['⊕', 'Siteye haber girişi', 'denizlimetropol.com', 'site'],
+  ['◉', 'Canlı yayın otomasyonu', 'İzleme + yeniden açma', 'canli'],
 ];
 
 // Matrix arka plan
@@ -357,12 +366,14 @@ async function basla(){
 }
 
 function ciz(){
-  $('liste').innerHTML = ALT.map(([ik,ad,alt]) =>
-    `<li><span class="ad"><i>${ik}</i><span>${ad}<br><span style="color:var(--dim);font-size:11px">${alt}</span></span></span><span class="rozet">—</span></li>`).join('');
+  $('liste').innerHTML = ALT.map(([ik,ad,alt,k]) =>
+    `<li data-k="${k}"><span class="ad"><i>${ik}</i><span>${ad}<br><span style="color:var(--dim);font-size:11px">${alt}</span></span></span><span class="sagTaraf"><span class="rozet">—</span><button class="anah" aria-label="${ad} aç/kapat"><span></span></button></span></li>`).join('');
+  document.querySelectorAll('#liste .anah').forEach(b => b.onclick = () => altDegistir(b.closest('li').dataset.k, b));
 }
 
 async function durumYukle(){
-  const { data: rows } = await sb.from('ayar').select('anahtar,deger').in('anahtar',['sistem_kilit','kilit_onizleme']);
+  const { data: rows } = await sb.from('ayar').select('anahtar,deger').in('anahtar',['sistem_kilit','kilit_onizleme','alt_kilit']);
+  window._alt = Object.assign({}, (rows||[]).find(x => x.anahtar === 'alt_kilit')?.deger || {});
   const M = Object.fromEntries((rows||[]).map(x => [x.anahtar, x.deger || {}]));
   const data = { deger: M.sistem_kilit || {} };
   kilitli = !!(data.deger && data.deger.acik);
@@ -376,9 +387,29 @@ async function durumYukle(){
   $('anaBtn').setAttribute('aria-label', kilitli ? 'Sistemi yeniden aç' : 'Sistemi kilitle');
   $('bd').textContent = kilitli ? 'SİSTEM KİLİTLİ' : 'SİSTEM AKTİF';
   const z = data && data.deger && data.deger.zaman ? new Date(data.deger.zaman).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '';
-  $('ba').textContent = kilitli ? ('Pasife alındı' + (z ? ' · ' + z : '') + ' · sadece sana açık') : 'Tüm sistemler çalışıyor';
-  document.querySelectorAll('#liste li').forEach(li => { li.classList.toggle('kilitli', kilitli); li.querySelector('.rozet').textContent = kilitli ? 'KİLİTLİ' : 'AKTİF'; });
-  $('espri').textContent = kilitli ? '😏 Eee, bastın işte… açmak da sende.' : '👀 Sakın şu kırmızı butona basma…';
+  $('ba').textContent = kilitli ? ('Pasife alındı' + (z ? ' · ' + z : '') + ' · sadece sana açık') : (ALT.filter(x => window._alt[x[3]]).length ? ALT.filter(x => window._alt[x[3]]).length + ' alt sistem pasif · diğerleri çalışıyor' : 'Tüm sistemler çalışıyor');
+  document.querySelectorAll('#liste li').forEach(li => {
+    const pasif = !!window._alt[li.dataset.k], b = li.querySelector('.anah');
+    li.classList.toggle('kilitli', kilitli || pasif);
+    li.querySelector('.rozet').textContent = kilitli ? 'KİLİTLİ' : pasif ? 'PASİF' : 'AKTİF';
+    b.classList.toggle('kapali', kilitli || pasif); b.disabled = kilitli;
+    b.title = kilitli ? 'Ana şalter kapalı — önce sistemi aç' : pasif ? 'Aktif et' : 'Pasife al';
+  });
+  $('espri').textContent = kilitli ? 'Yalnızca sen yeniden açabilirsin.' : 'Sen hariç herkes için tüm otomasyonu durdurur.';
+}
+
+
+async function altDegistir(k, b){
+  if (kilitli) return;
+  const ad = ALT.find(x => x[3] === k)[1], pasifYap = !window._alt[k];
+  if (!confirm(pasifYap ? `"${ad}" pasife alınsın mı?\n\nSen hariç herkes için bu bölüm durur. Diğer sistemler çalışmaya devam eder.` : `"${ad}" yeniden aktif edilsin mi?`)) return;
+  b.disabled = true;
+  const { data: r } = await sb.from('ayar').select('deger').eq('anahtar','alt_kilit').maybeSingle();
+  const d = Object.assign({}, (r && r.deger) || {}); d[k] = pasifYap; d.zaman = new Date().toISOString();
+  const { error } = await sb.from('ayar').upsert({ anahtar: 'alt_kilit', deger: d, guncelleme: new Date().toISOString() });
+  b.disabled = false;
+  if (error){ alert('İşlem başarısız: ' + error.message); return; }
+  durumYukle();
 }
 
 $('girisBtn').onclick = async () => {
@@ -419,7 +450,7 @@ $('cikis').onclick = $('cikis2').onclick = async () => { await sb.auth.signOut()
     if (mesgul || btn.disabled) return;
     silahli = true; salter.classList.add('silahli');
     bip(660,.09); setTimeout(() => bip(990,.12), 110); titre(40);
-    yaz(kilitli ? 'HAZIR · AÇMAK İÇİN BASILI TUT' : 'SİLAHLANDI · BASILI TUT');
+    yaz(kilitli ? 'HAZIR · AÇMAK İÇİN BASILI TUT' : 'HAZIR · KİLİTLEMEK İÇİN BASILI TUT');
     clearTimeout(kapakT); kapakT = setTimeout(silahsiz, 9000);
   };
 
