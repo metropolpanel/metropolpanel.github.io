@@ -1020,8 +1020,8 @@ async function reklamYonetimiCiz() {
   $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Döngü'; $('rOran').textContent = `${kullanilan.length} / ${top} reklam`;
   $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
-  $('rTablo').innerHTML = kullanilan.concat(kalan).map((a, i) => { const y = a.kullanildi;
-    return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Girdi' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+  $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
+    return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Girdi' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
 }
 const durumAd = { yayinda: '🟢 Yayında', yayinda_bildir: '🟢 Yayında', beklemede: '⏸ Pasif', duzeltme: '✏️ Revizede', hazirlaniyor: '⏳ Hazırlanıyor', foto_bekliyor: '📷 Foto bekliyor', foto_geldi: '📷 Foto geldi', gonderilecek: '⏳ Onay', onay_bekliyor: '⏳ Onay' };
 function veriCiz() {

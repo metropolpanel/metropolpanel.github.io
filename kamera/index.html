@@ -331,7 +331,15 @@ function jenerikBitir() {
   faz = 'bekle'; bilgi('');
   try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
   // tamamlanan Reels → kullanılan reklamları rotasyonda "kullanıldı" say
-  if (seciliId.length) { try { sb.rpc('reklam_kullan', { p_ids: seciliId }); } catch (e) {} seciliId = []; }
+  reklamKullanildiYap();
+}
+async function reklamKullanildiYap() {
+  const ids = seciliId.slice(); seciliId = [];
+  if (!ids.length) return;
+  try {
+    const { error } = await sb.rpc('reklam_kullan', { p_ids: ids });
+    if (error) { bilgi('Rotasyon kaydı hata: ' + error.message); seciliId = ids; }
+  } catch (e) { bilgi('Rotasyon kaydı hata'); seciliId = ids; }
 }
 function kayitDur() {
   if (rec && rec.state === 'paused') { try { rec.resume(); } catch (e) {} }
