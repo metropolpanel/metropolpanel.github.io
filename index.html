@@ -317,6 +317,8 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 body.acik .akH{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.18),transparent 70%),#fff;border-color:#cfe6d5}body.acik .akAlt{color:#4b5b50}body.acik .akCip span{background:#f3f7f4;border-color:#dde8e0}
 /* Reklam – A tablo */
 .rkA{max-width:760px}
+.mikB.dinliyor{background:#e5484d;color:#fff;border-color:#e5484d;animation:mikN 1.2s infinite}
+@keyframes mikN{50%{opacity:.6}}
 .rkAb{font:800 26px/1 Inter,sans-serif;letter-spacing:-.02em}.rkAb span{font-weight:300}
 .rkAu{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7d877f;margin-top:8px}
 .rkAcz{height:1px;background:rgba(255,255,255,.1);margin:16px 0}
@@ -556,7 +558,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="cd">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-message-chatbot" style="color:#22a447"></i> Claude'a yaz</div>
     <textarea id="komutYazi" placeholder="Örn: KULLAN klasöründeki uzun röportajı montajla"></textarea>
-    <div class="row"><button class="bg" id="gonderBtn">Gönder</button><button id="yeniSohbetBtn" style="flex:0 0 auto;width:auto">Yeni sohbet</button></div>
+    <div class="row"><button type="button" class="mikB" data-hedef="komutYazi" id="mikKomut" title="Sesle yaz" style="flex:0 0 auto;width:auto"><i class="ti ti-microphone"></i></button><button class="bg" id="gonderBtn">Gönder</button><button id="yeniSohbetBtn" style="flex:0 0 auto;width:auto">Yeni sohbet</button></div>
   </div>
   <div class="m" style="margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center">Son komutlar<button id="komutTemizle" class="yon" style="width:auto;flex:0 0 auto;padding:5px 11px;font-size:12px">Temizle</button></div>
   <div id="komutlar"></div>
@@ -572,6 +574,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 <div class="pg" id="p-haber">
   <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
   <div class="hd"><span class="rz"><i class="ti ti-world"></i></span><div><p class="t1">Site haberleri</p><p class="t2">denizlimetropol.com</p></div></div>
+  <div class="m" id="haberDurum" style="margin:0 0 8px"></div>
   <div id="haberListe"></div>
 </div>
 
@@ -614,9 +617,12 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="rkAk"><div><b id="rKul">–</b><span>Girdi</span></div><div><b id="rKal">–</b><span>Sırada</span></div><div><b id="rTop">–</b><span>Toplam</span></div></div>
   <div class="rkAl">Reklam listesi</div>
   <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table>
+  <div class="rkAl" style="margin-top:22px">Son montajlar</div>
+  <div id="rSon"></div>
 </div></div>
 <div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">Fotoğrafı yükle · kapak, site ve yayın otomatik</p></div></div>
   <div class="m bt"><i class="ti ti-camera-plus"></i> Fotoğraf bekleyen haberler</div>
+  <div class="m" id="fotoDurum" style="margin:0 0 8px"></div>
   <div id="fotoBekleyen"></div>
   <details class="elle" hidden style="display:none"><summary><i class="ti ti-pencil"></i> Elle kapak yap</summary>
   <textarea id="kBaslik" placeholder="Başlık: Ök: esnafa 92 milyar, ihracata 65 milyar lira" style="min-height:60px"></textarea>
@@ -810,7 +816,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div style="height:14px"></div>
   <div class="m pcdT">Bu PC'deki Claude'a yaz</div>
   <textarea id="pcdYazi" placeholder="Örn: masaüstündeki röportajı montajla" style="min-height:64px"></textarea>
-  <button class="bg" id="pcdGonder">Gönder</button>
+  <div class="row"><button type="button" class="mikB" data-hedef="pcdYazi" id="mikPcd" title="Sesle yaz" style="flex:0 0 auto;width:auto"><i class="ti ti-microphone"></i></button><button class="bg" id="pcdGonder">Gönder</button></div>
   <div class="m" id="pcdNot" style="margin-top:8px;text-align:center"></div>
 </div></div>
 <nav class="nav"><img class="navLogo" src="logo.png" alt="Metropol TV">
@@ -1009,7 +1015,16 @@ async function ekranYukle() {
 }
 
 let veri = {};
-async function veriYukle() { const { data } = await sb.from('veri').select('*'); (data || []).forEach(v => veri[v.anahtar] = v.deger); veriCiz(); }
+const veriZaman = {};
+async function veriYukle() { const { data } = await sb.from('veri').select('*'); (data || []).forEach(v => { veri[v.anahtar] = v.deger; veriZaman[v.anahtar] = v.zaman; }); veriCiz(); }
+// Haber listesi ne zaman güncellendi + Tuna PC (ofis) kapalıysa uyarı
+function haberDurumYaz() {
+  const z = veriZaman.haberler, ofis = cihazlar && cihazlar.ofis, acik = acikMi(ofis);
+  const once = z ? Math.round((Date.now() - new Date(z)) / 60000) : null;
+  const ne = once === null ? '' : once < 1 ? 'az önce' : once < 60 ? once + ' dk önce' : once < 1440 ? Math.round(once / 60) + ' saat önce' : Math.round(once / 1440) + ' gün önce';
+  const t = (z ? `<i class="ti ti-refresh"></i> Liste ${ne} güncellendi` : '') + (acik ? '' : ` · <b style="color:#e5484d"><i class="ti ti-plug-off"></i> Tuna PC kapalı: liste ve fotoğraf işlemleri PC açılınca devam eder</b>`);
+  ['haberDurum', 'fotoDurum'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = t; });
+}
 // Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
 async function reklamYonetimiCiz() {
   if (!document.getElementById('rTablo')) return;
@@ -1022,6 +1037,35 @@ async function reklamYonetimiCiz() {
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
   $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
     return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+}
+// Sesle yaz: mikrofona bas, konuş, yazı kutuya düşer; göndermeden önce düzeltebilirsin
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const bt = [...document.querySelectorAll('.mikB')];
+  if (!SR) { bt.forEach(b => b.style.display = 'none'); return; }
+  let tn = null, aktif = null;
+  const bitir = () => { if (aktif) { aktif.classList.remove('dinliyor'); aktif.innerHTML = '<i class="ti ti-microphone"></i>'; } aktif = null; try { tn && tn.stop(); } catch (e) {} tn = null; };
+  bt.forEach(b => b.onclick = () => {
+    if (aktif === b) return bitir(); bitir();
+    const k = document.getElementById(b.dataset.hedef), bas = k.value ? k.value.replace(/\s*$/, ' ') : '';
+    tn = new SR(); tn.lang = 'tr-TR'; tn.continuous = true; tn.interimResults = true; aktif = b;
+    b.classList.add('dinliyor'); b.innerHTML = '<i class="ti ti-player-stop-filled"></i>';
+    tn.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; k.value = bas + t; };
+    tn.onerror = ev => { if (ev.error === 'not-allowed') alert('Mikrofon izni verilmedi.'); bitir(); };
+    tn.onend = () => { if (aktif === b) bitir(); k.focus(); };
+    try { tn.start(); } catch (e) { bitir(); }
+  });
+})();
+// Son montajlar: hangi videoya hangi reklam hangi konumda girdi (foto + zaman + kural notu)
+function sonMontajCiz() {
+  const e = document.getElementById('rSon'); if (!e) return;
+  const r = veri.reklamlar || {}, son = (r.son || []).slice(0, 12), temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
+  const zm = x => { const z = x.zaman || x.tarih; if (!z) return ''; const d = new Date(z); return isNaN(d) ? esc(z) : d.toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  const ert = (r.ertelenen || []).length ? `<div class="cd m"><i class="ti ti-clock-pause"></i> Kural yüzünden sonraki videoya kayan: <b>${(r.ertelenen || []).map(a => esc(temiz(a.reklam || a))).join(', ')}</b></div>` : '';
+  e.innerHTML = ert + (son.map(x => `<div class="cd"><div class="hb">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : '<div class="fbYok"><i class="ti ti-movie"></i></div>'}<div style="flex:1;min-width:0">
+    <b style="font-size:14px">${esc(temiz(x.video))}</b><div class="m">${zm(x)}${x.tur ? ' · Döngü ' + esc(x.tur) : ''}</div>
+    <div style="margin-top:6px;font-size:13px">${(x.reklamlar || []).map((a, i) => `<span class="chip" style="cursor:default">${i + 1}. ${esc(temiz(a))}</span>`).join(' ')}</div>
+    ${x.kural_notu ? `<div class="m" style="margin-top:4px"><i class="ti ti-info-circle"></i> ${esc(x.kural_notu)}</div>` : ''}</div></div></div>`).join('') || '<div class="cd m">Henüz montaj kaydı yok.</div>');
 }
 const durumAd = { yayinda: '🟢 Yayında', yayinda_bildir: '🟢 Yayında', beklemede: '⏸ Pasif', duzeltme: '✏️ Revizede', hazirlaniyor: '⏳ Hazırlanıyor', foto_bekliyor: '📷 Foto bekliyor', foto_geldi: '📷 Foto geldi', gonderilecek: '⏳ Onay', onay_bekliyor: '⏳ Onay' };
 function veriCiz() {
@@ -1036,7 +1080,7 @@ function veriCiz() {
     <div class="m">${esc(x.kategori || '')} · ${durumAd[x.durum] || esc(x.durum)} · ${saat(x.zaman)}</div></div></div>
     <div class="g3" style="margin-bottom:0">${/yayinda/.test(x.durum) ? `<button class="br" onclick="haber('pasif','${esc(x.id)}')">Pasife al</button>` : `<button class="bg" onclick="haber('yayinla','${esc(x.id)}')">Yayınla</button>`}
     <button onclick="haber('revize','${esc(x.id)}')">Revize</button>${x.url ? `<a class="b" href="${esc(x.url)}" target="_blank" style="text-decoration:none">Gör</a>` : '<span></span>'}</div></div>`).join('') || '<div class="cd m">Kayıt yok.</div>';
-  reklamYonetimiCiz();
+  reklamYonetimiCiz(); sonMontajCiz(); haberDurumYaz();
   canliDurumCiz();
 }
 window.videoOnay = (k, ad) => confirm(`"${ad}" gruba gönderilsin mi? Haber metni WhatsApp'a da gider.`) && komut('video_ok', { kimlik: k });
@@ -1113,7 +1157,8 @@ function baslat() {
   if (rol === 'yonetici') { kullanimYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') kullanimYukle(); }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
   ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(sezonKontrol, 2500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); veriYukle(); } });
+  setInterval(() => { if (!document.hidden) veriYukle(); else haberDurumYaz(); }, 60000);
 }
 
 // Açılış animasyonu
@@ -1244,10 +1289,12 @@ yayinCiz();
 // Fotoğraf bekleyen haberler (site + Telegram botu ortak)
 let fbGonderiliyor = {};
 function fotoBekleyenCiz() {
+  (veri.haberler || []).forEach(x => { if (fbGonderiliyor[x.id] && x.durum !== 'foto_bekliyor') delete fbGonderiliyor[x.id]; });
+  const fk = x => x.foto_kaynak === 'telegram' ? "Telegram'dan" : x.foto_kaynak === 'panel' ? 'Panelden' : '';
   const h = (veri.haberler || []).filter(x => /foto_bekliyor|foto_geldi/.test(x.durum) || fbGonderiliyor[x.id]);
   $('fotoBekleyen').innerHTML = h.map(x => { const geldi = x.durum === 'foto_geldi' || fbGonderiliyor[x.id];
     return `<div class="cd fb${geldi ? ' geldi' : ''}"><div class="hb">${x.resim ? `<img src="${esc(x.resim)}" alt="">` : '<div class="fbYok"><i class="ti ti-photo-off"></i></div>'}<div style="flex:1;min-width:0">
-      <b style="font-size:14px">${esc(x.manset)}</b><div class="m">${esc(x.kategori || '')} · ${saat(x.zaman)} · ${geldi ? '📷 Fotoğraf geldi, kapak hazırlanıyor' : '⏸ Pasif · fotoğraf bekliyor'}</div></div></div>
+      <b style="font-size:14px">${esc(x.manset)}</b><div class="m">${esc(x.kategori || '')} · ${saat(x.zaman)} · ${x.durum === 'foto_geldi' ? `📷 ${fk(x)} fotoğraf geldi, kapak hazırlanıyor` : geldi ? '📤 Fotoğraf gönderildi, Tuna PC bekleniyor' : '⏸ Pasif · fotoğraf bekliyor'}</div></div></div>
       ${geldi ? '' : `<label class="b bg fbBtn"><i class="ti ti-camera-plus"></i> Fotoğraf gönder<input type="file" accept="image/*" style="display:none" onchange="fotoGonder('${esc(x.id)}',this)"></label>`}</div>`; }).join('')
     || '<div class="cd m" style="text-align:center"><i class="ti ti-circle-check" style="color:#22a447"></i> Fotoğraf bekleyen haber yok.</div>';
   const n = (veri.haberler || []).filter(x => x.durum === 'foto_bekliyor').length;
@@ -1257,7 +1304,7 @@ window.fotoGonder = (id, inp) => {
   const f = inp.files[0]; if (!f) return; const x = (veri.haberler || []).find(h => String(h.id) === String(id)) || {};
   const img = new Image(); img.onload = () => { const o = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = img.width * o; c.height = img.height * o; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    komut('haber_foto', { id, manset: x.manset, kategori: x.kategori, foto: c.toDataURL('image/jpeg', .85) }, 'ofis');
+    komut('haber_foto', { id, manset: x.manset, kategori: x.kategori, foto: c.toDataURL('image/jpeg', .85), kaynak: 'panel' }, 'ofis');
     fbGonderiliyor[id] = 1; fotoBekleyenCiz(); };
   img.src = URL.createObjectURL(f);
 };
