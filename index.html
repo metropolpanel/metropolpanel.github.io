@@ -1010,6 +1010,19 @@ async function ekranYukle() {
 
 let veri = {};
 async function veriYukle() { const { data } = await sb.from('veri').select('*'); (data || []).forEach(v => veri[v.anahtar] = v.deger); veriCiz(); }
+// Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
+async function reklamYonetimiCiz() {
+  if (!document.getElementById('rTablo')) return;
+  const { data } = await sb.from('reklam_bulut').select('id,firma,dosya,kullanildi').eq('aktif', true).order('id');
+  const list = data || [], temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
+  const kullanilan = list.filter(a => a.kullanildi), kalan = list.filter(a => !a.kullanildi);
+  const top = list.length, oran = top ? kullanilan.length / top : 0;
+  $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Döngü'; $('rOran').textContent = `${kullanilan.length} / ${top} reklam`;
+  $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
+  $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
+  $('rTablo').innerHTML = kullanilan.concat(kalan).map((a, i) => { const y = a.kullanildi;
+    return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Girdi' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+}
 const durumAd = { yayinda: '🟢 Yayında', yayinda_bildir: '🟢 Yayında', beklemede: '⏸ Pasif', duzeltme: '✏️ Revizede', hazirlaniyor: '⏳ Hazırlanıyor', foto_bekliyor: '📷 Foto bekliyor', foto_geldi: '📷 Foto geldi', gonderilecek: '⏳ Onay', onay_bekliyor: '⏳ Onay' };
 function veriCiz() {
   const v = veri.videolar || [], h = veri.haberler || [], r = veri.reklamlar; fotoBekleyenCiz();
@@ -1023,15 +1036,7 @@ function veriCiz() {
     <div class="m">${esc(x.kategori || '')} · ${durumAd[x.durum] || esc(x.durum)} · ${saat(x.zaman)}</div></div></div>
     <div class="g3" style="margin-bottom:0">${/yayinda/.test(x.durum) ? `<button class="br" onclick="haber('pasif','${esc(x.id)}')">Pasife al</button>` : `<button class="bg" onclick="haber('yayinla','${esc(x.id)}')">Yayınla</button>`}
     <button onclick="haber('revize','${esc(x.id)}')">Revize</button>${x.url ? `<a class="b" href="${esc(x.url)}" target="_blank" style="text-decoration:none">Gör</a>` : '<span></span>'}</div></div>`).join('') || '<div class="cd m">Kayıt yok.</div>';
-  if (r) {
-    const temiz = a => a.replace(/\.(mov|mp4)$/i, ''), kalan = r.hepsi.filter(a => !r.kullanilan.includes(a)), top = r.hepsi.length, oran = top ? r.kullanilan.length / top : 0;
-    $('rYuzde').textContent = Math.round(oran * 100); $('rTurY').textContent = 'Tur ' + r.tur; $('rOran').textContent = `${r.kullanilan.length} / ${top} reklam`;
-    $('rUst').textContent = `Tur ${r.tur} · %${Math.round(oran * 100)} tamamlandı`;
-    $('rKul').textContent = r.kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
-    const sira = yeniSira(r), kalanS = kalan.slice().sort((a, b) => sira.indexOf(a) - sira.indexOf(b));
-    $('rTablo').innerHTML = r.kullanilan.concat(kalanS).map((a, i) => { const y = r.kullanilan.includes(a);
-      return `<tr><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
-  }
+  reklamYonetimiCiz();
   canliDurumCiz();
 }
 window.videoOnay = (k, ad) => confirm(`"${ad}" gruba gönderilsin mi? Haber metni WhatsApp'a da gider.`) && komut('video_ok', { kimlik: k });
@@ -1094,6 +1099,7 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'olay' }, olaylariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ekran' }, () => { ekranYukle(); kapakYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri' }, veriYukle)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, reklamYonetimiCiz)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); duyListeYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, () => { ayarKontrol(); alarmCiz(); })
