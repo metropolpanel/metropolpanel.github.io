@@ -105,7 +105,7 @@ let arka = true, canli = true, kadin = false, genis = false, cizim = null;
 let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
 let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle', seciliId = []; // bekle|reklam|kj|jenerik
-let audioCtx = null, dest = null, sonBlob = null;
+let audioCtx = null, dest = null, sonBlob = null, wakeLock = null;
 const BANT_UST = 75; // reklam bandı + KJ yukarı kaydırma (px)
 let jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto';
 video.playsInline = true; video.muted = true;
@@ -132,12 +132,18 @@ function reklamSec(liste) {
   }
   return secili.slice(0, 3);
 }
+let tumReklam = [];
 async function reklamlariGetir() {
   // kullanılmayanlar önce (rotasyon), sonra id sırası → Reklam Yönetimi sırası
   const { data } = await sb.from('reklam_bulut').select('*').eq('aktif', true).order('kullanildi', { ascending: true }).order('id');
-  reklamlar = reklamSec((data || []).slice());
+  tumReklam = (data || []).slice();
+  reklamHazirla();
+}
+// Seçimi güncel "kadın" durumuna göre yap + video elemanlarını taze kur (her kayıtta taze kaynak)
+function reklamHazirla() {
+  reklamlar = reklamSec(tumReklam.slice());
   seciliId = reklamlar.map(a => a.id).filter(x => x != null);
-  reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; return v; });
+  reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; try { v.load(); } catch (e) {} return v; });
 }
 // jenerik elemanını taze oluştur (createMediaElementSource bir elemanda 1 kez çağrılabildiği için her çekimde yeni)
 function jenVideoYap() { try { jenVideo.pause(); } catch (e) {} jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto'; }
@@ -180,8 +186,10 @@ async function videoYenile() {
   } catch (e) {}
 }
 
+let sonCizim = 0;
 function ciz() {
-  cizim = requestAnimationFrame(ciz);
+  cancelAnimationFrame(cizim); cizim = requestAnimationFrame(ciz);
+  sonCizim = performance.now();
   const W = 1080, H = 1920;
   if (faz === 'jenerik') { jenerikCiz(); return; }
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
@@ -264,6 +272,10 @@ function mime() { for (const m of ['video/mp4;codecs=h264,aac', 'video/mp4', 'vi
 
 // ---- Kayıt + reklam sekansı ----
 async function kayitBasla() {
+  // seçimi güncel kadın durumuna göre + reklam/jenerik elemanlarını taze kur (ses için taze kaynak şart)
+  reklamHazirla(); jenVideoYap();
+  // ekran sönmesin diye wake lock (donma/kare kaybını önler)
+  try { if (navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   // ses karışımı (mic + reklam/jenerik) — her çekimde taze AudioContext
   try {
     if (audioCtx) { try { await audioCtx.close(); } catch (e) {} audioCtx = null; }
@@ -292,7 +304,7 @@ async function kayitBasla() {
     $('indir').download = 'metropol-reels.' + ((rec.mimeType || '').includes('mp4') ? 'mp4' : 'webm');
     $('onizle').style.display = 'flex';
   };
-  rec.start();
+  rec.start(1000); // periyodik parça → uzun kayıtta donma/bozulma riski azalır
   recBas = Date.now(); durakMs = 0; $('kayit').classList.add('rec'); $('duraklat').disabled = false; $('duraklat').textContent = '⏸'; $('durumRoz').style.display = 'flex'; sayac();
 
   // reklam sekansını başlat
@@ -317,6 +329,7 @@ function jenerikBitir() {
   if (rec && rec.state !== 'inactive') rec.stop();
   $('kayit').classList.remove('rec'); $('duraklat').disabled = true; $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
   faz = 'bekle'; bilgi('');
+  try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
   // tamamlanan Reels → kullanılan reklamları rotasyonda "kullanıldı" say
   if (seciliId.length) { try { sb.rpc('reklam_kullan', { p_ids: seciliId }); } catch (e) {} seciliId = []; }
 }
@@ -333,10 +346,18 @@ function kayitDur() {
   setTimeout(() => { if (faz === 'jenerik') jenerikBitir(); }, 9000);
 }
 
-$('baslaBtn').onclick = kameraBaslat;
+// çizim bekçisi: kayıt sırasında rAF takılırsa (ekran/işlem) çizimi yeniden tetikle → video donmasın
+setInterval(() => { if (rec && rec.state === 'recording' && performance.now() - sonCizim > 400) { try { ciz(); } catch (e) {} } }, 500);
+// uygulamaya geri dönünce wake lock + çizim geri gelsin
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return;
+  try { if (!wakeLock && rec && rec.state === 'recording' && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  try { if (cizim) ciz(); } catch (e) {}
+});
+$('baslaBtn').onclick = () => kameraBaslat();
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; videoYenile(); };
-$('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamlariGetir(); };
+$('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamHazirla(); bilgi(kadin ? 'Kadın modu: 1. reklam kuyumcu' : ''); };
 $('konumBtn').onclick = () => { konumAcik = !konumAcik; $('konumBtn').classList.toggle('kapali', !konumAcik); $('konum').style.display = konumAcik ? 'block' : 'none'; if (konumAcik) $('konum').focus(); };
 $('genisBtn').onclick = () => { genis = !genis; $('genisBtn').classList.toggle('kapali', !genis); $('genisBtn').textContent = genis ? '1×' : '0.5×'; videoYenile(); };
 $('duraklat').onclick = () => {
