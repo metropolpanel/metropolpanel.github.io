@@ -59,7 +59,7 @@ video{display:none}
     <input id="konum" placeholder="Konum (şehir/ülke)" maxlength="40" style="display:none">
   </div>
   <button class="ikbtn kapali" id="konumBtn" title="Konum ekle (şehir dışı / yurt dışı)">📍</button>
-  <button class="ikbtn" id="genisBtn" title="0.5x geniş" style="font-size:13px;font-weight:700">0.5×</button>
+  <button class="ikbtn" id="genisBtn" title="Zoom: 0.5× geniş · 1× · 2× · 3× · 4× · 5×" style="font-size:13px;font-weight:700">1×</button>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
 </div>
 
@@ -101,7 +101,19 @@ let logo = new Image(); logo.src = '../logo.png';
 let trImg = new Image(); trImg.src = 'transparan.png';
 let konImg = new Image(); konImg.src = 'konum.png';
 let konumAcik = false;
-let arka = true, canli = true, kadin = false, genis = false, cizim = null;
+let arka = true, canli = true, kadin = false, zoom = 1, cizim = null;
+const zoomSeviye = [0.5, 1, 2, 3, 4, 5];
+// zoom uygula: 0.5× geniş → lens destekliyorsa optik; 2-5× → ciz() içinde dijital
+async function zoomUygula() {
+  try {
+    const tr = akis && akis.getVideoTracks()[0]; if (!tr || !tr.getCapabilities) return;
+    const caps = tr.getCapabilities(); if (!caps.zoom) return;
+    let z = 1;
+    if (zoom < 1 && caps.zoom.min < 1) z = Math.max(caps.zoom.min, zoom); // geniş
+    z = Math.min(caps.zoom.max || z, Math.max(caps.zoom.min || z, z));
+    await tr.applyConstraints({ advanced: [{ zoom: z }] });
+  } catch (e) {}
+}
 let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
 let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle', seciliId = []; // bekle|reklam|kj|jenerik
@@ -162,7 +174,7 @@ async function kameraBaslat(ilk = true) {
     const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
     akis = await navigator.mediaDevices.getUserMedia({ video: vk, audio: ses });
     // 0.5x geniş açı dene (destekleyen cihazlarda)
-    if (genis) { try { const tr = akis.getVideoTracks()[0], caps = tr.getCapabilities && tr.getCapabilities(); if (caps && caps.zoom && caps.zoom.min < 1) await tr.applyConstraints({ advanced: [{ zoom: Math.max(caps.zoom.min, 0.5) }] }); } catch (e) {} }
+    await zoomUygula();
     // dış mikrofon bilgisi
     try { const t = akis.getAudioTracks()[0]; bilgi(t ? ('🎙️ ' + (t.label || 'mikrofon')) : ''); setTimeout(() => { if (faz === 'bekle') bilgi(''); }, 2500); } catch (e) {}
     video.srcObject = akis; await video.play();
@@ -180,7 +192,7 @@ async function videoYenile() {
     const yv = yeni.getVideoTracks()[0];
     if (akis) { akis.getVideoTracks().forEach(t => { try { akis.removeTrack(t); t.stop(); } catch (e) {} }); akis.addTrack(yv); }
     else { akis = yeni; }
-    if (genis) { try { const caps = yv.getCapabilities && yv.getCapabilities(); if (caps && caps.zoom && caps.zoom.min < 1) await yv.applyConstraints({ advanced: [{ zoom: Math.max(caps.zoom.min, 0.5) }] }); } catch (e) {} }
+    await zoomUygula();
     video.srcObject = akis; await video.play();
     if (!cizim) ciz();
   } catch (e) {}
@@ -195,6 +207,7 @@ function ciz() {
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
   const hedef = W / H, kaynak = vw / vh; let sx, sy, sw, sh;
   if (kaynak > hedef) { sh = vh; sw = vh * hedef; sx = (vw - sw) / 2; sy = 0; } else { sw = vw; sh = vw / hedef; sx = 0; sy = (vh - sh) / 2; }
+  if (zoom > 1) { const nsw = sw / zoom, nsh = sh / zoom; sx += (sw - nsw) / 2; sy += (sh - nsh) / 2; sw = nsw; sh = nsh; } // dijital zoom (merkez kırp)
   cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   // logo (sol üst — referanstaki yer)
   if (logo.complete && logo.naturalWidth) { const lw = 355, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 110, 285, lw, lh); }
@@ -367,7 +380,11 @@ $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla();
 $('cevir').onclick = () => { arka = !arka; videoYenile(); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamHazirla(); bilgi(kadin ? 'Kadın modu: 1. reklam kuyumcu' : ''); };
 $('konumBtn').onclick = () => { konumAcik = !konumAcik; $('konumBtn').classList.toggle('kapali', !konumAcik); $('konum').style.display = konumAcik ? 'block' : 'none'; if (konumAcik) $('konum').focus(); };
-$('genisBtn').onclick = () => { genis = !genis; $('genisBtn').classList.toggle('kapali', !genis); $('genisBtn').textContent = genis ? '1×' : '0.5×'; videoYenile(); };
+$('genisBtn').onclick = () => {
+  const i = zoomSeviye.indexOf(zoom); zoom = zoomSeviye[(i + 1) % zoomSeviye.length];
+  $('genisBtn').textContent = zoom + '×'; $('genisBtn').classList.toggle('kapali', zoom === 1);
+  zoomUygula(); // akış yeniden alınmadan anında uygulanır (ekran titremesin)
+};
 $('duraklat').onclick = () => {
   if (!rec || rec.state === 'inactive' || faz === 'jenerik') return;
   if (rec.state === 'recording') {
