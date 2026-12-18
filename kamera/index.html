@@ -116,7 +116,7 @@ async function zoomUygula() {
 }
 let rec = null, parcalar = [], recBas = 0, sayacT = null, micNode = null, durakMs = 0, durakBas = 0;
 // reklam/jenerik durumu
-let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle', seciliId = []; // bekle|reklam|kj|jenerik
+let reklamlar = [], reklamVideo = [], aktifReklam = -1, faz = 'bekle', seciliId = [], kayitIds = []; // bekle|reklam|kj|jenerik
 let audioCtx = null, dest = null, sonBlob = null, wakeLock = null;
 const BANT_UST = 75; // reklam bandı + KJ yukarı kaydırma (px)
 let jenVideo = document.createElement('video'); jenVideo.src = 'jenerik.mp4'; jenVideo.playsInline = true; jenVideo.preload = 'auto';
@@ -287,6 +287,7 @@ function mime() { for (const m of ['video/mp4;codecs=h264,aac', 'video/mp4', 'vi
 async function kayitBasla() {
   // seçimi güncel kadın durumuna göre + reklam/jenerik elemanlarını taze kur (ses için taze kaynak şart)
   reklamHazirla(); jenVideoYap();
+  kayitIds = reklamlar.map(a => a.id).filter(x => x != null); // bu çekimde kullanılacak reklamlar
   // ekran sönmesin diye wake lock (donma/kare kaybını önler)
   try { if (navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   // ses karışımı (mic + reklam/jenerik) — her çekimde taze AudioContext
@@ -316,6 +317,7 @@ async function kayitBasla() {
     $('onVideo').src = url; $('indir').href = url;
     $('indir').download = 'metropol-reels.' + ((rec.mimeType || '').includes('mp4') ? 'mp4' : 'webm');
     $('onizle').style.display = 'flex';
+    reklamKullanildiYap(); // çıktı üretildi → kullanılan reklamları işaretle
   };
   rec.start(1000); // periyodik parça → uzun kayıtta donma/bozulma riski azalır
   recBas = Date.now(); durakMs = 0; $('kayit').classList.add('rec'); $('duraklat').disabled = false; $('duraklat').textContent = '⏸'; $('durumRoz').style.display = 'flex'; sayac();
@@ -343,16 +345,14 @@ function jenerikBitir() {
   $('kayit').classList.remove('rec'); $('duraklat').disabled = true; $('durumRoz').style.display = 'none'; clearTimeout(sayacT);
   faz = 'bekle'; bilgi('');
   try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
-  // tamamlanan Reels → kullanılan reklamları rotasyonda "kullanıldı" say
-  reklamKullanildiYap();
 }
 async function reklamKullanildiYap() {
-  const ids = seciliId.slice(); seciliId = [];
+  const ids = kayitIds.slice(); kayitIds = [];
   if (!ids.length) return;
   try {
     const { error } = await sb.rpc('reklam_kullan', { p_ids: ids });
-    if (error) { bilgi('Rotasyon kaydı hata: ' + error.message); seciliId = ids; }
-  } catch (e) { bilgi('Rotasyon kaydı hata'); seciliId = ids; }
+    if (error) bilgi('Rotasyon kaydı hata: ' + error.message);
+  } catch (e) { bilgi('Rotasyon kaydı hata'); }
 }
 function kayitDur() {
   if (rec && rec.state === 'paused') { try { rec.resume(); } catch (e) {} }
