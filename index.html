@@ -96,6 +96,29 @@ body.acik #acilis[class*=mv-]{background:#f3f4f3}
 @keyframes logoIlk{0%{opacity:0;transform:translateY(40px) scale(.7);filter:blur(10px)}60%{opacity:1;transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 30px var(--mv))}100%{transform:none;filter:drop-shadow(0 0 14px var(--mv))}}
 @keyframes logoSon{0%{opacity:0;transform:translateY(-60px) rotate(-8deg);filter:blur(8px)}45%{opacity:1;transform:translateY(8px) rotate(4deg)}65%{transform:translateY(-3px) rotate(-2deg)}100%{transform:none;filter:drop-shadow(0 0 16px var(--mv))}}
 @media(prefers-reduced-motion:reduce){#acilis .mvC{display:none}}
+/* Dijital jenerik: 0-0.9 sn açılış satırları + 3-2-1, 0.95 sn darbe (flaş + RGB kayma + logo), sonra yazılar */
+#acilis .grd{position:absolute;left:-50%;right:-50%;bottom:-8%;height:55%;z-index:0;pointer-events:none;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  background-image:linear-gradient(var(--mv,#22a447) 1px,transparent 1px),linear-gradient(90deg,var(--mv,#22a447) 1px,transparent 1px);background-size:48px 48px;opacity:0;
+  -webkit-mask:linear-gradient(0deg,#000 10%,transparent 90%);mask:linear-gradient(0deg,#000 10%,transparent 90%);animation:grdGel 1s ease-out .2s forwards,grdAk 1.2s linear infinite}
+#acilis .tv{position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);animation:tvTit .12s steps(2) infinite}
+#acilis .flas{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fff 0,var(--mv,#22a447) 35%,transparent 70%);opacity:0;animation:flas .7s ease-out .9s both}
+#acilis .say{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 clamp(90px,28vw,180px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mv,#22a447);text-shadow:0 0 30px var(--mv,#22a447),-4px 0 #ff2fb3,4px 0 #2ff3ff}
+#acilis .say b{position:absolute;opacity:0;animation:say .28s steps(3) both}
+#acilis .say b:nth-child(1){animation-delay:.1s}#acilis .say b:nth-child(2){animation-delay:.38s}#acilis .say b:nth-child(3){animation-delay:.64s}
+#acilis .boot{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:3;font:600 11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mv,#22a447);text-shadow:0 0 8px var(--mv,#22a447);opacity:.9;text-align:left;pointer-events:none;animation:bootGit .4s ease-in 2.6s forwards}
+#acilis .boot div{opacity:0;animation:harf .2s steps(2) both}
+#acilis[class*=mv-] img{animation-delay:.9s}
+#acilis[class*=mv-] .lg{animation:rgbVur .55s steps(4) .9s both}
+#acilis[class*=mv-] .hal{animation-delay:.95s}#acilis[class*=mv-] .hal.h2{animation-delay:1.25s}
+#acilis[class*=mv-] .hos{animation-delay:1.7s}#acilis[class*=mv-] .tara{animation-delay:2.3s}
+#acilis.bekle .say,#acilis.bekle .boot,#acilis.bekle .flas{display:none}
+body.acik #acilis .tv{opacity:.35}body.acik #acilis .boot{text-shadow:none}
+@keyframes grdGel{to{opacity:.35}}@keyframes grdAk{to{background-position:0 48px}}
+@keyframes tvTit{50%{opacity:.85}}
+@keyframes flas{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+@keyframes say{0%{opacity:0;transform:scale(1.8);filter:blur(6px)}30%{opacity:1;transform:scale(1);filter:none}75%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+@keyframes rgbVur{0%{filter:drop-shadow(-12px 0 #ff2fb3) drop-shadow(12px 0 #2ff3ff)}50%{filter:drop-shadow(6px 0 #ff2fb3) drop-shadow(-6px 0 #2ff3ff)}100%{filter:none}}
+@keyframes bootGit{to{opacity:0;transform:translateY(-6px)}}
 #acilis .yz{max-width:94vw;padding:0 8px;box-sizing:border-box;line-height:1.5}@media(max-width:480px){#acilis .yz{letter-spacing:.1em;font-size:12px}}
 @keyframes tara{0%{top:-4px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
 #yenile{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;z-index:400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#161616;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;color:#22a447;font-size:20px;opacity:0;transform:translateY(-50px);pointer-events:none}
@@ -575,7 +598,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </style>
 </head>
 <body>
-<div id="acilis"><span class="mvIz"></span><canvas class="mvC"></canvas><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
+<div id="acilis"><span class="mvIz"></span><div class="grd"></div><canvas class="mvC"></canvas><div class="boot" id="boot"></div><div class="say"><b>3</b><b>2</b><b>1</b></div><span class="flas"></span><span class="tv"></span><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -1205,7 +1228,9 @@ const MEVSIM = (() => { const q = new URLSearchParams(location.search).get('mevs
   const a = new Date().getMonth(); return a === 11 || a < 2 ? 'kis' : a < 5 ? 'ilk' : a < 8 ? 'yaz' : 'son'; })();
 const MEVSIM_AD = { kis: 'KIŞ', ilk: 'İLKBAHAR', yaz: 'YAZ', son: 'SONBAHAR' };
 $('acilis').classList.add('mv-' + MEVSIM);
-$('yz').innerHTML = [...MEVSIM_AD[MEVSIM] + ' · 2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .04}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+$('boot').innerHTML = ['> METROPOL TV // DİJİTAL YAYIN', '> SİNYAL ALINIYOR ......... OK', '> KANAL: CANLI · 4K · 50 FPS', '> MEVSİM: ' + MEVSIM_AD[MEVSIM], '> YAYIN AKIŞI BAŞLIYOR']
+  .map((t, i) => `<div style="animation-delay:${.05 + i * .16}s">${t}</div>`).join('');
+$('yz').innerHTML = [...MEVSIM_AD[MEVSIM] + ' · 2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${2 + i * .035}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
 function mevsimParcacik() {
   const a = $('acilis'), c = a && a.querySelector('.mvC'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const x = c.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2); let W, H;
@@ -1236,7 +1261,7 @@ mevsimParcacik();
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
-function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
+function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 4500); $('acilis').onclick = acilisKapat; }
 acilisBagla();
 // Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
 function acilisIlk() {
@@ -1528,14 +1553,20 @@ window.fotoGonder = (id, inp) => {
 };
 
 // Açılış sesi (tarayıcılar sesi ancak dokunuşla izin verir)
-let acSesSon = 0;
+let acSesSon = -1e9, acWavUrl = null;
+function wavYap(b) { const k = b.numberOfChannels, n = b.length, v = new DataView(new ArrayBuffer(44 + n * k * 2)), y = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  y(0, 'RIFF'); v.setUint32(4, 36 + n * k * 2, true); y(8, 'WAVE'); y(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, k, true);
+  v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * k * 2, true); v.setUint16(32, k * 2, true); v.setUint16(34, 16, true); y(36, 'data'); v.setUint32(40, n * k * 2, true);
+  const ch = [...Array(k)].map((_, i) => b.getChannelData(i)); let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) { const x = Math.max(-1, Math.min(1, ch[c][i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
+  return new Blob([v], { type: 'audio/wav' }); }
+const acWavHazir = (async () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O) return null;
+  const off = new O(2, 44100 * 4.2, 44100); epikSes(off); const buf = await off.startRendering(); acWavUrl = URL.createObjectURL(wavYap(buf)); return acWavUrl; })().catch(() => null);
+function acCal() { if (performance.now() - acSesSon < 2500) return Promise.resolve();
+  const a = window._acSes || (window._acSes = new Audio(acWavUrl)); a.volume = .9; a.currentTime = 0; acSesSon = performance.now();
+  return a.play().catch(e => { acSesSon = -1e9; throw e; }); }
 function acilisSesi() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
-    const ac = window._acCtx || (window._acCtx = new AC());
-    return (ac.state === 'suspended' ? ac.resume() : Promise.resolve()).then(() => new Promise((ok, red) => setTimeout(() => ac.state === 'running' ? ok() : red(), 60)))
-      .then(() => { if (performance.now() - acSesSon < 2500) return; acSesSon = performance.now(); epikSes(ac); });
-  } catch { return Promise.reject(); }
+  try { if (acWavUrl) return acCal(); return acWavHazir.then(u => { if (!u) throw 0; return acCal(); }); } catch { return Promise.reject(); }
 }
 function epikSes(ac) {
   const T = ac.currentTime + .03, ana = ac.createGain(), kmp = ac.createDynamicsCompressor(); ana.gain.value = .8; ana.connect(kmp); kmp.connect(ac.destination);
