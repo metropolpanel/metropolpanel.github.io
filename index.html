@@ -1197,11 +1197,12 @@ $('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); 
   try { if (t && y.requestFullscreen) y.requestFullscreen().catch(() => {}); else if (!t && document.fullscreenElement) document.exitFullscreen(); } catch {} };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('yt').classList.contains('tam')) { $('yt').classList.remove('tam'); $('tamBtn').innerHTML = '<i class="ti ti-maximize"></i>'; } });
 // Yayın butonları (20.12.2026) · komut cihaz 'yayin', veri {} · uygulayan: Yayın PC ajanı
-// Yetki: PC kapatma/yeniden başlatma yetkisi olanlar = yönetici veya cihazı 'yayin' olan personel (sunucuda RLS k_yayin_buton_sart)
+// Yetki: sadece paneldeki yöneticiler (yonetici tablosu). Sunucuda RLS k_yayin_buton_sart: is_yonetici() + yayin_pc_acik() (son sinyal < 30 sn). yayin_kontrol (servis rolü) etkilenmez.
 // Durum: Yayın PC ajanı ajan_veri ile 'yayin_durum' yazar { vmix, kayit, kanal1, kanal2, youtube, otomatik, asama, hata, zaman }
 const YB_TUR = { yayin_baslat: 'Yayını Başlat', yayin_durdur: 'Yayını Durdur', youtube_yeniden: "YouTube'u Yenile" };
 let ybSon = null, ybDurumV = null, ybGonderiyor = false, ybHata = '', ybKanal = null, ybZ = null;
-const ybYetki = () => rol === 'yonetici' || (rol === 'personel' && benimCihaz === 'yayin');
+const ybYetki = () => rol === 'yonetici';
+const ybPcAcik = () => { const y = typeof cihazlar !== 'undefined' && cihazlar.yayin; return !!(y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000); };
 const ybSuruyor = () => !!ybSon && (ybSon.durum === 'bekliyor' || ybSon.durum === 'calisiyor') && Date.now() - new Date(ybSon.olusturma) < 15 * 60000;
 async function ybKomutYukle() {
   const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,bitis').eq('cihaz', 'yayin').in('tur', Object.keys(YB_TUR)).order('id', { ascending: false }).limit(1);
@@ -1220,10 +1221,12 @@ function ybIyi(v) {
 function ybCiz() {
   if (!ybYetki()) return;
   const sur = ybSuruyor();
-  ['ybBas', 'ybDur', 'ybYt'].forEach(i => $(i).disabled = sur || ybGonderiyor);
+  const pcAcik = ybPcAcik();
+  ['ybBas', 'ybDur', 'ybYt'].forEach(i => $(i).disabled = !pcAcik || sur || ybGonderiyor);
   // Komut durumu ve sonucu
   let n = '';
-  if (ybGonderiyor) n = 'Gönderiliyor…';
+  if (!pcAcik && !ybGonderiyor) n = '<span class="h"><b>Yayın PC kapalı</b> · butonlar PC açılınca çalışır</span>';
+  else if (ybGonderiyor) n = 'Gönderiliyor…';
   else if (ybHata) n = `<span class="h">Gönderilemedi: ${esc(ybHata)}</span>`;
   else if (ybSon) {
     const ad = YB_TUR[ybSon.tur] || ybSon.tur, d = ybSon.durum;
@@ -1248,11 +1251,12 @@ function ybCiz() {
 }
 async function ybGonder(tur) {
   if (!ybYetki() || ybGonderiyor || ybSuruyor()) return;
+  if (!ybPcAcik()) { ybHata = ''; ybCiz(); return alert('Yayın PC kapalı. Komut gönderilmedi.'); }
   if (tur !== 'yayin_baslat' && !confirm(`Emin misin?\n\n${YB_TUR[tur]} komutu Yayın PC'ye gönderilecek.`)) return;
   ybGonderiyor = true; ybHata = ''; ybCiz();
   const { data, error } = await sb.from('komut').insert({ tur, veri: {}, cihaz: 'yayin' }).select('id,tur,durum,sonuc,olusturma,bitis').single();
   ybGonderiyor = false;
-  if (error) ybHata = error.message; else ybSon = data;
+  if (error) ybHata = /row-level security/i.test(error.message) ? 'Yayın PC kapalı ya da yönetici yetkin yok' : error.message; else ybSon = data;
   ybCiz(); if (typeof komutlariYukle === 'function') komutlariYukle();
 }
 function yayinButonHazirla() {
@@ -1284,7 +1288,7 @@ function dongu(l) {
 
 function canliDurumCiz() {
   if (typeof vlcKontrol === 'function' && rol === 'yonetici') vlcKontrol();
-  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz();
+  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz(); if (ybYetki()) ybCiz();
 }
 // Çoklu canlı yayın
 const PLATFORM = [['facebook','Facebook','ti-brand-facebook','#1877f2'],['instagram','Instagram','ti-brand-instagram','#e1306c'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['x','X (Twitter)','ti-brand-x','#e7e7e7'],['youtube','YouTube (manuel link)','ti-link','#ff3b30']];
