@@ -357,6 +357,20 @@ body.acik .rkAt tbody tr:nth-child(odd) td{background:#eef1ee}body.acik .rkAt tb
 .otoBtn{border-color:rgba(55,138,221,.65);background:rgba(55,138,221,.12);color:#7fb6ef}.otoBtn small{color:#8ea3b8}
 body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .iyiS{margin:-4px 0 14px;font-size:15px;color:#aab4ac}.iyiS b{color:#eef2ef;font-weight:700}
+/* Yayın butonları (20.12.2026) */
+.ybk{max-width:760px;margin:0 0 14px}
+.ybkB{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.ybkB{grid-template-columns:1fr}}
+.ybBtn{font-weight:700;padding:12px 10px;border-radius:12px;margin:0}
+.ybBtn:disabled{opacity:.45;cursor:not-allowed}
+.ybYesil{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
+.ybKirmizi{background:#1d1212;border-color:#5a2222;color:#f09595}
+.ybNot{margin-top:8px;font-size:13px;color:#aab4ac;text-align:center;min-height:1em}
+.ybNot .h{color:#f09595;font-weight:600}.ybNot .ok{color:#7bd88f;font-weight:600}
+.ybDurum{margin-top:8px;text-align:center}
+.ybAlt{font-size:12px;color:#aab4ac;margin-top:2px}.ybAlt .h{color:#f09595;font-weight:600}
+.ybUyari{display:inline-flex;align-items:center;gap:6px;color:#f0b429;font-size:13px;font-weight:600}
+body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .ybUyari{color:#a16207}
 #onzBant{display:none;position:fixed;left:0;right:0;top:0;z-index:310;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;text-align:center;font-size:11.5px;font-weight:600;color:#cfd6d1;background:rgba(20,26,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
 /* önizleme bandı kapalı (20.12.2026) */
 .onzT{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:960;padding:12px 18px;border-radius:14px;background:#1b211d;border:1px solid rgba(255,255,255,.12);color:#eef2ef;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:all .3s}
@@ -580,6 +594,15 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
   <div class="iyiS" id="iyiS"></div>
+  <div class="ybk" id="yayinKontrol" style="display:none">
+    <div class="ybkB">
+      <button id="ybBas" class="ybBtn ybYesil"><i class="ti ti-player-play"></i> Yayını Başlat</button>
+      <button id="ybDur" class="ybBtn ybKirmizi"><i class="ti ti-player-stop"></i> Yayını Durdur</button>
+      <button id="ybYt" class="ybBtn"><i class="ti ti-brand-youtube"></i> YouTube'u Yenile</button>
+    </div>
+    <div class="ybNot" id="ybNot"></div>
+    <div class="ybDurum" id="ybDurum"></div>
+  </div>
   <div class="yon">
   <div class="yk2" id="ykart">
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
@@ -886,6 +909,7 @@ async function rolBul(u) {
   profilYukle();
   baslat();
   arsivHazirla();
+  try { yayinButonHazirla(); } catch (e) { console.warn('yayin butonlari', e); }
 }
 $('bekleCikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 let girisTuru = 'yonetici';
@@ -1236,6 +1260,80 @@ document.querySelector('#yt .kalkan').onclick = () => $('tamBtn').click();
 $('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); $('tamBtn').innerHTML = t ? '<i class="ti ti-minimize"></i>' : '<i class="ti ti-maximize"></i>';
   try { if (t && y.requestFullscreen) y.requestFullscreen().catch(() => {}); else if (!t && document.fullscreenElement) document.exitFullscreen(); } catch {} };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('yt').classList.contains('tam')) { $('yt').classList.remove('tam'); $('tamBtn').innerHTML = '<i class="ti ti-maximize"></i>'; } });
+// Yayın butonları (20.12.2026) · komut cihaz 'yayin', veri {} · uygulayan: Yayın PC ajanı
+// Yetki: PC kapatma/yeniden başlatma yetkisi olanlar = yönetici veya cihazı 'yayin' olan personel (sunucuda RLS k_yayin_buton_sart)
+// Durum: Yayın PC ajanı ajan_veri ile 'yayin_durum' yazar { vmix, kayit, kanal1, kanal2, youtube, otomatik, asama, hata, zaman }
+const YB_TUR = { yayin_baslat: 'Yayını Başlat', yayin_durdur: 'Yayını Durdur', youtube_yeniden: "YouTube'u Yenile" };
+let ybSon = null, ybDurumV = null, ybGonderiyor = false, ybHata = '', ybKanal = null, ybZ = null;
+const ybYetki = () => rol === 'yonetici' || (rol === 'personel' && benimCihaz === 'yayin');
+const ybSuruyor = () => !!ybSon && (ybSon.durum === 'bekliyor' || ybSon.durum === 'calisiyor') && Date.now() - new Date(ybSon.olusturma) < 15 * 60000;
+async function ybKomutYukle() {
+  const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,bitis').eq('cihaz', 'yayin').in('tur', Object.keys(YB_TUR)).order('id', { ascending: false }).limit(1);
+  ybSon = (data || [])[0] || null; ybCiz();
+}
+async function ybDurumYukle() {
+  const { data } = await sb.from('veri').select('deger').eq('anahtar', 'yayin_durum').maybeSingle();
+  ybDurumV = data ? data.deger : null; ybCiz();
+}
+function ybIyi(v) {
+  if (v === true) return true;
+  if (v === false || v == null || v === '') return false;
+  if (typeof v === 'number') return v > 0;
+  return !/^(false|0|hayir|hayır|yok|kapali|kapalı|off|durdu|durdurildi|durduruldu|hata|bagli degil|bağlı değil)$/i.test(String(v).trim());
+}
+function ybCiz() {
+  if (!ybYetki()) return;
+  const sur = ybSuruyor();
+  ['ybBas', 'ybDur', 'ybYt'].forEach(i => $(i).disabled = sur || ybGonderiyor);
+  // Komut durumu ve sonucu
+  let n = '';
+  if (ybGonderiyor) n = 'Gönderiliyor…';
+  else if (ybHata) n = `<span class="h">Gönderilemedi: ${esc(ybHata)}</span>`;
+  else if (ybSon) {
+    const ad = YB_TUR[ybSon.tur] || ybSon.tur, d = ybSon.durum;
+    const dn = { bekliyor: "Yayın PC'nin almasını bekliyor…", calisiyor: 'Yayın PC uyguluyor…', bitti: 'Tamamlandı', hata: 'Hata' };
+    const sure = d === 'bekliyor' && !sur ? ' (15 dakikadır alınmadı)' : '';
+    n = `<b>${esc(ad)}</b> · <span class="${d === 'hata' ? 'h' : d === 'bitti' ? 'ok' : ''}">${esc(dn[d] || d)}${sure}</span> · ${saat(ybSon.olusturma)}`
+      + (ybSon.sonuc ? `<div class="${d === 'hata' ? 'h' : ''}">${esc(String(ybSon.sonuc).slice(0, 300))}</div>` : '');
+  }
+  $('ybNot').innerHTML = n;
+  // Yayın PC durum satırı
+  const v = ybDurumV, z = v && v.zaman ? new Date(v.zaman) : null;
+  const eski = !z || isNaN(z) || Date.now() - z > 60000;
+  let h = '';
+  if (v) {
+    const p = (ad, x) => `<span class="pl${ybIyi(x) ? ' on' : ''}"${typeof x === 'string' ? ` title="${esc(x)}"` : ''}><span class="dt"></span>${ad}</span>`;
+    h = (eski ? `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor${z && !isNaN(z) ? ` · son bilgi ${saat(z)}` : ''}</div><div style="opacity:.5">` : '<div>')
+      + p('vMix', v.vmix) + p('Kayıt', v.kayit) + p('Kanal 1', v.kanal1) + p('Kanal 2', v.kanal2) + p('YouTube', v.youtube) + p('Otomatik', v.otomatik) + '</div>'
+      + (v.asama ? `<div class="ybAlt">${esc(v.asama)}</div>` : '')
+      + (v.hata ? `<div class="ybAlt"><span class="h">${esc(v.hata)}</span></div>` : '');
+  } else h = `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor</div>`;
+  $('ybDurum').innerHTML = h;
+}
+async function ybGonder(tur) {
+  if (!ybYetki() || ybGonderiyor || ybSuruyor()) return;
+  if (tur !== 'yayin_baslat' && !confirm(`Emin misin?\n\n${YB_TUR[tur]} komutu Yayın PC'ye gönderilecek.`)) return;
+  ybGonderiyor = true; ybHata = ''; ybCiz();
+  const { data, error } = await sb.from('komut').insert({ tur, veri: {}, cihaz: 'yayin' }).select('id,tur,durum,sonuc,olusturma,bitis').single();
+  ybGonderiyor = false;
+  if (error) ybHata = error.message; else ybSon = data;
+  ybCiz(); if (typeof komutlariYukle === 'function') komutlariYukle();
+}
+function yayinButonHazirla() {
+  const ok = ybYetki(); $('yayinKontrol').style.display = ok ? '' : 'none';
+  if (!ok) return;
+  $('ybBas').onclick = () => ybGonder('yayin_baslat');
+  $('ybDur').onclick = () => ybGonder('yayin_durdur');
+  $('ybYt').onclick = () => ybGonder('youtube_yeniden');
+  ybKomutYukle(); ybDurumYukle();
+  if (ybKanal) return;
+  ybKanal = sb.channel('yayinbuton')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'komut', filter: 'cihaz=eq.yayin' }, p => { const r = p.new || {}; if (!r.tur || YB_TUR[r.tur]) ybKomutYukle(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'veri', filter: 'anahtar=eq.yayin_durum' }, ybDurumYukle)
+    .subscribe();
+  ybZ = setInterval(() => { if (document.hidden || !ybYetki()) return; ybCiz(); if (ybSuruyor()) ybKomutYukle(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ybYetki()) { ybKomutYukle(); ybDurumYukle(); } });
+}
 // Reklam yardımcıları
 const basHarf = s => (s.match(/[A-Za-zÇĞİÖŞÜçğıöşü]+/g) || ['M']).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
 const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
