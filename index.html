@@ -357,7 +357,7 @@ body.acik .rkAt tbody tr:nth-child(odd) td{background:#eef1ee}body.acik .rkAt tb
 body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .iyiS{margin:-4px 0 14px;font-size:15px;color:#aab4ac}.iyiS b{color:#eef2ef;font-weight:700}
 #onzBant{display:none;position:fixed;left:0;right:0;top:0;z-index:310;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;text-align:center;font-size:11.5px;font-weight:600;color:#cfd6d1;background:rgba(20,26,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
-body.personel #onzBant{display:block}body.personel .sc{padding-top:calc(40px + env(safe-area-inset-top))}
+/* önizleme bandı kapalı (20.12.2026) */
 .onzT{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:960;padding:12px 18px;border-radius:14px;background:#1b211d;border:1px solid rgba(255,255,255,.12);color:#eef2ef;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:all .3s}
 .onzT.g{opacity:1;transform:translate(-50%,0)}
 .navLogo{display:none}@media (min-width:760px){.nav:before{display:none!important}.navLogo{display:block;height:46px;width:auto;max-width:170px;object-fit:contain;object-position:left;margin:0 6px 18px}}
@@ -911,7 +911,7 @@ $('yeniSifreBtn').onclick = async () => {
 };
 $('cikisBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
-const ONIZLEME = true; // personel için komutlar kapalı (önizleme modu)
+const ONIZLEME = false; // 20.12.2026: personel kendi PC'sine komut gönderebilir
 function onizlemeUyar() { const e = document.createElement('div'); e.className = 'onzT'; e.innerHTML = '<i class="ti ti-eye"></i> Önizleme modu · Bu özellik yakında açılacak'; document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('g')); setTimeout(() => { e.classList.remove('g'); setTimeout(() => e.remove(), 400); }, 2600); }
 async function komut(tur, veri = {}, cihaz) {
   if (ONIZLEME && rol !== 'yonetici') { onizlemeUyar(); return; }
