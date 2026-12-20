@@ -1337,7 +1337,7 @@ function yayinCiz() {
   if (!taze && cdYuk && rol === 'yonetici') $('yNot').innerHTML = `<span class="h"><i class="ti ti-alert-triangle"></i> Yayın PC'den toplu yayın bilgisi gelmiyor${canliD && canliD.zaman ? ' · son bilgi ' + saat(canliD.zaman) : ''}</span>`;
   else if (taze && d.hata) $('yNot').innerHTML = `<span class="h">${esc(d.hata)}</span>`;
   else if (taze && $('yNot').querySelector('.h')) $('yNot').textContent = '';
-  if (canli && !yBaslangic) yBaslangic = new Date(); if (!canli) yBaslangic = null;
+  const bz = d.baslangic ? new Date(d.baslangic) : null; yBaslangic = canli ? (bz && !isNaN(bz) ? bz : (yBaslangic || new Date())) : null;
   clearInterval(ySayac); const sure = () => { const s = yBaslangic ? Math.max(0, (Date.now() - yBaslangic) / 1000 | 0) : 0; $('ySure').textContent = [s / 3600, s / 60 % 60, s % 60].map(x => String(x | 0).padStart(2, '0')).join(':'); };
   sure(); if (yBaslangic) ySayac = setInterval(sure, 1000);
 }
