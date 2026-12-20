@@ -56,16 +56,47 @@ html,body{overscroll-behavior-y:contain}
 #acilis.git{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
 #acilis .lg{position:relative;display:flex;align-items:center;justify-content:center;width:min(82vw,380px)}
 #acilis img{width:100%;position:relative;z-index:2;animation:logoGel 1.3s cubic-bezier(.2,.8,.2,1) both}
-#acilis .hal{position:absolute;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #22a447;animation:hal 1.6s ease-out .35s both}
+#acilis .hal{position:absolute;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid var(--mv,#22a447);animation:hal 1.6s ease-out .35s both}
 #acilis .hal.h2{animation-delay:.65s}
 #acilis .hos{font-size:clamp(18px,5.4vw,24px);font-weight:600;color:#f2f2f2;opacity:0;animation:yukari .7s ease-out 1s both;text-align:center}
-#acilis .yz{font:700 clamp(13px,3.9vw,16px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;color:#22a447;text-shadow:0 0 12px rgba(34,164,71,.9);min-height:18px;text-align:center}
+#acilis .yz{font:700 clamp(13px,3.9vw,16px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;color:var(--mv,#22a447);text-shadow:0 0 12px var(--mv,#22a447);min-height:18px;text-align:center}
 #acilis .yz b{display:inline-block;opacity:0;animation:harf .35s ease-out both}
-#acilis .tara{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#22a447,transparent);box-shadow:0 0 18px #22a447;top:-4px;animation:tara 1.4s ease-in-out 1.9s both}
+#acilis .tara{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mv,#22a447),transparent);box-shadow:0 0 18px var(--mv,#22a447);top:-4px;animation:tara 1.4s ease-in-out 1.9s both}
 @keyframes logoGel{0%{opacity:0;transform:scale(.55);filter:blur(10px)}60%{opacity:1;transform:scale(1.06);filter:blur(0) drop-shadow(0 0 30px #22a447)}100%{transform:scale(1);filter:drop-shadow(0 0 14px rgba(34,164,71,.5))}}
 @keyframes hal{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.9)}}
 @keyframes yukari{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes harf{0%{opacity:0;transform:translateY(-6px) scale(1.6);filter:blur(4px);color:#fff}100%{opacity:1;transform:none;filter:none}}
+/* Mevsimlik açılış (20.12.2026): Ara-Şub kış, Mar-May ilkbahar, Haz-Ağu yaz, Eyl-Kas sonbahar. Deneme: ?mevsim=yaz */
+#acilis .mvC{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#acilis .lg,#acilis .hos,#acilis .yz,#acilis .girBtn{z-index:3}
+#acilis .mvIz{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;animation:mvIz 2.6s ease-out .2s both}
+#acilis.mv-kis{--mv:#6fdcff;--mv2:#c9f3ff;background:radial-gradient(circle at 50% 42%,#0c2233 0,#070b12 62%)}
+#acilis.mv-ilk{--mv:#3ddc6b;--mv2:#ff9ad5;background:radial-gradient(circle at 50% 42%,#10301c 0,#0a0f0b 62%)}
+#acilis.mv-yaz{--mv:#ffb020;--mv2:#ff5a1f;background:radial-gradient(circle at 50% 42%,#3a1d05 0,#0e0804 62%)}
+#acilis.mv-son{--mv:#ff8a2a;--mv2:#d9462b;background:radial-gradient(circle at 50% 42%,#2e1508 0,#0d0806 62%)}
+body.acik #acilis[class*=mv-]{background:#f3f4f3}
+#acilis.mv-kis .mvIz{background:radial-gradient(ellipse at 50% 120%,rgba(111,220,255,.28),transparent 60%),linear-gradient(180deg,rgba(201,243,255,.08),transparent 40%)}
+#acilis.mv-yaz .mvIz{inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 9deg,rgba(255,176,32,.13) 11deg 14deg,transparent 16deg 24deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);animation:mvIz 2.6s ease-out .2s both,mvDon 18s linear infinite}
+#acilis.mv-ilk .mvIz{background:radial-gradient(circle at 50% 100%,rgba(61,220,107,.22),transparent 55%)}
+#acilis.mv-son .mvIz{background:radial-gradient(ellipse at 50% 0%,rgba(255,138,42,.2),transparent 60%)}
+#acilis.mv-kis img{animation:logoKis 1.5s cubic-bezier(.2,.8,.2,1) both}
+#acilis.mv-yaz img{animation:logoYaz 1.4s cubic-bezier(.2,.8,.2,1) both}
+#acilis.mv-ilk img{animation:logoIlk 1.4s cubic-bezier(.2,.8,.2,1) both}
+#acilis.mv-son img{animation:logoSon 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mvIz{from{opacity:0}to{opacity:1}}
+@keyframes mvDon{to{transform:rotate(360deg)}}
+@keyframes logoKis{0%{opacity:0;transform:scale(1.25);filter:blur(14px) brightness(3) hue-rotate(160deg);clip-path:inset(48% 0 48% 0)}
+  25%{opacity:1;clip-path:inset(30% 0 52% 0);transform:translateX(-14px) scale(1.08)}
+  32%{clip-path:inset(10% 0 70% 0);transform:translateX(12px) scale(1.05)}
+  40%{clip-path:inset(0 0 0 0);transform:translateX(-5px) scale(1.03);filter:blur(2px) brightness(1.8) drop-shadow(0 0 30px var(--mv))}
+  48%{transform:translateX(4px)}
+  70%{transform:none;filter:brightness(1.25) drop-shadow(0 0 34px var(--mv))}
+  100%{opacity:1;transform:none;clip-path:inset(0);filter:drop-shadow(0 0 16px var(--mv))}}
+@keyframes logoYaz{0%{opacity:0;transform:scale(.2);filter:brightness(6) blur(16px)}45%{opacity:1;transform:scale(1.12);filter:brightness(2.2) drop-shadow(0 0 60px var(--mv))}100%{transform:none;filter:drop-shadow(0 0 18px var(--mv))}}
+@keyframes logoIlk{0%{opacity:0;transform:translateY(40px) scale(.7);filter:blur(10px)}60%{opacity:1;transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 30px var(--mv))}100%{transform:none;filter:drop-shadow(0 0 14px var(--mv))}}
+@keyframes logoSon{0%{opacity:0;transform:translateY(-60px) rotate(-8deg);filter:blur(8px)}45%{opacity:1;transform:translateY(8px) rotate(4deg)}65%{transform:translateY(-3px) rotate(-2deg)}100%{transform:none;filter:drop-shadow(0 0 16px var(--mv))}}
+@media(prefers-reduced-motion:reduce){#acilis .mvC{display:none}}
+#acilis .yz{max-width:94vw;padding:0 8px;box-sizing:border-box;line-height:1.5}@media(max-width:480px){#acilis .yz{letter-spacing:.1em;font-size:12px}}
 @keyframes tara{0%{top:-4px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
 #yenile{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;z-index:400;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#161616;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;color:#22a447;font-size:20px;opacity:0;transform:translateY(-50px);pointer-events:none}
 #yenile.don i{animation:don .8s linear infinite}
@@ -544,7 +575,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </style>
 </head>
 <body>
-<div id="acilis"><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
+<div id="acilis"><span class="mvIz"></span><canvas class="mvC"></canvas><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -1169,6 +1200,39 @@ function baslat() {
 
 // Açılış animasyonu
 $('yz').innerHTML = [...'2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+// Mevsimlik açılış
+const MEVSIM = (() => { const q = new URLSearchParams(location.search).get('mevsim'); if (['kis', 'ilk', 'yaz', 'son'].includes(q)) return q;
+  const a = new Date().getMonth(); return a === 11 || a < 2 ? 'kis' : a < 5 ? 'ilk' : a < 8 ? 'yaz' : 'son'; })();
+const MEVSIM_AD = { kis: 'KIŞ', ilk: 'İLKBAHAR', yaz: 'YAZ', son: 'SONBAHAR' };
+$('acilis').classList.add('mv-' + MEVSIM);
+$('yz').innerHTML = [...MEVSIM_AD[MEVSIM] + ' · 2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .04}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+function mevsimParcacik() {
+  const a = $('acilis'), c = a && a.querySelector('.mvC'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const x = c.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2); let W, H;
+  const boy = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }; boy();
+  const cs = getComputedStyle(a), r1 = cs.getPropertyValue('--mv').trim() || '#22a447', r2 = cs.getPropertyValue('--mv2').trim() || '#fff';
+  const N = Math.round(Math.min(140, W * H / 9000)), R = Math.random, p = [];
+  for (let i = 0; i < N; i++) p.push({ x: R() * W, y: R() * H, s: 1 + R() * 3, v: .3 + R() * 1.2, a: R() * 6.28, w: R() * .04 - .02, k: R() < .5 ? r1 : r2, h: R() < .25 ? (R() < .5 ? '0' : '1') : null });
+  const bas = performance.now();
+  (function ciz(t) {
+    if (!c.isConnected) return; const g = (t - bas) / 1000;
+    x.clearRect(0, 0, W, H); x.globalAlpha = Math.min(1, g * 1.5);
+    for (const q of p) {
+      if (MEVSIM === 'kis') { q.y += q.v * .9; q.x += Math.sin(g * 1.3 + q.a) * .4; }
+      else if (MEVSIM === 'yaz') { q.y -= q.v * 1.1; q.x += Math.sin(g * 2 + q.a) * .5; }
+      else if (MEVSIM === 'ilk') { q.y -= q.v * .7; q.x += Math.cos(g + q.a) * .6; q.a += q.w; }
+      else { q.y += q.v * .8; q.x += .9 + Math.sin(g * 1.8 + q.a) * 1.1; q.a += q.w * 3; }
+      if (q.y > H + 10) q.y = -10; if (q.y < -10) q.y = H + 10; if (q.x > W + 10) q.x = -10; if (q.x < -10) q.x = W + 10;
+      x.fillStyle = q.k; x.shadowColor = q.k; x.shadowBlur = 8;
+      if (q.h && MEVSIM === 'kis') { x.font = (8 + q.s * 3) + 'px ui-monospace,monospace'; x.fillText(q.h, q.x, q.y); }
+      else if (MEVSIM === 'son' || MEVSIM === 'ilk') { x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillRect(-q.s * 1.6, -q.s * .7, q.s * 3.2, q.s * 1.4); x.restore(); }
+      else x.fillRect(q.x, q.y, q.s, q.s);
+    }
+    requestAnimationFrame(ciz);
+  })(bas);
+  addEventListener('resize', boy, { once: true });
+}
+mevsimParcacik();
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
@@ -1183,7 +1247,7 @@ function acilisIlk() {
     acilisZ = setTimeout(acilisKapat, 5000);
   });
 }
-window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
+window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); mevsimParcacik(); acilisSesi(); };
 // Tema
 function temaUygula(t) {
   document.body.classList.toggle('acik', t === 'acik');
@@ -1464,7 +1528,54 @@ window.fotoGonder = (id, inp) => {
 };
 
 // Açılış sesi (tarayıcılar sesi ancak dokunuşla izin verir)
+let acSesSon = 0;
 function acilisSesi() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
+    const ac = window._acCtx || (window._acCtx = new AC());
+    return (ac.state === 'suspended' ? ac.resume() : Promise.resolve()).then(() => new Promise((ok, red) => setTimeout(() => ac.state === 'running' ? ok() : red(), 60)))
+      .then(() => { if (performance.now() - acSesSon < 2500) return; acSesSon = performance.now(); epikSes(ac); });
+  } catch { return Promise.reject(); }
+}
+function epikSes(ac) {
+  const T = ac.currentTime + .03, ana = ac.createGain(), kmp = ac.createDynamicsCompressor(); ana.gain.value = .8; ana.connect(kmp); kmp.connect(ac.destination);
+  // Yankı (üretilmiş impuls)
+  const yk = ac.createConvolver(), uz = ac.sampleRate * 2.6, ib = ac.createBuffer(2, uz, ac.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = ib.getChannelData(k); for (let i = 0; i < uz; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / uz, 2.4); }
+  yk.buffer = ib; const ykG = ac.createGain(); ykG.gain.value = .45; yk.connect(ykG); ykG.connect(ana);
+  const gurultu = sn => { const b = ac.createBuffer(1, ac.sampleRate * sn, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; return n; };
+  const zarf = (g, t, a, tepe, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(tepe, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const KOK = { kis: 146.83, ilk: 196, yaz: 164.81, son: 110 }[MEVSIM], MAJ = MEVSIM === 'yaz' || MEVSIM === 'ilk';
+  const ARALIK = MAJ ? [0, 4, 7, 11, 12, 16, 19, 24] : [0, 3, 7, 10, 12, 15, 19, 24], hz = y => KOK * Math.pow(2, y / 12);
+  // 1) Yükselen süpürme (0 → 0.95 sn)
+  const n1 = gurultu(1.1), bp = ac.createBiquadFilter(), g1 = ac.createGain(); bp.type = 'bandpass'; bp.Q.value = 6;
+  bp.frequency.setValueAtTime(300, T); bp.frequency.exponentialRampToValueAtTime(9000, T + .95);
+  g1.gain.setValueAtTime(.0001, T); g1.gain.exponentialRampToValueAtTime(.5, T + .9); g1.gain.exponentialRampToValueAtTime(.0001, T + 1);
+  n1.connect(bp); bp.connect(g1); g1.connect(ana); g1.connect(yk); n1.start(T); n1.stop(T + 1.1);
+  const o1 = ac.createOscillator(), g1b = ac.createGain(); o1.type = 'sawtooth'; o1.frequency.setValueAtTime(hz(-12), T); o1.frequency.exponentialRampToValueAtTime(hz(12), T + .95);
+  const lp1 = ac.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.setValueAtTime(400, T); lp1.frequency.exponentialRampToValueAtTime(5000, T + .95);
+  g1b.gain.setValueAtTime(.0001, T); g1b.gain.exponentialRampToValueAtTime(.12, T + .9); g1b.gain.exponentialRampToValueAtTime(.0001, T + 1);
+  o1.connect(lp1); lp1.connect(g1b); g1b.connect(ana); o1.start(T); o1.stop(T + 1.05);
+  // 2) Darbe (0.95 sn): alt bas + çarpma + güçlü akor
+  const D = T + .95;
+  const kick = ac.createOscillator(), gk = ac.createGain(); kick.type = 'sine'; kick.frequency.setValueAtTime(140, D); kick.frequency.exponentialRampToValueAtTime(34, D + .7);
+  zarf(gk, D, .005, 1.2, 1.3); kick.connect(gk); gk.connect(ana); kick.start(D); kick.stop(D + 1.4);
+  const n2 = gurultu(.6), hp = ac.createBiquadFilter(), g2 = ac.createGain(); hp.type = 'highpass'; hp.frequency.value = 1800; zarf(g2, D, .002, .5, .5);
+  n2.connect(hp); hp.connect(g2); g2.connect(ana); g2.connect(yk); n2.start(D); n2.stop(D + .6);
+  const sat = ac.createWaveShaper(), eg = new Float32Array(256); for (let i = 0; i < 256; i++) { const v = i / 128 - 1; eg[i] = Math.tanh(v * 3); } sat.curve = eg;
+  const ga = ac.createGain(), lpa = ac.createBiquadFilter(); lpa.type = 'lowpass'; lpa.frequency.setValueAtTime(4000, D); lpa.frequency.exponentialRampToValueAtTime(500, D + 2.2);
+  zarf(ga, D, .01, .22, 2.2); sat.connect(lpa); lpa.connect(ga); ga.connect(ana); ga.connect(yk);
+  [0, 7, 12, MAJ ? 16 : 15].forEach((y, i) => { [-6, 6].forEach(dt => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(y - 12); o.detune.value = dt; o.connect(sat); o.start(D); o.stop(D + 2.4); }); });
+  // 3) Dijital arpej (1.05 → 2.4 sn), yankılı
+  const gec = ac.createDelay(), gecG = ac.createGain(); gec.delayTime.value = .18; gecG.gain.value = .35; gec.connect(gecG); gecG.connect(gec); gecG.connect(ana);
+  for (let i = 0; i < 14; i++) { const t = D + .1 + i * .085, y = ARALIK[i % ARALIK.length] + 12 + (i >= 8 ? 12 : 0);
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = MEVSIM === 'kis' ? 'triangle' : 'square'; o.frequency.value = hz(y);
+    zarf(g, t, .004, MEVSIM === 'kis' ? .16 : .07, .12); o.connect(g); g.connect(ana); g.connect(gec); o.start(t); o.stop(t + .2); }
+  // 4) Parıltı / çan (2.3 sn)
+  const P = D + 1.35; [24, 31, 36].forEach((y, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(y) * (MEVSIM === 'kis' ? 2 : 1);
+    zarf(g, P + i * .06, .005, .09, 1.6); o.connect(g); g.connect(ana); g.connect(yk); o.start(P); o.stop(P + 2); });
+}
+function _eskiAcilisSesi() {
   try { const a = window._acSes || (window._acSes = new Audio('acilis.mp3')); a.volume = .85; a.currentTime = 0; return a.play(); } catch { return Promise.reject(); }
 }
 acilisIlk();
