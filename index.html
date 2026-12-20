@@ -48,7 +48,7 @@ textarea{min-height:80px;resize:vertical}
 .hb{display:flex;gap:10px}.hb img{width:96px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:#222}
 .geri{background:none;border:none;color:#9a9a9a;width:auto;padding:0 0 10px;font-size:14px}
 a{color:#7bd88f}
-body.personel .yon{display:none!important}
+body.personel .yon,body.personel #yayinKontrol{display:none!important}
 select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:10px;padding:8px}
 
 html,body{overscroll-behavior-y:contain}
@@ -1219,6 +1219,7 @@ function ybIyi(v) {
   return !/^(false|0|hayir|hayır|yok|kapali|kapalı|off|durdu|durdurildi|durduruldu|hata|bagli degil|bağlı değil)$/i.test(String(v).trim());
 }
 function ybCiz() {
+  $('yayinKontrol').style.display = ybYetki() ? '' : 'none';
   if (!ybYetki()) return;
   const sur = ybSuruyor();
   const pcAcik = ybPcAcik();
