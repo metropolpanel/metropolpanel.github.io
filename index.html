@@ -288,7 +288,14 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .pfl input.oto{animation:otoGel 1.6s ease-out}
 .pfs .isk{width:10px;height:10px;border-radius:50%;background:#555;flex:0 0 10px}.pfs .isk.y{background:#22c55e;box-shadow:0 0 8px #22c55e}.pfs .isk.s{background:#eab308;animation:nab 1.2s infinite}.pfs .isk.k{background:#e5484d}.pfs .isk.c{background:#e5484d;animation:nab 1.2s infinite}
 .pfs .pd.k{color:#f09595}.pfs .pd a{color:inherit;text-decoration:underline}
-.yBas:disabled{opacity:.4;cursor:not-allowed}
+.yBas:disabled,.yBit:disabled,.yGiz:disabled,.otoBtn:disabled{opacity:.4;cursor:not-allowed}
+.yAlt{display:flex;gap:8px;margin-top:8px}.yAlt>button{flex:1;margin:0}.yGiz{border-color:#3a3a3a;color:#d6d6d6;background:#1a1a1a}
+.yGizD{text-align:center;margin-top:6px}.yGizD.ok{color:#7bd88f}.cnNot{text-align:center;margin-top:8px;overflow-wrap:anywhere}.cnNot .h{color:#f09595}.cnNot .ok{color:#7bd88f}
+#p-canli .yk2,#p-canli .ybk{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+#p-canli .yk2 button,#p-canli .ybk button,#p-canli .pfk,#p-canli .ssb{min-height:44px}
+#p-canli .yk2 input{min-height:44px;box-sizing:border-box;max-width:100%}
+.pfs .pd{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:600px){#p-canli{overflow-x:hidden}.yAlt{flex-direction:column}.ybkB{display:grid!important;grid-template-columns:1fr!important}.yk2{padding:12px}.liSon{font-size:13px}.ykUst{flex-wrap:wrap;gap:6px}}
 .liSon{display:none;gap:12px;align-items:flex-start;margin:0 0 10px;padding:13px;border-radius:14px;background:#0a66c2;color:#fff;font-size:14px;animation:nab 1.6s infinite}.liSon.acik{display:flex}.liSon>i{font-size:26px}.liSon a{color:#fff}
 @keyframes otoGel{0%{border-color:#3ddc6b;box-shadow:0 0 0 4px rgba(61,220,107,.35);background:rgba(34,164,71,.2)}100%{}}
 .otoBtn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:13px;border-radius:14px;font-weight:700;border:1px dashed rgba(61,220,107,.6);background:rgba(34,164,71,.1);color:#7bd88f}
@@ -622,8 +629,11 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="pf" id="pfListe"></div>
     <div class="liSon" id="liSon"><i class="ti ti-brand-linkedin"></i><div><b>Son adım: LinkedIn sayfasında yayını başlat</b><div id="liSonL"></div></div></div>
     <button class="yBas" id="yBas" disabled><i class="ti ti-broadcast"></i> Hepsini yayına ver</button>
-    <button class="yBit" id="yBit"><i class="ti ti-player-stop"></i> Toplu yayını kapat</button>
+    <div class="yAlt"><button class="yBit" id="yBit"><i class="ti ti-player-stop"></i> Toplu yayını kapat</button>
+    <button class="yGiz" id="yGiz" style="display:none"><i class="ti ti-eye-off"></i> Yayını gizle</button></div>
+    <div class="m yGizD" id="yGizD"></div>
     <div class="m" style="margin-top:6px;text-align:center;font-size:11px">Toplu yayını kapatmak 7/24 yayını kapatmaz.</div>
+    <div class="m cnNot" id="cnNot"></div>
     <div class="m" id="yNot" style="margin-top:8px;text-align:center"></div>
   </div>
   </div>
@@ -1122,7 +1132,7 @@ window.rolVer = async (uid, r) => {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); } else veriYukle(); ekranYukle();
+  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else veriYukle(); ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
@@ -1132,6 +1142,7 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, reklamYonetimiCiz)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri', filter: 'anahtar=eq.canli_durum' }, () => rol === 'yonetici' && canliDurumYukle())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'komut', filter: 'cihaz=eq.yayin' }, p => { if (rol === 'yonetici' && /^canli_/.test(((p.new || {}).tur) || '')) cnKomutYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); duyListeYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, () => { ayarKontrol(); alarmCiz(); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'aktivite' }, () => { if (sahip && suankiSekme === 'ayar') merkezYukle(); })
@@ -1340,6 +1351,39 @@ function yayinCiz() {
   const bz = d.baslangic ? new Date(d.baslangic) : null; yBaslangic = canli ? (bz && !isNaN(bz) ? bz : (yBaslangic || new Date())) : null;
   clearInterval(ySayac); const sure = () => { const s = yBaslangic ? Math.max(0, (Date.now() - yBaslangic) / 1000 | 0) : 0; $('ySure').textContent = [s / 3600, s / 60 % 60, s % 60].map(x => String(x | 0).padStart(2, '0')).join(':'); };
   sure(); if (yBaslangic) ySayac = setInterval(sure, 1000);
+  if (typeof cnCiz === 'function' && $('cnNot')) cnCiz();
+}
+// Komut kilidi: sunucudaki son canli_* komutuna bakar; bir yönetici gönderince diğer cihazlarda da kilitli görünür
+const CN_TUR = { canli_hazirla: 'Anahtarları al', canli_baslat: 'Hepsini yayına ver', canli_bitir: 'Toplu yayını kapat', canli_gizle: 'Yayını gizle' };
+let cnSon = null, cnGonderiyor = false;
+const cnSuruyor = () => !!cnSon && (cnSon.durum === 'bekliyor' || cnSon.durum === 'calisiyor') && Date.now() - new Date(cnSon.olusturma) < 10 * 60000;
+async function cnKomutYukle() { if (rol !== 'yonetici') return;
+  const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma').eq('cihaz', 'yayin').in('tur', Object.keys(CN_TUR)).order('id', { ascending: false }).limit(1);
+  cnSon = (data || [])[0] || null; yayinCiz(); }
+async function cnGonder(tur, veri) {
+  if (cnGonderiyor || cnSuruyor()) return false;
+  cnGonderiyor = true; yayinCiz();
+  const { data, error } = await sb.from('komut').insert({ tur, veri, cihaz: 'yayin' }).select('id,tur,durum,sonuc,olusturma').single();
+  cnGonderiyor = false;
+  if (error) { $('cnNot').innerHTML = `<span class="h">Gönderilemedi: ${esc(/row-level security/i.test(error.message) ? 'Yayın PC kapalı ya da yönetici yetkin yok' : error.message)}</span>`; yayinCiz(); return false; }
+  cnSon = data; yayinCiz(); return true; }
+function cnCiz() {
+  const kilit = cnGonderiyor || cnSuruyor(), d = canliD || {}, taze = cdTaze();
+  ['yOto', 'yBit', 'yGiz'].forEach(i => $(i).disabled = kilit);
+  if (kilit) $('yBas').disabled = true;
+  let n = '';
+  if (cnGonderiyor) n = 'Gönderiliyor…';
+  else if (cnSon) { const ad = CN_TUR[cnSon.tur] || cnSon.tur, du = cnSon.durum;
+    const dn = { bekliyor: "Yayın PC'nin almasını bekliyor…", calisiyor: 'Yayın PC uyguluyor…', bitti: 'Tamamlandı', hata: 'Hata' };
+    n = `<b>${esc(ad)}</b> · <span class="${du === 'hata' ? 'h' : du === 'bitti' ? 'ok' : ''}">${esc(dn[du] || du)}</span> · ${saat(cnSon.olusturma)}`
+      + (cnSon.sonuc && du === 'hata' ? `<div class="h">${esc(String(cnSon.sonuc).slice(0, 300))}</div>` : ''); }
+  if (!$('cnNot').querySelector('.h') || cnSon || cnGonderiyor) $('cnNot').innerHTML = n;
+  // Gizle: son_yayin varsa ve en az bir platform gizli değilse görünür; hepsi gizliyse "Gizlendi"
+  const sy = taze && d.son_yayin && d.son_yayin.platformlar ? d.son_yayin : null, pl = sy ? Object.values(sy.platformlar) : [];
+  const acikVar = pl.some(p => p && p.gizli === false), hepsiGizli = pl.length > 0 && pl.every(p => p && p.gizli === true);
+  $('yGiz').style.display = sy && acikVar ? '' : 'none';
+  $('yGizD').className = 'm yGizD' + (hepsiGizli ? ' ok' : '');
+  $('yGizD').innerHTML = sy && hepsiGizli ? `<i class="ti ti-circle-check"></i> Gizlendi · ${esc(sy.baslik || '')}` : sy && acikVar ? `Son yayın: ${esc(sy.baslik || '')}${sy.zaman ? ' · ' + saat(sy.zaman) : ''}` : '';
 }
 function baslikAl() { const b = $('yBaslik').value.trim();
   if (!b) { $('yNot').textContent = 'Önce yayın başlığını yaz.'; $('yBaslik').focus(); return null; }
@@ -1351,17 +1395,21 @@ $('yOto').onclick = () => {
   if (!pfSecili.length) { $('yNot').textContent = 'En az bir platform seç.'; return; }
   const veri = { platformlar: pfSecili.slice(), baslik };
   if (pfSecili.includes('linkedin') && (liLink.sunucu || liLink.anahtar)) veri.linkler = { linkedin: { sunucu: liLink.sunucu, anahtar: liLink.anahtar } };
-  komut('canli_hazirla', veri, 'yayin');
-  $('yNot').innerHTML = `<i class="ti ti-loader-2 donen"></i> Yayın PC ${pfSecili.join(', ')} için yayını hazırlıyor…`;
+  cnGonder('canli_hazirla', veri).then(ok => { if (ok) $('yNot').innerHTML = `<i class="ti ti-loader-2 donen"></i> Yayın PC ${pfSecili.join(', ')} için yayını hazırlıyor…`; });
 };
 $('yBas').onclick = () => {
   const baslik = baslikAl(); if (!baslik) return;
   if (!(cdTaze() && canliD.hepsi_hazir === true)) { $('yNot').textContent = 'Önce tüm platformlar hazır olmalı.'; return; }
   if (!confirm(`Şu başlıkla yayına girilecek:\n"${baslik}"\n\nPlatformlar: ${PLATFORM.filter(p => pfSecili.includes(p[0])).map(p => p[1]).join(', ')}`)) return;
-  komut('canli_baslat', { platformlar: pfSecili.slice() }, 'yayin');
-  $('yNot').textContent = 'Yayına verme komutu Yayın PC\'ye gönderildi…';
+  cnGonder('canli_baslat', { platformlar: pfSecili.slice() }).then(ok => { if (ok) $('yNot').textContent = 'Yayına verme komutu Yayın PC\'ye gönderildi…'; });
 };
-$('yBit').onclick = () => { if (!confirm('Toplu yayın (Facebook, LinkedIn, YouTube Denizli Metropol) kapatılsın mı?\n7/24 yayın kapanmaz.')) return; komut('canli_bitir', {}, 'yayin'); $('yNot').textContent = 'Kapatma komutu gönderildi…'; };
+$('yBit').onclick = () => { if (!confirm('Toplu yayın (Facebook, LinkedIn, YouTube Denizli Metropol) kapatılsın mı?\n7/24 yayın kapanmaz.')) return; cnGonder('canli_bitir', {}).then(ok => { if (ok) $('yNot').textContent = 'Kapatma komutu gönderildi…'; }); };
+$('yGiz').onclick = () => { if (!confirm('Son yayın Facebook ve YouTube\'dan gizlensin mi?')) return; cnGonder('canli_gizle', {}).then(ok => { if (ok) $('yNot').textContent = 'Gizleme komutu gönderildi…'; }); };
+// Telefon kilidi açılınca / internet gelince durumu sunucudan yenile
+function yayinYenile() { if (rol !== 'yonetici') return; canliDurumYukle(); cnKomutYukle(); if (typeof ybDurumYukle === 'function') { ybDurumYukle(); ybKomutYukle(); } cihazYukle(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) yayinYenile(); });
+addEventListener('online', yayinYenile); addEventListener('pageshow', e => { if (e.persisted) yayinYenile(); });
+setInterval(() => { if (!document.hidden && cnSuruyor()) cnKomutYukle(); }, 5000);
 setInterval(() => { if (!document.hidden && rol === 'yonetici') canliDurumYukle(); }, 15000);
 yayinCiz();
 
