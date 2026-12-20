@@ -37,7 +37,8 @@ textarea{min-height:80px;resize:vertical}
 .pg{display:none}.pg.on{display:block}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .kl{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.st{font-size:11px;padding:2px 8px;border-radius:10px;background:#2a2a2a}.st.bitti{background:#16391f;color:#7bd88f}.st.hata{background:#3a1515;color:#f09595}.st.calisiyor,.st.bekliyor{background:#3a3010;color:#e8c460}
+.st{font-size:11px;padding:2px 8px;border-radius:10px;background:#2a2a2a}.st.bitti{background:#16391f;color:#7bd88f}.st.hata{background:#3a1515;color:#f09595}.st.calisiyor,.st.bekliyor{background:#3a3010;color:#e8c460}.st.iniyor{background:#10283a;color:#7cc4f0}
+.arK{border-top:1px solid rgba(255,255,255,.08);padding:8px 0}.arSoru{margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(232,196,96,.12);border:1px solid rgba(232,196,96,.4)}
 #ekranImg{width:100%;border-radius:10px;margin-top:8px;display:none}
 .yk{color:#777;text-align:center;padding:40px 10px}
 #giris{max-width:420px;margin:60px auto;padding:0 16px;text-align:center}
@@ -605,6 +606,16 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
     <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (rtmp://… veya …m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
   </div>
+  <div class="cd" id="arsivKart" style="display:none">
+    <div class="m pcdT"><i class="ti ti-cloud-download"></i> Yayın PC · Link ile yükle</div>
+    <input id="arLink" placeholder="Link (Drive, WeTransfer, SendGB…)" inputmode="url">
+    <input id="arIsim" placeholder="İsim Soyisim">
+    <input id="arUnvan" placeholder="Ünvan">
+    <textarea id="arNot" placeholder="Claude'a not (örn. 2027 fuar heimtextil ahmet)" style="min-height:56px"></textarea>
+    <div class="hata" id="arHata"></div>
+    <button class="bg" id="arGonder"><i class="ti ti-send"></i> Yayın PC'ye gönder</button>
+    <div id="arListe" style="margin-top:10px"></div>
+  </div>
   <div id="pcListe2"></div>
 </div>
 <div class="pg" id="p-reklam"><div class="rkA">
@@ -874,6 +885,7 @@ async function rolBul(u) {
   const sh = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle(); sahip = !!sh.data; document.body.classList.toggle('sahip', sahip); const dyy = sahip || !!(await sb.from('duyuru_yetki').select('uid').eq('uid', u.id).maybeSingle()).data; duyurucu = dyy; document.body.classList.toggle('duyurucu', dyy);
   profilYukle();
   baslat();
+  arsivHazirla();
 }
 $('bekleCikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 let girisTuru = 'yonetici';
@@ -976,6 +988,58 @@ function montajFormu(k, linkId, gonderId, notId, cihazAl) {
 }
 montajFormu('l', 'link', 'indirBtn', 'lNot', () => benimCihaz);
 const pSifirla = montajFormu('u', 'pcdLink', 'pcdIndir', 'pcdNot', () => seciliPc);
+
+// Yayın PC · Link ile yükle (komut tur "arsiv"; indirme/klasörleme Yayın PC ajanında)
+// Yetki: yönetici + Nurgül + Hüseyin (sunucuda da RLS k_personel_arsiv_* ile)
+const ARSIV_PERSONEL = ['nurgul', 'huseyin'];
+const arYetki = () => rol === 'yonetici' || (rol === 'personel' && ARSIV_PERSONEL.includes(benimCihaz));
+let arKanal = null, arYenileZ = null, arCevapId = null;
+const arDurumAd = { bekliyor: 'Bekliyor', calisiyor: 'İniyor', iniyor: 'İniyor', bitti: 'Tamam', hata: 'Hata' };
+const arDurumSinif = { bekliyor: 'bekliyor', calisiyor: 'iniyor', iniyor: 'iniyor', bitti: 'bitti', hata: 'hata' };
+const arSoruMu = k => /^\s*SORU:/i.test(k.sonuc || '');
+async function arsivYukle() {
+  if (!arYetki()) return;
+  const { data } = await sb.from('komut').select('id,durum,sonuc,olusturma,veri').eq('tur', 'arsiv').eq('cihaz', 'yayin').order('id', { ascending: false }).limit(5);
+  const l = data || [];
+  $('arListe').innerHTML = l.map(k => { const v = k.veri || {}, soru = arSoruMu(k);
+    return `<div class="arK"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(v.isim || '—')}</b><span><span class="st ${soru ? 'bekliyor' : arDurumSinif[k.durum] || ''}">${soru ? 'Soru var' : arDurumAd[k.durum] || esc(k.durum)}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
+      <div class="m kl">${esc(v.unvan || '')}${v.not ? ' · ' + esc(v.not) : ''}</div>
+      ${soru ? `<div class="arSoru"><b>Yayın PC soruyor:</b> ${esc(k.sonuc.replace(/^\s*SORU:\s*/i, ''))}
+        <textarea id="arCevap${k.id}" placeholder="Cevabını yaz" style="min-height:48px;margin-top:6px"></textarea><button class="bg" onclick="arsivCevapla(${k.id})">Cevapla ve yeniden gönder</button></div>`
+      : k.sonuc ? `<div class="kl" style="margin-top:4px">${esc(k.sonuc)}</div>` : ''}</div>`; }).join('') || '<div class="m">Henüz gönderim yok.</div>';
+  clearTimeout(arYenileZ);
+  if (l.some(k => /bekliyor|calisiyor|iniyor/.test(k.durum))) arYenileZ = setTimeout(arsivYukle, 5000);
+}
+async function arsivGonder(veri) {
+  const { error } = await sb.from('komut').insert({ tur: 'arsiv', cihaz: 'yayin', veri });
+  if (error) { $('arHata').textContent = 'Gönderilemedi: ' + error.message; return false; }
+  arsivYukle(); return true;
+}
+$('arGonder').onclick = async () => {
+  $('arHata').textContent = '';
+  if (!arYetki()) return $('arHata').textContent = 'Bu işlem için yetkin yok.';
+  const url = $('arLink').value.trim(), isim = $('arIsim').value.trim(), unvan = $('arUnvan').value.trim(), not = $('arNot').value.trim();
+  if (!/^https?:\/\//.test(url)) return $('arHata').textContent = 'Geçerli bir link yapıştır.';
+  if (!isim) return $('arHata').textContent = 'İsim soyisim yaz.';
+  if (!unvan) return $('arHata').textContent = 'Ünvan yaz.';
+  $('arGonder').disabled = true;
+  if (await arsivGonder({ url, isim, unvan, not })) ['arLink', 'arIsim', 'arUnvan', 'arNot'].forEach(i => $(i).value = '');
+  $('arGonder').disabled = false;
+};
+window.arsivCevapla = async id => {
+  const c = ($('arCevap' + id) || {}).value?.trim(); if (!c) return;
+  const { data } = await sb.from('komut').select('veri,sonuc').eq('id', id).single(); if (!data) return;
+  const v = data.veri || {}, soru = (data.sonuc || '').replace(/^\s*SORU:\s*/i, '');
+  await arsivGonder({ url: v.url, isim: v.isim, unvan: v.unvan, not: [v.not, `Soru: ${soru} → Cevap: ${c}`].filter(Boolean).join('\n') });
+};
+function arsivHazirla() {
+  const ok = arYetki(); $('arsivKart').style.display = ok ? '' : 'none'; if (!ok) return;
+  // Oturum sekmesi personelde gizli: Nurgül/Hüseyin için kart İşler sayfasına taşınır
+  const hedef = rol === 'yonetici' ? $('pcListe2') : $('araSonuc').nextSibling;
+  hedef.parentNode.insertBefore($('arsivKart'), hedef);
+  arsivYukle();
+  if (!arKanal) arKanal = sb.channel('arsiv').on('postgres_changes', { event: '*', schema: 'public', table: 'komut', filter: 'cihaz=eq.yayin' }, p => (p.new || {}).tur === 'arsiv' && arsivYukle()).subscribe();
+}
 
 function durumCiz() {
   const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
