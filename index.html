@@ -55,17 +55,16 @@ html,body{overscroll-behavior-y:contain}
 /* Açılış: arkada akan kod satırları */
 #acilis .kod{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;padding:12px 14px;font:500 12px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22a447;opacity:.3;text-align:left;white-space:pre;
   -webkit-mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%);mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%)}
-#acilis .kodAk{animation:kodAk 9s linear infinite}
+#acilis .kodAk{animation:kodAk 9s linear infinite;filter:blur(.6px)}
 #acilis .kodAk>div{overflow:hidden;width:0;animation:kodYaz .35s steps(24) forwards}
 @keyframes kodAk{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 #acilis .pnc{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#acilis .pnc .pn{position:absolute;width:190px;background:rgba(6,18,10,.88);border:1px solid #22a447;border-radius:6px;box-shadow:0 0 18px rgba(34,164,71,.45);font:500 10px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7dffa0;text-align:left;overflow:hidden;animation:pnAc 1.5s ease both}
-#acilis .pnc .pn b{display:block;padding:3px 8px;background:#22a447;color:#03140a;font-weight:700;font-size:9.5px;letter-spacing:.06em}
-#acilis .pnc .pn b::after{content:'● ● ●';float:right;opacity:.7;letter-spacing:2px}
-#acilis .pnc .pn i{display:block;font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden;width:0;animation:kodYaz .3s steps(20) forwards}
-#acilis .pnc .pn i:first-of-type{padding-top:5px}#acilis .pnc .pn i:last-child{padding-bottom:6px}
-@keyframes pnAc{0%{opacity:0;transform:scale(.6) scaleY(.05)}12%{opacity:1;transform:scale(1) scaleY(1)}82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.9) scaleY(.05)}}
-body.acik #acilis .pnc{opacity:.6}
+#acilis .pnc .pn{position:absolute;width:150px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.1);border-radius:4px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font:400 8px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgba(200,230,210,.55);text-align:left;overflow:hidden;animation:pnAc 1.5s ease both}
+#acilis .pnc .pn b{display:block;height:9px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);font-size:0}
+#acilis .pnc .pn i{display:block;font-style:normal;padding:0 7px;white-space:nowrap;overflow:hidden;width:0;filter:blur(1.4px);animation:kodYaz .3s steps(20) forwards}
+#acilis .pnc .pn i:first-of-type{padding-top:4px}#acilis .pnc .pn i:last-child{padding-bottom:5px}
+@keyframes pnAc{0%{opacity:0;transform:translateY(6px)}15%{opacity:.75;transform:none}80%{opacity:.75}100%{opacity:0}}
+body.acik #acilis .pnc{opacity:.5}
 #acilis .kod .ak{color:#9dffb8}
 @keyframes kodYaz{to{width:100%}}
 @media(min-width:900px){#acilis .kod{columns:2;column-gap:40px;font-size:13px}}
