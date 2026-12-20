@@ -289,6 +289,14 @@ body.acik #piyasa{background:rgba(255,255,255,.92);border-top-color:#e3e3e3}body
 .pfs .isk{width:10px;height:10px;border-radius:50%;background:#555;flex:0 0 10px}.pfs .isk.y{background:#22c55e;box-shadow:0 0 8px #22c55e}.pfs .isk.s{background:#eab308;animation:nab 1.2s infinite}.pfs .isk.k{background:#e5484d}.pfs .isk.c{background:#e5484d;animation:nab 1.2s infinite}
 .pfs .pd.k{color:#f09595}.pfs .pd a{color:inherit;text-decoration:underline}
 .yBas:disabled,.yBit:disabled,.yGiz:disabled,.otoBtn:disabled{opacity:.4;cursor:not-allowed}
+.miB{margin:12px 0 -4px;font-size:12px;font-weight:600;color:#9a9a9a}.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.miK{border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;background:#111;min-width:0}.miK.on{border-color:#e5484d}
+.miU{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;font-weight:600;min-width:0}.miU i{font-size:16px;color:var(--r)}.miU span.ad{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miD{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;background:#333;color:#aaa;white-space:nowrap}.miK.on .miD{background:#e5484d;color:#fff;animation:nab 1.2s infinite}
+.miE{position:relative;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:#777;padding:4px;box-sizing:border-box}
+.miE iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.miE a{color:#fff;background:#0a66c2;padding:8px 10px;border-radius:8px;text-decoration:none;font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+body.acik .miK{background:#fff;border-color:#dedede}
+@media(max-width:600px){.mini{gap:5px}.miU{flex-wrap:wrap;font-size:11px;padding:5px 6px;gap:3px}.miU i{font-size:13px}.miD{font-size:8px;padding:2px 3px;order:3;flex-basis:100%;text-align:center}}
 .yAlt{display:flex;gap:8px;margin-top:8px}.yAlt>button{flex:1;margin:0}.yGiz{border-color:#3a3a3a;color:#d6d6d6;background:#1a1a1a}
 .yGizD{text-align:center;margin-top:6px}.yGizD.ok{color:#7bd88f}.cnNot{text-align:center;margin-top:8px;overflow-wrap:anywhere}.cnNot .h{color:#f09595}.cnNot .ok{color:#7bd88f}
 #p-canli .yk2,#p-canli .ybk{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
@@ -604,6 +612,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
   <div class="iyiS" id="iyiS"></div>
+  <div class="miB"><i class="ti ti-broadcast"></i> Metropol TV · toplu yayın</div><div class="mini" id="mini"></div>
   <div class="ybk" id="yayinKontrol" style="display:none">
     <div class="ybkB">
       <button id="ybBas" class="ybBtn ybYesil"><i class="ti ti-player-play"></i> Yayını Başlat</button>
@@ -1132,7 +1141,7 @@ window.rolVer = async (uid, r) => {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else veriYukle(); ekranYukle();
+  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
@@ -1141,7 +1150,7 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'veri' }, veriYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, reklamYonetimiCiz)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'yayin_link' }, () => rol === 'yonetici' && pfLinkYukle())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'veri', filter: 'anahtar=eq.canli_durum' }, () => rol === 'yonetici' && canliDurumYukle())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'veri', filter: 'anahtar=eq.canli_durum' }, () => canliDurumYukle())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut', filter: 'cihaz=eq.yayin' }, p => { if (rol === 'yonetici' && /^canli_/.test(((p.new || {}).tur) || '')) cnKomutYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); duyListeYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, () => { ayarKontrol(); alarmCiz(); })
@@ -1352,6 +1361,7 @@ function yayinCiz() {
   clearInterval(ySayac); const sure = () => { const s = yBaslangic ? Math.max(0, (Date.now() - yBaslangic) / 1000 | 0) : 0; $('ySure').textContent = [s / 3600, s / 60 % 60, s % 60].map(x => String(x | 0).padStart(2, '0')).join(':'); };
   sure(); if (yBaslangic) ySayac = setInterval(sure, 1000);
   if (typeof cnCiz === 'function' && $('cnNot')) cnCiz();
+  if (typeof miniCiz === 'function') miniCiz();
 }
 // Komut kilidi: sunucudaki son canli_* komutuna bakar; bir yönetici gönderince diğer cihazlarda da kilitli görünür
 const CN_TUR = { canli_hazirla: 'Anahtarları al', canli_baslat: 'Hepsini yayına ver', canli_bitir: 'Toplu yayını kapat', canli_gizle: 'Yayını gizle' };
@@ -1405,12 +1415,30 @@ $('yBas').onclick = () => {
 };
 $('yBit').onclick = () => { if (!confirm('Toplu yayın (Facebook, LinkedIn, YouTube Denizli Metropol) kapatılsın mı?\n7/24 yayın kapanmaz.')) return; cnGonder('canli_bitir', {}).then(ok => { if (ok) $('yNot').textContent = 'Kapatma komutu gönderildi…'; }); };
 $('yGiz').onclick = () => { if (!confirm('Son yayın Facebook ve YouTube\'dan gizlensin mi?')) return; cnGonder('canli_gizle', {}).then(ok => { if (ok) $('yNot').textContent = 'Gizleme komutu gönderildi…'; }); };
+// Küçük ekranlar: hangi platformda yayın var, herkes görür (personel dahil; sunucu kuralı v_canli_durum_oku)
+const MINI = [['youtube', 'YouTube', 'ti-brand-youtube', '#ff3b30'], ['facebook', 'Facebook', 'ti-brand-facebook', '#1877f2'], ['linkedin', 'LinkedIn', 'ti-brand-linkedin', '#0a66c2']];
+const miniAnahtar = {};
+function ytId(u) { const m = String(u || '').match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/); return m ? m[1] : null; }
+function miniGomme(k, link) {
+  if (k === 'youtube') { const id = ytId(link); return id ? `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : null; }
+  if (k === 'facebook') return `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(link)}&show_text=false&autoplay=true&mute=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  return null; }
+function miniCiz() {
+  const el = $('mini'); if (!el) return;
+  if (!el.children.length) el.innerHTML = MINI.map(([k, ad, ik, r]) => `<div class="miK" id="mi_${k}" style="--r:${r}"><div class="miU"><i class="ti ${ik}"></i><span class="ad">${ad}</span><span class="miD">—</span></div><div class="miE"></div></div>`).join('');
+  const d = canliD || {}, taze = cdTaze(), P = d.platformlar || {};
+  MINI.forEach(([k, ad]) => { const kart = $('mi_' + k), p = P[k] || {}, canli = taze && p.durum === 'yayinda', link = canli ? (p.link || '') : '';
+    kart.classList.toggle('on', canli); kart.querySelector('.miD').textContent = !taze ? 'BİLGİ YOK' : canli ? 'YAYINDA' : 'YAYIN YOK';
+    const anahtar = canli ? 'c|' + link : !taze ? 'b' : 'y'; if (miniAnahtar[k] === anahtar) return; miniAnahtar[k] = anahtar;
+    const g = canli && link ? miniGomme(k, link) : null;
+    kart.querySelector('.miE').innerHTML = g || (canli ? (link ? `<a href="${esc(link)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>&nbsp;Canlı izle</a>` : 'Yayında') : !taze ? 'Yayın PC\'den bilgi gelmiyor' : 'Şu an yayın yok'); });
+}
 // Telefon kilidi açılınca / internet gelince durumu sunucudan yenile
-function yayinYenile() { if (rol !== 'yonetici') return; canliDurumYukle(); cnKomutYukle(); if (typeof ybDurumYukle === 'function') { ybDurumYukle(); ybKomutYukle(); } cihazYukle(); }
+function yayinYenile() { if (!rol) return; canliDurumYukle(); if (rol !== 'yonetici') return; cnKomutYukle(); if (typeof ybDurumYukle === 'function') { ybDurumYukle(); ybKomutYukle(); } cihazYukle(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) yayinYenile(); });
 addEventListener('online', yayinYenile); addEventListener('pageshow', e => { if (e.persisted) yayinYenile(); });
 setInterval(() => { if (!document.hidden && cnSuruyor()) cnKomutYukle(); }, 5000);
-setInterval(() => { if (!document.hidden && rol === 'yonetici') canliDurumYukle(); }, 15000);
+setInterval(() => { if (!document.hidden && rol) canliDurumYukle(); }, 15000);
 yayinCiz();
 
 // Fotoğraf bekleyen haberler (site + Telegram botu ortak)
