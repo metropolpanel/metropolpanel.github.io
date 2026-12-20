@@ -412,7 +412,7 @@ body.acik #kilit{background:radial-gradient(ellipse 100% 70% at 50% 0,#fde8e8,#f
 .bkK{text-align:center;max-width:320px}.bkK img{width:220px;margin-bottom:26px}.bkK b{display:block;font-size:20px;margin-bottom:8px}.bkK p{color:#9aa49c;font-size:14.5px;line-height:1.5}
 .bkS{width:40px;height:40px;margin:0 auto 18px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:#22a447;animation:don 1s linear infinite}
 #ogBant{display:none;position:fixed;left:0;right:0;top:0;z-index:312;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;align-items:center;justify-content:center;gap:10px;font-size:12px;background:#1d2a5a;color:#dbe4ff}
-body.olarakgor #ogBant{display:flex}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
+body.olarakgor #ogBant,body.hesapgec #ogBant{display:flex}body.hesapgec .sc{padding-top:calc(76px + env(safe-area-inset-top))}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
 body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
 #szn{position:fixed;inset:0;z-index:956;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
@@ -466,7 +466,7 @@ body.sbVar #sbBtn,body.olarakgor #sbBtn{display:none}
 @media(min-width:760px){#sbBtn{bottom:28px;right:28px}}
 body.acik .sbK{color:#111;background:#fff;border-color:#e3e6e3}body.acik .sbB{background:#eef1ee;color:#111}body.acik .sbM.ben .sbB{background:#1a7a3c;color:#fff}body.acik #sbBtn{background:#fff;color:#1a7a3c;border-color:#dfe3df}body.acik .sbOn{border-color:#fff}
 #ogCik2{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:960;width:auto;padding:12px 20px;border-radius:24px;font-size:14px;font-weight:700;background:#2c3f86;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px -8px rgba(0,0,0,.8);white-space:nowrap}
-body.olarakgor #ogCik2{display:flex;align-items:center;gap:8px}
+body.olarakgor #ogCik2,body.hesapgec #ogCik2{display:flex;align-items:center;gap:8px}
 @media(min-width:760px){#ogCik2{bottom:28px}}
 .alarmS{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:4px 0 8px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03)}
 .alarmS>i{font-size:20px;color:#f0b44c}.alarmS b{font-size:14px}.alarmS .m{font-size:12px}
@@ -760,8 +760,8 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <input id="mkBakMesaj" placeholder="Panel güncelleniyor, birazdan dönün.">
     <button id="mkBakim"><i class="ti ti-tool"></i> Bakım modunu aç</button>
     <div class="m" id="mkBakDurum" style="margin-top:6px">Kapalı · personel paneli normal kullanıyor</div>
-    <div class="m adim" style="margin-top:16px">Personel gözüyle gör</div>
-    <div class="row"><select id="mkGor" style="margin:0"></select><button id="mkGorBtn" style="flex:0 0 auto;width:auto;padding:0 16px"><i class="ti ti-eye"></i> Gör</button></div>
+    <div class="m adim" style="margin-top:16px">Üyenin hesabına geç</div>
+    <div class="row"><select id="mkGor" style="margin:0"></select><button id="mkGorBtn" style="flex:0 0 auto;width:auto;padding:0 16px"><i class="ti ti-login"></i> Geç</button></div>
     <div class="m adim" style="margin-top:16px">Sezon ligi</div>
     <button id="mkSezon"><i class="ti ti-trophy"></i> Bu ayın gidişatını gör</button>
   </div>
@@ -933,7 +933,7 @@ $('yeniSifreBtn').onclick = async () => {
   const { error } = await sb.auth.updateUser({ password: $('yeniSifre').value });
   if (error) $('girisHata').textContent = error.message; else { $('girisHata').textContent = 'Şifre değişti.'; $('yeniSifreKutu').style.display = 'none'; oturum(); }
 };
-$('cikisBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('cikisBtn').onclick = async () => { try { localStorage.removeItem('sahipDonus'); } catch {} await sb.auth.signOut(); location.reload(); };
 
 const ONIZLEME = false; // 20.12.2026: personel kendi PC'sine komut gönderebilir
 function onizlemeUyar() { const e = document.createElement('div'); e.className = 'onzT'; e.innerHTML = '<i class="ti ti-eye"></i> Önizleme modu · Bu özellik yakında açılacak'; document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('g')); setTimeout(() => { e.classList.remove('g'); setTimeout(() => e.remove(), 400); }, 2600); }
@@ -1815,7 +1815,7 @@ $('mkSezon').onclick = async () => {
   sezonGoster(data, ay, false, 'Önizleme · sezon devam ediyor, ay sonunda kesinleşir.');
 };
 
-async function akt(olay, sekme) { if (olarakGor || !benimId) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
+async function akt(olay, sekme) { if (olarakGor || !benimId || document.body.classList.contains('hesapgec')) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
 const oturumBas = Date.now();
 async function ayarKontrol() {
   const { data } = await sb.from('ayar').select('anahtar,deger'); const A = Object.fromEntries((data || []).map(x => [x.anahtar, x.deger || {}]));
@@ -1899,17 +1899,31 @@ window.kilitle = async (uid, ad, kilit) => { if (!confirm(kilit ? `${ad} kilitle
   await sb.from('ayar').upsert({ anahtar: 'kilitli', deger: k, guncelleme: new Date().toISOString() });
   if (kilit) { const z = await sb.from('ayar').select('deger').eq('anahtar', 'zorla_cikis').maybeSingle(); const d = (z.data && z.data.deger) || {}; d[uid] = new Date().toISOString(); await sb.from('ayar').upsert({ anahtar: 'zorla_cikis', deger: d }); }
   await ayarKontrol(); merkezYukle(); };
-// Personel gözüyle gör
-const gercek = {};
+// Üyenin hesabına geç (20.12.2026; eski "personel gözüyle gör" yerine). Sahip, üyenin gerçek hesabına şifresiz girer; kendi oturumu saklanır, "Kendi hesabıma dön" ile geri gelir.
+const DONUS = 'sahipDonus';
+const donusVar = () => { try { return !!localStorage.getItem(DONUS); } catch { return false; } };
 $('mkGorBtn').onclick = async () => { const uid = $('mkGor').value; if (!uid) return;
-  const [p, pe, y] = await Promise.all([sb.from('profil').select('ad,unvan,foto').eq('uid', uid).maybeSingle(), sb.from('personel').select('cihaz').eq('uid', uid).maybeSingle(), sb.from('yonetici').select('uid').eq('uid', uid).maybeSingle()]);
-  Object.assign(gercek, { rol, benimCihaz }); olarakGor = uid; rol = y.data ? 'yonetici' : 'personel'; if (pe.data) benimCihaz = pe.data.cihaz;
-  document.body.classList.toggle('personel', rol === 'personel'); document.body.classList.add('olarakgor');
-  const pr = p.data || {}; avatarCiz(pr); const ilk = (pr.ad || '').split(/\s+/)[0]; $('iyiS').innerHTML = ilk ? `İyi seyirler, <b>${esc(ilk)}</b>` : 'İyi seyirler';
-  $('ogY').innerHTML = `<i class="ti ti-eye"></i> <b>${esc(pr.ad || '')}</b> olarak görüntülüyorsun`; durumCiz(); git('canli');
-  hgGosterildi = false; hosgeldin(pr.ad ? pr : { ad: '—' }); };
-$('ogCik2').onclick = () => $('ogCik').onclick();
-$('ogCik').onclick = () => { olarakGor = null; rol = gercek.rol; benimCihaz = gercek.benimCihaz; document.body.classList.remove('olarakgor'); document.body.classList.toggle('personel', rol === 'personel'); profilYukle(); durumCiz(); git('ayar'); };
+  const ad = $('mkGor').selectedOptions[0]?.textContent || ''; if (!confirm(ad + ' hesabına geçilsin mi?')) return;
+  try {
+    const { data: s } = await sb.auth.getSession(); if (!s.session) return;
+    const r = await uyeIslem({ islem: 'gec', uid });
+    localStorage.setItem(DONUS, JSON.stringify({ rt: s.session.refresh_token, ad }));
+    const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
+    if (error) { localStorage.removeItem(DONUS); throw error; }
+    location.reload();
+  } catch (e) { alert('Hesaba geçilemedi: ' + e.message); } };
+async function kendiHesabimaDon() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(DONUS) || 'null'); } catch {}
+  localStorage.removeItem(DONUS);
+  await sb.auth.signOut({ scope: 'local' });
+  if (d && d.rt) { const { error } = await sb.auth.refreshSession({ refresh_token: d.rt }); if (error) alert('Kendi oturumun açılamadı, yeniden giriş yap.'); }
+  location.reload();
+}
+if (donusVar()) { document.body.classList.add('hesapgec');
+  sb.auth.getSession().then(({ data }) => { $('ogY').innerHTML = `<i class="ti ti-login"></i> <b>${esc((data.session && data.session.user.email) || '')}</b> hesabındasın`; }); }
+$('ogCik2').innerHTML = '<i class="ti ti-arrow-back-up"></i> Kendi hesabıma dön';
+$('ogCik2').onclick = kendiHesabimaDon;
+$('ogCik').onclick = kendiHesabimaDon;
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
