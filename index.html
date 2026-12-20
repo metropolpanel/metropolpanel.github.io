@@ -1634,7 +1634,7 @@ function vlcAdaylar(a) {
 function vlcBaslat() {
   if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block'; $('vlcEk').classList.remove('hata');
   const httpsSayfa = location.protocol === 'https:', ad = vlcAdaylar(vlcAdres).filter(u => !(httpsSayfa && /^http:/i.test(u))), httpEngel = httpsSayfa && vlcAdaylar(vlcAdres).some(u => /^http:/i.test(u)); let n = 0;
-  const hata = t => { $('vlcDurum').textContent = 'Açılamadı'; $('vlcHata').innerHTML = t; $('vlcEk').classList.add('hata'); };
+  const hata = t => { $('vlcDurum').textContent = 'Açılamadı'; $('vlcHata').innerHTML = '<div>' + t + '</div>'; $('vlcEk').classList.add('hata'); };
   const dene = () => {
     if (!vlcAcik) return; if (n >= ad.length) { clearTimeout(vlcZ); if (vlcHls) { vlcHls.destroy(); vlcHls = null; } hata(httpEngel ? 'Yayın sadece <b>http</b> (güvensiz) adresten veriliyor, panel <b>https</b> olduğu için tarayıcı engelliyor.<br>Telefonda <b>VLC\'de aç</b>, PC\'de <b>Adresi kopyala</b> → VLC\'ye yapıştır.' : 'Yayın adresine bağlanılamadı. Yayın kapalı olabilir ya da adres yanlış.'); return; }
     const u = ad[n++], deneNo = n; $('vlcDurum').textContent = 'Bağlanıyor… (' + n + '/' + ad.length + ')'; clearTimeout(vlcZ); vlcZ = setTimeout(() => { if (vlcAcik && n === deneNo && !($('vlcVid').currentTime > 0)) dene(); }, 7000); if (vlcHls) { vlcHls.destroy(); vlcHls = null; }
