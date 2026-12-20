@@ -55,7 +55,17 @@ html,body{overscroll-behavior-y:contain}
 /* Açılış: arkada akan kod satırları */
 #acilis .kod{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;padding:12px 14px;font:500 12px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22a447;opacity:.3;text-align:left;white-space:pre;
   -webkit-mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%);mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%)}
-#acilis .kod div{overflow:hidden;width:0;animation:kodYaz .35s steps(24) forwards}
+#acilis .kodAk{animation:kodAk 9s linear infinite}
+#acilis .kodAk>div{overflow:hidden;width:0;animation:kodYaz .35s steps(24) forwards}
+@keyframes kodAk{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+#acilis .pnc{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#acilis .pnc .pn{position:absolute;width:190px;background:rgba(6,18,10,.88);border:1px solid #22a447;border-radius:6px;box-shadow:0 0 18px rgba(34,164,71,.45);font:500 10px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7dffa0;text-align:left;overflow:hidden;animation:pnAc 1.5s ease both}
+#acilis .pnc .pn b{display:block;padding:3px 8px;background:#22a447;color:#03140a;font-weight:700;font-size:9.5px;letter-spacing:.06em}
+#acilis .pnc .pn b::after{content:'● ● ●';float:right;opacity:.7;letter-spacing:2px}
+#acilis .pnc .pn i{display:block;font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden;width:0;animation:kodYaz .3s steps(20) forwards}
+#acilis .pnc .pn i:first-of-type{padding-top:5px}#acilis .pnc .pn i:last-child{padding-bottom:6px}
+@keyframes pnAc{0%{opacity:0;transform:scale(.6) scaleY(.05)}12%{opacity:1;transform:scale(1) scaleY(1)}82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.9) scaleY(.05)}}
+body.acik #acilis .pnc{opacity:.6}
 #acilis .kod .ak{color:#9dffb8}
 @keyframes kodYaz{to{width:100%}}
 @media(min-width:900px){#acilis .kod{columns:2;column-gap:40px;font-size:13px}}
@@ -552,7 +562,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </style>
 </head>
 <body>
-<div id="acilis"><div class="kod" id="kod"></div><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
+<div id="acilis"><div class="kod"><div class="kodAk" id="kod"></div></div><div class="pnc" id="pnc"></div><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -1177,13 +1187,23 @@ function baslat() {
 
 // Açılış animasyonu
 $('kod').innerHTML = (() => { const L = ['import { yayin, panel } from "metropol-tv";', 'const sinyal = await yayin.baglan("canli");', '> sinyal ............ OK', 'panel.yukle({ cihazlar: "hepsi" });', '> cihazlar taranıyor ... 7/7', 'for (const pc of agdakiler) pc.uyandir();', 'ai.claude.hazirla({ dil: "tr" });', '> yapay zeka ......... HAZIR', 'akis.basla(["youtube", "facebook", "linkedin"]);', '0x4D 0x45 0x54 0x52 0x4F 0x50 0x4F 0x4C', 'if (yetki.dogrula(kullanici)) giris();', '> güvenlik ........... OK', 'render(logo, { parlama: true });', 'while (yayinda) kare.gonder(1080, 50);', 'kayit.arsivle(new Date());', '> 2027 · YAPAY ZEKA DÖNEMİ', 'sistem.durum = "ÇEVRİMİÇİ";', '0101 1101 0010 1110 1001 0111 0100 1011'];
-  const n = innerWidth >= 900 ? 56 : 34; return Array.from({ length: n }, (_, i) => { const t = L[i % L.length]; return `<div class="${t[0] === '>' ? 'ak' : ''}" style="animation-delay:${(i * .055).toFixed(2)}s">${t.replace(/</g, '&lt;')}</div>`; }).join(''); })();
+  const n = innerWidth >= 900 ? 56 : 34; return Array.from({ length: n * 2 }, (_, i) => { const t = L[i % L.length]; return `<div class="${t[0] === '>' ? 'ak' : ''}" style="animation-delay:${(i * .055).toFixed(2)}s">${t.replace(/</g, '&lt;')}</div>`; }).join(''); })();
 $('yz').innerHTML = [...'2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+// Açılışta rastgele açılıp kapanan küçük kod pencereleri
+const PNC = [['YAYIN.EXE', ['> sinyal bağlanıyor...', 'bitrate: 6000 kbps', 'fps: 50 · 1080p', '> OK']], ['CLAUDE.AI', ['model yükleniyor...', 'dil: tr', 'bağlam: hazır', '> ÇEVRİMİÇİ']], ['AĞ TARAMA', ['192.168.1.10 ... açık', '192.168.1.14 ... açık', '192.168.1.22 ... açık', '> 7 cihaz']], ['GÜVENLİK', ['anahtar doğrulanıyor', 'şifreleme: AES-256', 'oturum: güvenli', '> OK']], ['ARŞİV', ['kayıt_2027_01.mp4', 'kayıt_2027_02.mp4', 'yedek alınıyor...', '> TAMAM']], ['METROPOL.SYS', ['çekirdek v7 yüklendi', 'bellek: 16 GB', 'panel başlatılıyor', '> HAZIR']]];
+function pencereAc() {
+  const k = $('pnc'); if (!k) return false; const W = innerWidth, H = innerHeight, [ad, sat] = PNC[Math.random() * PNC.length | 0];
+  let x, y, i = 0; do { x = Math.random() * Math.max(10, W - 200); y = Math.random() * Math.max(10, H - 110); i++; } while (i < 20 && Math.abs(x + 95 - W / 2) < 170 && Math.abs(y + 50 - H * .47) < 200);
+  const p = document.createElement('div'); p.className = 'pn'; p.style.cssText = `left:${x}px;top:${y}px`;
+  p.innerHTML = `<b>${ad}</b>` + sat.map((t, j) => `<i style="animation-delay:${.15 + j * .22}s">${t}</i>`).join('');
+  k.appendChild(p); setTimeout(() => p.remove(), 1600); return true;
+}
+function pencereler() { let n = 0; const z = setInterval(() => { if (!pencereAc() || ++n > 14) clearInterval(z); }, 260); }
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
 function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
-acilisBagla();
+acilisBagla(); pencereler();
 // Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
 function acilisIlk() {
   const p = acilisSesi();
@@ -1193,7 +1213,7 @@ function acilisIlk() {
     acilisZ = setTimeout(acilisKapat, 5000);
   });
 }
-window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); acilisSesi(); };
+window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); pencereler(); acilisSesi(); };
 // Tema
 function temaUygula(t) {
   document.body.classList.toggle('acik', t === 'acik');
