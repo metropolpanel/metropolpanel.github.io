@@ -1199,7 +1199,7 @@ window.rolVer = async (uid, r) => {
   kullanicilarYukle();
 };
 // Zorunlu video (panel yapay zekası bilgilendiriyor) — kaldırmak için ZV.aktif = false
-const ZV = { aktif: true, id: 'panel_test_raporu_20261220' };
+const ZV = { aktif: false, id: 'panel_test_raporu_20261220' };
 function zvKontrol() {
   if (!ZV.aktif || olarakGor || !benimId) return;
   const k = 'zv_' + ZV.id + '_' + benimId;
