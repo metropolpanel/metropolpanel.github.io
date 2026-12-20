@@ -37,6 +37,16 @@ textarea{min-height:80px;resize:vertical}
 .pg{display:none}.pg.on{display:block}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .kl{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Komut aşamaları (20.12.2026) */
+.asm{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,196,96,.3);background:rgba(232,196,96,.07);font-size:13px}
+.asm>i{font-size:18px;flex:none;margin-top:1px;color:#e8c460}
+.asm>div{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.asm.bitti{border-color:rgba(123,216,143,.35);background:rgba(123,216,143,.08)}.asm.bitti>i{color:#7bd88f}
+.asm.hata{border-color:rgba(240,149,149,.4);background:rgba(240,149,149,.08)}.asm.hata>i{color:#f09595}
+.asm.soru{border-color:rgba(124,196,240,.4);background:rgba(124,196,240,.08)}.asm.soru>i{color:#7cc4f0}
+.asm .don{animation:asmDon 1s linear infinite}@keyframes asmDon{to{transform:rotate(360deg)}}
+.kGon{font-size:11.5px;margin-top:2px}
+body.acik .asm{background:rgba(0,0,0,.03)}
 .st{font-size:11px;padding:2px 8px;border-radius:10px;background:#2a2a2a}.st.bitti{background:#16391f;color:#7bd88f}.st.hata{background:#3a1515;color:#f09595}.st.calisiyor,.st.bekliyor{background:#3a3010;color:#e8c460}.st.iniyor{background:#10283a;color:#7cc4f0}
 #ekranImg{width:100%;border-radius:10px;margin-top:8px;display:none}
 .yk{color:#777;text-align:center;padding:40px 10px}
@@ -335,6 +345,10 @@ body.acik .miK{background:#fff;border-color:#dedede}
 .vlcCanli{position:absolute;left:8px;top:8px;background:#e5484d;color:#fff;font:800 10px/1 Inter;padding:4px 7px;border-radius:5px;animation:nab 1.2s infinite}
 .vlcSes{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.2);color:#fff}
 .vlcForm{margin-top:8px}
+.vlcUst{flex-wrap:wrap}
+.vlcHata{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:12px;line-height:1.5;color:#f5c2c2;background:rgba(20,0,0,.85)}
+.vlcEk.hata .vlcHata{display:flex}.vlcEk.hata .vlcCanli,.vlcEk.hata .vlcSes{display:none}
+.vlcKop{width:auto;padding:7px 10px;font-size:12px;border-radius:10px}
 .vlcAc{width:auto;padding:7px 10px;font-size:12px;font-weight:700;border-radius:10px;background:#ff8800;border-color:#ff8800;color:#fff}
 .akH{position:relative;overflow:hidden;max-width:620px;margin:0 auto;padding:34px 22px 26px;text-align:center;border-radius:24px;border:1px solid rgba(34,164,71,.35);background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.28),transparent 70%),linear-gradient(180deg,#0f1a12,#070907)}
 .akIsik{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(61,220,107,.18),transparent 30%);animation:akDon 9s linear infinite;pointer-events:none}
@@ -666,8 +680,8 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 </div>
 <div class="pg" id="p-oturum"><div class="hd"><span class="rz"><i class="ti ti-devices"></i></span><div><p class="t1">PC oturumları</p><p class="t2">Tüm bilgisayarlar · anlık durum</p></div></div>
   <div class="vlc" id="vlc">
-    <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAc" id="vlcAc"><i class="ti ti-external-link"></i> VLC'de aç</button><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
-    <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
+    <div class="vlcUst"><span class="vlcEt"><i class="ti ti-player-play"></i> VLC yayını</span><span class="m" id="vlcDurum">Canlı başlayınca otomatik açılır</span><button class="vlcAc" id="vlcAc"><i class="ti ti-external-link"></i> VLC'de aç</button><button class="vlcKop" id="vlcKop"><i class="ti ti-copy"></i> Adresi kopyala</button><button class="vlcAyar" id="vlcAyarBtn" aria-label="Ayar"><i class="ti ti-settings"></i></button></div>
+    <div class="vlcEk" id="vlcEk" style="display:none"><video id="vlcVid" muted playsinline autoplay></video><span class="vlcCanli">CANLI</span><div class="vlcHata" id="vlcHata"></div><button class="vlcSes" id="vlcSes"><i class="ti ti-volume-off"></i></button></div>
     <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (rtmp://… veya …m3u8)"><div class="g2"><button id="vlcTest">Şimdi aç</button><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
   </div>
   <div id="pcListe2"></div>
@@ -979,9 +993,20 @@ $('cikisBtn').onclick = async () => { try { localStorage.removeItem('sahipDonus'
 
 const ONIZLEME = false; // 20.12.2026: personel kendi PC'sine komut gönderebilir
 function onizlemeUyar() { const e = document.createElement('div'); e.className = 'onzT'; e.innerHTML = '<i class="ti ti-eye"></i> Önizleme modu · Bu özellik yakında açılacak'; document.body.appendChild(e); requestAnimationFrame(() => e.classList.add('g')); setTimeout(() => { e.classList.remove('g'); setTimeout(() => e.remove(), 400); }, 2600); }
+let komutGidiyor = false;
 async function komut(tur, veri = {}, cihaz) {
   if (ONIZLEME && rol !== 'yonetici') { onizlemeUyar(); return; }
   cihaz = cihaz || benimCihaz;
+  if (tur === 'claude') {
+    if (komutGidiyor) return; komutGidiyor = true;
+    try {
+      const { data: v } = await sb.from('komut').select('id').eq('cihaz', cihaz).eq('tur', 'claude').in('durum', ['bekliyor', 'calisiyor']).eq('veri->>metin', veri.metin || '').gte('olusturma', new Date(Date.now() - 30 * 60000).toISOString()).limit(1);
+      if (v && v.length) { alert('Bu komut zaten işleniyor, bitmesini bekle.'); return; }
+      const { error } = await sb.from('komut').insert({ tur, veri, cihaz });
+      if (error) alert(/zaten işleniyor/.test(error.message) ? 'Bu komut zaten işleniyor, bitmesini bekle.' : 'Gönderilemedi: ' + error.message);
+    } finally { komutGidiyor = false; komutlariYukle(); }
+    return;
+  }
   const { error } = await sb.from('komut').insert({ tur, veri, cihaz });
   if (error) alert('Gönderilemedi: ' + error.message);
   komutlariYukle();
@@ -1055,14 +1080,28 @@ function durumCiz() {
   pcCiz(); canliDurumCiz(); if(0) $('ofisDurum').innerHTML = acik(o) ? `<span class="dt on"></span> Çevrimiçi · ${sa} açık` : `<span class="dt"></span> Kapalı · son sinyal ${o && o.son_sinyal ? saat(o.son_sinyal) : '—'}`;
 }
 async function cihazYukle() { const { data } = await sb.from('cihaz').select('*'); (data || []).forEach(c => cihazlar[c.id] = c); durumCiz(); }
+let profilAd = null, komutZ = null;
+function komutAsama(k) {
+  const d = k.durum, s = String(k.sonuc || '').trim(), ilk = s.split('\n')[0];
+  if (!s && d !== 'bekliyor' && d !== 'calisiyor') return '';
+  let c = 'calis', ik = 'ti-loader-2 don', t = s || 'Sırada bekliyor…';
+  if (d === 'bitti') { c = /^❓/.test(ilk) ? 'soru' : /^❌/.test(ilk) ? 'hata' : 'bitti'; ik = c === 'soru' ? 'ti-help-circle' : c === 'hata' ? 'ti-circle-x' : 'ti-circle-check'; }
+  else if (d === 'hata') { c = 'hata'; ik = 'ti-circle-x'; }
+  else if (d === 'iniyor') ik = 'ti-download';
+  return `<div class="asm ${c}"><i class="ti ${ik}"></i><div>${esc(t)}</div></div>`;
+}
+function komutlariYenile() { clearTimeout(komutZ); komutZ = setTimeout(komutlariYukle, 300); }
 async function komutlariYukle() {
-  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim').order('id', { ascending: false }).limit(8);
+  if (rol === 'yonetici' && !profilAd) { profilAd = {}; sb.from('profil').select('uid,ad,eposta').then(({ data: p }) => { (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
+  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim').order('id', { ascending: false }).limit(8);
   (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
   const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat' };
   const dn = { bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
-  $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad[k.tur] || k.tur)}</b><span><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
+  const cAd = c => (cihazlar[c] && cihazlar[c].ad) || c || '';
+  $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad[k.tur] || k.tur)}${k.cihaz ? ` <span class="m" style="font-weight:400">· ${esc(cAd(k.cihaz))}</span>` : ''}</b><span style="white-space:nowrap"><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
+    ${profilAd && k.gonderen ? `<div class="m kGon"><i class="ti ti-user"></i> ${esc(profilAd[k.gonderen] || 'Bilinmeyen')}</div>` : ''}
     ${k.veri && (k.veri.metin || k.veri.url || k.veri.manset || k.veri.baslik || k.veri.not) ? `<div class="m kl">${esc(k.veri.metin || k.veri.url || k.veri.not || k.veri.manset || k.veri.baslik)}</div>` : ''}
-    ${k.sonuc ? `<div class="kl" style="margin-top:6px">${esc(k.sonuc)}</div>` : ''}
+    ${k.tur === 'claude' ? komutAsama(k) : k.sonuc ? `<div class="kl" style="margin-top:6px">${esc(k.sonuc)}</div>` : ''}
     ${k.durum === 'calisiyor' && k.tur === 'claude' ? `<button class="br" style="margin-top:8px" onclick="komut('iptal',{},'${esc(k.cihaz || '')}');this.disabled=true;this.textContent='Durduruluyor…'">Durdur</button>` : ''}</div>`).join('') || '<div class="m">Henüz komut yok.</div>';
 }
 async function olaylariYukle() {
@@ -1172,9 +1211,11 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'duyuru' }, () => { duyuruKontrol(); duyListeYukle(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ayar' }, () => { ayarKontrol(); alarmCiz(); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'aktivite' }, () => { if (sahip && suankiSekme === 'ayar') merkezYukle(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYenile)
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'komut' }, p => { if (p.new.id === kapakKomut && p.new.durum === 'hata') $('kDurum').textContent = p.new.sonuc; })
     .subscribe();
   setInterval(durumCiz, 10000);
+  setInterval(() => { if (!document.hidden && $('komutlar').querySelector('.asm .don')) komutlariYukle(); }, 5000);
   setInterval(() => { if (!document.hidden) ayarKontrol(); }, 4000);
   akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
@@ -1588,17 +1629,19 @@ let vlcAdres = '', vlcHls = null, vlcAcik = false;
 function vlcAdaylar(a) {
   const m = a.match(/^rtmps?:\/\/([^\/:]+)(?::\d+)?\/(.+)$/i);
   if (!m) return [a];
-  const [, h, yol] = m; return [`https://${h}/${yol}/playlist.m3u8`, `https://${h}:8443/${yol}/playlist.m3u8`, `https://${h}:1935/${yol}/playlist.m3u8`, `https://${h}/hls/${yol.split('/').pop()}.m3u8`];
+  const [, h, yol] = m; return [`http://${h}:1935/${yol}/playlist.m3u8`, `https://${h}/${yol}/playlist.m3u8`, `https://${h}:8443/${yol}/playlist.m3u8`, `https://${h}:1935/${yol}/playlist.m3u8`, `https://${h}/hls/${yol.split('/').pop()}.m3u8`];
 }
 function vlcBaslat() {
-  if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block';
-  const ad = vlcAdaylar(vlcAdres); let n = 0;
+  if (!vlcAdres || vlcAcik) return; const v = $('vlcVid'); vlcAcik = true; $('vlcEk').style.display = 'block'; $('vlcEk').classList.remove('hata');
+  const httpsSayfa = location.protocol === 'https:', ad = vlcAdaylar(vlcAdres).filter(u => !(httpsSayfa && /^http:/i.test(u))), httpEngel = httpsSayfa && vlcAdaylar(vlcAdres).some(u => /^http:/i.test(u)); let n = 0;
+  const hata = t => { $('vlcDurum').textContent = 'Açılamadı'; $('vlcHata').innerHTML = t; $('vlcEk').classList.add('hata'); };
   const dene = () => {
-    if (!vlcAcik) return; if (n >= ad.length) { $('vlcDurum').textContent = 'Yayına bağlanılamadı (HLS adresi bulunamadı)'; return; }
+    if (!vlcAcik) return; if (n >= ad.length) { hata(httpEngel ? 'Yayın sadece <b>http</b> (güvensiz) adresten veriliyor, panel <b>https</b> olduğu için tarayıcı engelliyor.<br>Telefonda <b>VLC\'de aç</b>, PC\'de <b>Adresi kopyala</b> → VLC\'ye yapıştır.' : 'Yayın adresine bağlanılamadı. Yayın kapalı olabilir ya da adres yanlış.'); return; }
     const u = ad[n++]; $('vlcDurum').textContent = 'Bağlanıyor…'; if (vlcHls) { vlcHls.destroy(); vlcHls = null; }
-    if (/\.m3u8(\?|$)/i.test(u) && window.Hls && Hls.isSupported()) { vlcHls = new Hls({ liveSyncDurationCount: 2, manifestLoadingMaxRetry: 1 }); vlcHls.loadSource(u); vlcHls.attachMedia(v);
+    if (/\.m3u8(\?|$)/i.test(u) && window.Hls && Hls.isSupported()) { vlcHls = new Hls({ liveSyncDurationCount: 2, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 6000 }); vlcHls.loadSource(u); vlcHls.attachMedia(v);
       vlcHls.on(Hls.Events.MANIFEST_PARSED, () => { $('vlcDurum').textContent = 'Oynatılıyor'; v.play().catch(() => {}); });
       vlcHls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) dene(); }); }
+    else if (/\.m3u8(\?|$)/i.test(u) && !v.canPlayType('application/vnd.apple.mpegurl')) dene();
     else { v.src = u; v.onerror = dene; v.onloadeddata = () => { $('vlcDurum').textContent = 'Oynatılıyor'; }; v.play().catch(() => {}); }
   };
   dene();
@@ -1606,6 +1649,9 @@ function vlcBaslat() {
 function vlcDurdur() { if (!vlcAcik) return; vlcAcik = false; if (vlcHls) { vlcHls.destroy(); vlcHls = null; } const v = $('vlcVid'); v.removeAttribute('src'); v.load(); $('vlcEk').style.display = 'none'; $('vlcDurum').textContent = vlcAdres ? 'Canlı başlayınca otomatik açılır' : 'Adres girilmedi'; }
 function vlcKontrol() { const b = (cihazlar.yayin && cihazlar.yayin.bilgi) || {}, canli = Object.values(b.yayin || {}).some(Boolean); if (canli) vlcBaslat(); else if (!vlcElle) vlcDurdur(); }
 let vlcElle = false;
+function vlcIzleAdres() { const a = vlcAdres; if (!a) return ''; const m = a.match(/^rtmps?:\/\/([^\/:]+)(?::\d+)?\/(.+)$/i); return m ? `http://${m[1]}:1935/${m[2]}/playlist.m3u8` : a; }
+$('vlcKop').onclick = async () => { const u = vlcIzleAdres(); if (!u) { $('vlcDurum').textContent = 'Önce ⚙️ ile adres gir'; return; }
+  try { await navigator.clipboard.writeText(u); } catch { prompt('Adresi kopyala:', u); return; } $('vlcDurum').textContent = 'Kopyalandı · VLC → Ağ akışı aç → yapıştır'; };
 $('vlcAyarBtn').onclick = () => { const f = $('vlcForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; $('vlcUrl').value = vlcAdres; };
 $('vlcSes').onclick = () => { const v = $('vlcVid'); v.muted = !v.muted; $('vlcSes').innerHTML = v.muted ? '<i class="ti ti-volume-off"></i>' : '<i class="ti ti-volume"></i>'; };
 $('vlcTest').onclick = () => { vlcAdres = $('vlcUrl').value.trim(); vlcDurdur(); vlcElle = true; vlcBaslat(); };
