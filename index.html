@@ -1338,10 +1338,18 @@ function canliAc() {
   if ($('yt').querySelector('iframe')) return;
   const i = document.createElement('iframe');
   i.src = `https://www.youtube.com/embed/live_stream?channel=${KANAL}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
-  i.allow = 'autoplay; encrypted-media; picture-in-picture'; $('yt').prepend(i);
+  i.allow = 'autoplay; encrypted-media; picture-in-picture'; i.onload = ytDinle; $('yt').prepend(i);
   sesAcik = false; $('sesBtn').innerHTML = '<i class="ti ti-volume-off"></i> Ses';
 }
-function canliKapat() { const i = $('yt').querySelector('iframe'); if (i) i.remove(); $('yt').classList.remove('tam'); }
+// Çerçeve: oynatıcı gerçekten oynuyorsa veya Yayın PC YouTube'u yayında diyorsa yeşil, değilse kırmızı
+let ytPfCanli = false, ytOynuyor = false;
+function ytCerceve() { const y = $('yt'), c = ytPfCanli || ytOynuyor; if (y) { y.classList.toggle('ytOn', c); y.classList.toggle('ytOff', !c); } }
+addEventListener('message', ev => { if (!/youtube\.com$/.test(new URL(ev.origin || 'http://x').hostname)) return; let d; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
+  if (!d) return; let st = null; if (d.event === 'onStateChange') st = d.info; else if (d.event === 'infoDelivery' && d.info && 'playerState' in d.info) st = d.info.playerState; else if (d.event === 'onError') st = -9;
+  if (st === null) return; const o = st === 1 || st === 3; if (o !== ytOynuyor) { ytOynuyor = o; ytCerceve(); } });
+function ytDinle() { const i = $('yt').querySelector('iframe'); if (i && i.contentWindow) i.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), '*'); }
+setInterval(ytDinle, 3000);
+function canliKapat() { const i = $('yt').querySelector('iframe'); if (i) i.remove(); ytOynuyor = false; ytCerceve(); $('yt').classList.remove('tam'); }
 $('sesBtn').onclick = () => { sesAcik = !sesAcik; ytKomut(sesAcik ? 'unMute' : 'mute'); ytKomut('playVideo'); $('sesBtn').innerHTML = sesAcik ? '<i class="ti ti-volume"></i> Ses' : '<i class="ti ti-volume-off"></i> Ses'; };
 document.querySelector('#yt .kalkan').onclick = () => $('tamBtn').click();
 $('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); $('tamBtn').innerHTML = t ? '<i class="ti ti-minimize"></i>' : '<i class="ti ti-maximize"></i>';
@@ -1557,7 +1565,7 @@ function miniCiz() {
   const el = $('mini'); if (!el) return;
   if (!el.children.length) el.innerHTML = MINI.map(([k, ad, ik, r]) => `<div class="miK" id="mi_${k}" style="--r:${r}"><div class="miU" onclick="miniAc('${k}')"><i class="ti ${ik}"></i><span class="ad">${ad}</span><span class="miD">—</span><i class="ti ti-chevron-down ok"></i></div><div class="miE"></div></div>`).join('');
   const d = canliD || {}, taze = cdTaze(), P = d.platformlar || {};
-  { const y = $('yt'), c = taze && (P.youtube || {}).durum === 'yayinda'; if (y) { y.classList.toggle('ytOn', c); y.classList.toggle('ytOff', !c); } }
+  ytPfCanli = taze && (P.youtube || {}).durum === 'yayinda'; ytCerceve();
   MINI.forEach(([k, ad]) => { const kart = $('mi_' + k), p = P[k] || {}, canli = taze && p.durum === 'yayinda', link = canli ? (p.link || '') : '';
     kart.classList.toggle('on', canli); kart.querySelector('.miD').textContent = !taze ? 'BİLGİ YOK' : canli ? 'YAYINDA' : 'YAYIN YOK';
     kart.classList.toggle('acik', !!miniAcik[k]); const anahtar = !miniAcik[k] ? 'kapali' : canli ? 'c|' + link : !taze ? 'b' : 'y'; if (miniAnahtar[k] === anahtar) return; miniAnahtar[k] = anahtar; if (!miniAcik[k]) { kart.querySelector('.miE').innerHTML = ''; return; }
