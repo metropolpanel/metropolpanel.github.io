@@ -889,7 +889,11 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <input id="arIsim" placeholder="İsim Soyisim">
     <input id="arUnvan" placeholder="Ünvan / Firma">
     <div class="m adim">Claude'a yaz · klasör adı</div>
-    <textarea id="arNot" placeholder="Hangi klasöre atılsın? (örn. firmalar şehzade gayrimenkul)" style="min-height:56px"></textarea>
+    <button type="button" id="arKatBtn" aria-expanded="false" aria-controls="arKatListe" onclick="arListeAc()" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin-bottom:8px"><span id="arKatAd"></span><i class="ti ti-chevron-down" id="arKatOk"></i></button>
+    <div id="arKatListe" style="display:none;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"></div>
+    <textarea id="arNot" oninput="arYolCiz()" style="min-height:56px"></textarea>
+    <div id="arAltListe" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+    <div class="m" id="arYol" style="margin-bottom:8px;overflow-wrap:anywhere"></div>
     <div class="hata" id="arHata"></div>
     <button class="bg" id="arGonder"><i class="ti ti-send"></i> Yayın PC'ye gönder</button>
     <div id="arListe" aria-live="polite"></div>
@@ -1069,10 +1073,40 @@ window.pcAc = id => { seciliPc = id; arsivEkrani(id === 'yayin'); if (typeof pSi
 window.pcKapa = () => { seciliPc = null; clearInterval(arZ); $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
 // Yayın PC · Link ile yükle (21.12.2026): komut tur 'arsiv', veri {url, isim, unvan, not}. İndirme/klasörleme Yayın PC ajanında, o PC'de Claude ve montaj yok.
 let arZ = null, arSon = [];
+// 2027 ÇEKİMLER klasörleri. Yayın PC ajanı veri.arsiv_klasorler'e { klasorler: { "FİRMALAR": ["alt", …] } } yazarsa o kullanılır, yoksa bu liste (21.12.2026).
+let arKat = '', arKlasorler = Object.fromEntries(['BELEDİYE', 'CANLI BAĞLANTI', 'CANLI YAYIN', 'CENAZE', 'DÜĞÜN', 'FİRMALAR', 'FUAR', 'LANSMAN', 'LED EKRANLAR', 'METROPOL KADINLAR', 'ODALAR VE DERNEKLER', 'OKUL', 'OSB', 'PARTİLER', 'PAÜ', 'SPOR', 'TV_PROGRAMLAR'].map(k => [k, []]));
+const arKucuk = t => String(t || '').toLocaleLowerCase('tr-TR').trim();
+async function arKlasorYukle() {
+  const { data } = await sb.from('veri').select('deger').eq('anahtar', 'arsiv_klasorler').maybeSingle(), k = data && data.deger && data.deger.klasorler;
+  if (k && typeof k === 'object' && !Array.isArray(k) && Object.keys(k).length) { arKlasorler = k; if (arKat && !(arKat in k)) arKat = ''; }
+  arKatCiz();
+}
+// Seçilen klasörün altına yazılan ad (başa klasör adı da yazıldıysa tekrarlanmaz)
+function arAlt() {
+  let t = $('arNot').value.replace(/=/g, ' ').replace(/\s+/g, ' ').trim(); const k = arKucuk(arKat), kt = arKucuk(t);
+  if (k && (kt === k || kt.startsWith(k + ' ') || kt.startsWith(k + '/'))) t = t.slice(arKat.length);
+  return t.split('/').map(x => x.trim()).filter(Boolean).join('/');
+}
+window.arListeAc = ac => { const l = $('arKatListe'); ac = ac ?? l.style.display === 'none'; l.style.display = ac ? 'grid' : 'none'; $('arKatOk').className = 'ti ti-chevron-' + (ac ? 'up' : 'down'); $('arKatBtn').setAttribute('aria-expanded', ac); };
+window.arKatSec = i => { const k = Object.keys(arKlasorler)[i]; arKat = arKat === k ? '' : k; arListeAc(false); arKatCiz(); if (arKat) $('arNot').focus(); };
+window.arAltSec = i => { $('arNot').value = arKlasorler[arKat][i]; arYolCiz(); };
+function arKatCiz() {
+  $('arKatAd').innerHTML = arKat ? `<i class="ti ti-folder"></i> ${esc(arKat)}` : '<i class="ti ti-folder"></i> Klasör seç';
+  $('arKatListe').innerHTML = Object.keys(arKlasorler).map((k, i) => `<button type="button" class="${k === arKat ? 'bg' : ''}" style="padding:9px 8px;font-size:12.5px" onclick="arKatSec(${i})">${esc(k)}</button>`).join('');
+  $('arNot').placeholder = arKat ? 'İçindeki klasörün adı (örn. şehzade gayrimenkul)' : 'Ya da kendin yaz (örn. firmalar şehzade gayrimenkul)';
+  arYolCiz();
+}
+window.arYolCiz = () => {
+  const a = arAlt(), n = arKucuk(a), alt = arKat && Array.isArray(arKlasorler[arKat]) ? arKlasorler[arKat] : [];
+  const l = alt.map((x, i) => [x, i]).filter(([x]) => arKucuk(x) !== n && arKucuk(x).includes(n)).slice(0, 12);
+  $('arAltListe').style.display = l.length ? 'flex' : 'none';
+  $('arAltListe').innerHTML = l.map(([x, i]) => `<button type="button" style="width:auto;flex:0 0 auto;padding:6px 10px;font-size:12px" onclick="arAltSec(${i})">${esc(x)}</button>`).join('');
+  $('arYol').textContent = arKat ? `Gideceği yer: 2027 ÇEKİMLER › ${arKat} › ${a ? a.split('/').join(' › ') : '…'}` : '';
+};
 function arsivEkrani(ac) {
   clearInterval(arZ); $('pcdYukle').style.display = ac ? '' : 'none'; $('pcdGenel').style.display = ac ? 'none' : '';
   if (!ac) return;
-  $('arHata').textContent = ''; arsivYukle(); arZ = setInterval(() => !document.hidden && arsivYukle(), 2500);
+  $('arHata').textContent = ''; arKatCiz(); arKlasorYukle(); arsivYukle(); arZ = setInterval(() => !document.hidden && arsivYukle(), 2500);
 }
 async function arsivYukle() {
   const { data, error } = await sb.from('komut').select('id,durum,sonuc,olusturma,veri').eq('cihaz', 'yayin').eq('tur', 'arsiv').order('id', { ascending: false }).limit(3);
@@ -1080,7 +1114,7 @@ async function arsivYukle() {
   const h = arSon.map(k => { const v = k.veri || {}, s = String(k.sonuc || '').trim(), soru = /^SORU:/i.test(s), hata = k.durum === 'hata' || /^[✗❌]/.test(s), biten = k.durum === 'bitti';
     const [c, ik] = soru ? ['soru', 'ti-help-circle'] : hata ? ['hata', 'ti-circle-x'] : biten ? ['bitti', 'ti-circle-check'] : ['calis', k.durum === 'iniyor' ? 'ti-download' : 'ti-loader-2 don'];
     const t = s || (biten ? 'Bitti' : hata ? 'Olmadı' : k.durum === 'bekliyor' ? (acikMi(cihazlar.yayin) ? 'Sırada bekliyor…' : 'Yayın PC kapalı, açılınca başlayacak.') : 'Başladı…');
-    return `<div class="asm ${c}"><i class="ti ${ik}"></i><div><div class="m">${esc([v.isim, v.unvan, v.not].filter(Boolean).join(' · ') || v.url || '')} · ${saat(k.olusturma)}</div>${esc(t)}${soru || hata ? `<button style="margin-top:8px" onclick="arDoldur(${Number(k.id)})"><i class="ti ti-pencil"></i> Düzeltip yeniden gönder</button>` : ''}${/^(bekliyor|calisiyor|iniyor)$/.test(k.durum) ? `<button class="br" style="margin-top:8px" onclick="arIptal(${Number(k.id)},this)"><i class="ti ti-x"></i> İptal</button>` : ''}</div></div>`; }).join('')
+    return `<div class="asm ${c}"><i class="ti ${ik}"></i><div><div class="m">${esc([v.isim, v.unvan, String(v.not || '').replace(/^=/, '')].filter(Boolean).join(' · ') || v.url || '')} · ${saat(k.olusturma)}</div>${esc(t)}${soru || hata ? `<button style="margin-top:8px" onclick="arDoldur(${Number(k.id)})"><i class="ti ti-pencil"></i> Düzeltip yeniden gönder</button>` : ''}${/^(bekliyor|calisiyor|iniyor)$/.test(k.durum) ? `<button class="br" style="margin-top:8px" onclick="arIptal(${Number(k.id)},this)"><i class="ti ti-x"></i> İptal</button>` : ''}</div></div>`; }).join('')
     + (arSon.some(k => /^(bitti|hata)$/.test(k.durum)) ? '<button style="margin-top:8px" onclick="arTemizle(this)"><i class="ti ti-trash"></i> Bitenleri temizle</button>' : '');
   if ($('arListe').dataset.h !== h) { $('arListe').innerHTML = h; $('arListe').dataset.h = h; }
 }
@@ -1099,16 +1133,18 @@ window.arTemizle = async b => {
   if (error) { b.disabled = false; $('arHata').textContent = 'Temizlenemedi: ' + error.message; }
   arsivYukle();
 };
-window.arDoldur = id => { const v = (arSon.find(k => k.id === id) || {}).veri || {}; $('arLink').value = v.url || ''; $('arIsim').value = v.isim || ''; $('arUnvan').value = v.unvan || ''; $('arNot').value = v.not || ''; $('arNot').focus(); };
+window.arDoldur = id => { const v = (arSon.find(k => k.id === id) || {}).veri || {}; $('arLink').value = v.url || ''; $('arIsim').value = v.isim || ''; $('arUnvan').value = v.unvan || ''; const y = String(v.not || ''), e = y.startsWith('=') ? y.slice(1).split('/') : [], b = e.length > 1 && e[0] in arKlasorler; arKat = b ? e[0] : ''; $('arNot').value = b ? e.slice(1).join('/') : y; arKatCiz(); $('arNot').focus(); };
 $('arGonder').onclick = async () => {
-  const url = $('arLink').value.trim(), isim = $('arIsim').value.trim(), unvan = $('arUnvan').value.trim(), not = $('arNot').value.trim();
+  const url = $('arLink').value.trim(), isim = $('arIsim').value.trim(), unvan = $('arUnvan').value.trim(), alt = arAlt(), not = arKat ? `=${arKat}/${alt}` : $('arNot').value.trim();
   $('arHata').textContent = '';
   if (!/^https?:\/\/\S+$/.test(url)) return $('arHata').textContent = 'Geçerli bir link yapıştır.';
+  if (arKat && !alt) return $('arHata').textContent = `${arKat} içinde hangi klasöre konacağını yaz.`;
+  if (arKat && alt.split('/').length > 3) return $('arHata').textContent = 'En fazla 3 iç içe klasör yazabilirsin.';
   $('arGonder').disabled = true;
   try {
     const { error } = await sb.from('komut').insert({ tur: 'arsiv', cihaz: 'yayin', veri: { url, isim, unvan, not } });
     if (error) $('arHata').textContent = 'Gönderilemedi: ' + error.message;
-    else { ['arLink', 'arIsim', 'arUnvan', 'arNot'].forEach(i => $(i).value = ''); arsivYukle(); }
+    else { ['arLink', 'arIsim', 'arUnvan', 'arNot'].forEach(i => $(i).value = ''); arKat = ''; arListeAc(false); arKatCiz(); arsivYukle(); }
   } finally { $('arGonder').disabled = false; }
 };
 function pcDetayCiz() {
