@@ -415,6 +415,7 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 @media(max-width:520px){.ybkB{grid-template-columns:1fr}}
 .ybBtn{font-weight:700;padding:0 8px;border-radius:12px;margin:0;width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.4vw,14px);box-sizing:border-box}
 .ybBtn i{font-size:17px;flex:none}
+.ybAc{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;font-weight:700;margin:0 0 8px}.ybAc .ybOk{font-size:16px;margin-left:2px}
 .ybBtn:disabled{opacity:.45;cursor:not-allowed}
 .ybYesil{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
 .ybKirmizi{background:#1d1212;border-color:#5a2222;color:#f09595}
@@ -655,12 +656,15 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="iyiS" id="iyiS"></div>
   <div class="miB"><i class="ti ti-broadcast"></i> Metropol TV · toplu yayın</div><div class="mini" id="mini"></div>
   <div class="ybk" id="yayinKontrol" style="display:none">
+    <button id="ybAcBtn" class="ybAc" onclick="ybBtnAc=!ybBtnAc;try{localStorage.ybBtnAc=ybBtnAc?1:''}catch(e){};ybBtnCiz()"><i class="ti ti-adjustments-horizontal"></i> Yayın kontrolü <i class="ti ti-chevron-down ybOk" id="ybAcOk"></i></button>
+    <div id="ybAcAlan" style="display:none">
     <div class="ybkB">
       <button id="ybBas" class="ybBtn ybYesil"><i class="ti ti-player-play"></i> Yayını Başlat</button>
       <button id="ybDur" class="ybBtn ybKirmizi"><i class="ti ti-player-stop"></i> Yayını Durdur</button>
       <button id="ybYt" class="ybBtn"><i class="ti ti-brand-youtube"></i> YouTube'u Yenile</button>
     </div>
     <div class="ybNot" id="ybNot"></div>
+    </div>
     <div class="ybDurum" id="ybDurum"></div>
   </div>
   <div class="yon">
@@ -925,6 +929,9 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
+var ybBtnAc = false; try { ybBtnAc = !!localStorage.ybBtnAc; } catch (e) {}
+function ybBtnCiz() { const a = $('ybAcAlan'); if (!a) return; a.style.display = ybBtnAc ? '' : 'none'; $('ybAcOk').classList.toggle('ac', ybBtnAc); }
+
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1410,6 +1417,7 @@ async function ybGonder(tur) {
 function yayinButonHazirla() {
   const ok = ybYetki(); $('yayinKontrol').style.display = ok ? '' : 'none';
   if (!ok) return;
+  ybBtnCiz();
   $('ybBas').onclick = () => ybGonder('yayin_baslat');
   $('ybDur').onclick = () => ybGonder('yayin_durdur');
   $('ybYt').onclick = () => ybGonder('youtube_yeniden');
