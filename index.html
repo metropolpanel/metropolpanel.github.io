@@ -296,7 +296,8 @@ body.acik .fbYok{background:#fbf4e0}
 body.acik .lKart span{color:#4b5b50}
 .uzK{margin-top:10px}.uzBas{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.uzB{margin-top:10px}.uzU{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
 .uzC{height:10px;border-radius:6px;background:rgba(127,150,135,.22);overflow:hidden;margin-bottom:6px}.uzC i{display:block;height:100%;border-radius:6px;background:#2bbf55;transition:width .8s}.uzC.dur i{background:#e8c460}
-.uzV{margin-top:10px}.uzV video{width:100%;max-height:60vh;border-radius:12px;background:#000;display:block}.uzV img{width:96px;border-radius:8px;margin-top:8px;display:block}
+.uzV{margin-top:10px}.uzV video{width:100%;max-height:60vh;border-radius:12px;background:#000;display:block}.uzV img{width:96px;border-radius:8px;margin-top:8px;display:block;cursor:pointer}.uzV .g2{margin:8px 0 0}
+#uzBy{position:fixed;inset:0;z-index:770;background:#000;display:none;flex-direction:column}#uzBy.acik{display:flex}#uzByI{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#uzByI video,#uzByI img{width:100%;height:100%;object-fit:contain}.uzV video::-webkit-media-controls-fullscreen-button,#uzBy video::-webkit-media-controls-fullscreen-button{display:none}#uzBy>button{flex:none;width:auto;margin:calc(10px + env(safe-area-inset-top)) 12px 10px;min-height:48px;font-size:16px;color:#fff;background:#262b27;border:1px solid rgba(255,255,255,.25)}
 .uzS{margin-top:12px;border:1px solid rgba(127,150,135,.25);border-radius:14px;padding:12px}.uzSb{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}.uzS .uzV{margin-top:0}.uzS .asm{margin:8px 0 0}.uzS .g2{margin:10px 0 0}
 .uzM{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;max-height:320px;overflow:auto;padding:10px;border-radius:10px;background:rgba(127,150,135,.1)}
 #uzP{position:fixed;inset:0;z-index:760;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}#uzP.acik{display:flex}#uzP .pcdK{transform:none}@media (min-width:760px){#uzP{align-items:center}}
@@ -958,6 +959,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="m" id="pcdNot" style="margin-top:8px;text-align:center"></div>
   </div>
 </div></div>
+<div id="uzBy" role="dialog" aria-modal="true" aria-label="Büyük önizleme"><button onclick="uzakKucult()"><i class="ti ti-minimize"></i> Küçült</button><div id="uzByI"></div></div>
 <div id="uzP" role="dialog" aria-modal="true" aria-labelledby="uzPB" onclick="if(event.target===this)uzPKapa()"><div class="pcdK">
   <div class="pcdUst"><b id="uzPB"></b><button class="pcdX" onclick="uzPKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <textarea id="uzPN" aria-label="Ne değişsin?" maxlength="2000" style="min-height:120px"></textarea>
@@ -1328,7 +1330,18 @@ window.uzakTekrar = (id, b) => { const son = uzAlt.find(x => Number((x.veri || {
   return uzakYap(b, () => sb.from('komut').insert({ tur: 'uzak', cihaz: seciliPc, veri: k.veri })); };
 window.uzakIzle = async (id, b) => { b.disabled = true; const { data, error } = await sb.storage.from('uzak').createSignedUrls([`${seciliPc}/${id}.mp4`, `${seciliPc}/${id}.jpg`], 3600), [m, j] = data || [];
   if (error || !m || !m.signedUrl) { b.disabled = false; return uzHata('Önizleme bulunamadı (14 günden eski olabilir).'); }
-  $('uzV' + id).innerHTML = `<video controls playsinline preload="metadata" src="${esc(m.signedUrl)}"></video>${j && j.signedUrl && !(uzOn[id] && !uzOn[id].kapak) ? `<a href="${esc(j.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(j.signedUrl)}" alt="Kapak"></a>` : ''}`; };
+  const kutu = $('uzV' + id); kutu.dataset.b = kutu.innerHTML.replace(/ disabled(="")?/, '');
+  kutu.innerHTML = `<video controls controlslist="nofullscreen" playsinline preload="metadata" src="${esc(m.signedUrl)}"></video><div class="g2"><button onclick="uzakBuyut(this,'video')"><i class="ti ti-maximize"></i> Büyüt</button><button onclick="uzakOnzKapat(this)"><i class="ti ti-x"></i> Önizlemeyi kapat</button></div>${j && j.signedUrl && !(uzOn[id] && !uzOn[id].kapak) ? `<img src="${esc(j.signedUrl)}" alt="Kapak, büyütmek için dokun" onclick="uzakBuyut(this,'img')">` : ''}`; };
+// Büyük önizleme: her zaman üstünde "Küçült" düğmesi durur (telefonun geri tuşu ve Esc de küçültür)
+let uzByV = null;
+window.uzakBuyut = (b, tur) => { const e = b.closest('.uzV').querySelector(tur), y = document.createElement(tur); y.src = e.src; uzByV = null;
+  if (tur === 'video') { const s = e.currentTime, o = !e.paused; e.pause(); y.controls = true; y.playsInline = true; y.setAttribute('controlslist', 'nofullscreen'); y.addEventListener('loadedmetadata', () => { y.currentTime = s; if (o) y.play().catch(() => {}); }, { once: true }); uzByV = e; }
+  $('uzByI').replaceChildren(y); $('uzBy').classList.add('acik'); history.pushState({ uzBy: 1 }, ''); };
+const uzByKapa = () => { if (!$('uzBy').classList.contains('acik')) return; const y = $('uzByI').querySelector('video'); if (y) { y.pause(); if (uzByV && y.readyState) uzByV.currentTime = y.currentTime; } uzByV = null; $('uzByI').replaceChildren(); $('uzBy').classList.remove('acik'); };
+window.uzakKucult = () => { uzByKapa(); if (history.state && history.state.uzBy) history.back(); };
+addEventListener('popstate', uzByKapa);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('uzBy').classList.contains('acik')) uzakKucult(); });
+window.uzakOnzKapat = b => { const k = b.closest('.uzV'); k.innerHTML = k.dataset.b; };
 // Bildirime dokununca ilgili PC açılır
 const uzPcAc = u => { const p = new URL(u, location.href).searchParams.get('pc'); if (p && cihazlar[p]) pcAc(p); };
 { const p = new URLSearchParams(location.search).get('pc'); if (p) { history.replaceState(null, '', location.pathname); let n = 0; const z = setInterval(() => { if (cihazlar[p]) { clearInterval(z); pcAc(p); } else if (++n > 40) clearInterval(z); }, 500); } }
