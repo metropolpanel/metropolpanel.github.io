@@ -1341,7 +1341,7 @@ async function veriYukle() { const { data } = await sb.from('veri').select('*');
 // Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
 async function reklamYonetimiCiz() {
   if (!document.getElementById('rTablo')) return;
-  const { data } = await sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis').eq('aktif', true).order('tur_no').order('id');
+  const { data } = await sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis,oncelik').eq('aktif', true).order('oncelik', { ascending: false }).order('tur_no').order('id');
   const list = data || [], temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
   const kullanilan = list.filter(a => a.kullanildi), kalan = list.filter(a => !a.kullanildi);
   const top = list.length, oran = top ? kullanilan.length / top : 0;
@@ -1349,7 +1349,7 @@ async function reklamYonetimiCiz() {
   $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
   $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
-    return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+    return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   reklamKayitCiz();
 }
 // Son kullanımlar (ortak sıra, v42): üstte sabit kalır; kim montaja başladıysa o an ismiyle görünür
