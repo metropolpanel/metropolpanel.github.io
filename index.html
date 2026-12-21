@@ -422,6 +422,7 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .ybDurum{margin-top:8px;text-align:center}
 .ybKut{max-width:420px;margin:0 auto 4px;background:#121212;border:1px solid #262626;border-radius:12px;padding:8px 10px;text-align:left}
 .ybKb{display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;font-size:11px;color:#8a938c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}.ybKb b{display:inline;margin:0 0 0 auto;font-size:12px;letter-spacing:0}.ybKb .ok{color:#7bd88f}.ybKb .h{color:#f09595}
+.ybKb{cursor:pointer;user-select:none;margin-bottom:0!important;gap:8px}.ybGrid{margin-top:8px;display:grid;}.ybOk{font-size:14px;transition:transform .2s}.ybOk.ac{transform:rotate(180deg)}
 .ybGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .ybC{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9cfca;background:#181818;border:1px solid #232323;border-radius:8px;padding:6px 8px;white-space:nowrap;overflow:hidden}.ybC .dt{width:7px;height:7px;flex:none}.ybC.on .dt{background:#22a447;box-shadow:0 0 6px rgba(34,164,71,.8)}.ybC:not(.on){color:#f09595}
 body.acik .ybKut{background:#f6f7f6;border-color:#e2e5e2}body.acik .ybC{background:#fff;border-color:#e2e5e2;color:#2b312c}body.acik .ybC:not(.on){color:#b42318}body.acik .ybKb{color:#5c665e}
@@ -1341,6 +1342,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // Yetki: sadece paneldeki yöneticiler (yonetici tablosu). Sunucuda RLS k_yayin_buton_sart: is_yonetici() + yayin_pc_acik() (son sinyal < 30 sn). yayin_kontrol (servis rolü) etkilenmez.
 // Durum: Yayın PC ajanı ajan_veri ile 'yayin_durum' yazar { vmix, kayit, kanal1, kanal2, youtube, otomatik, asama, hata, zaman }
 const YB_TUR = { yayin_baslat: 'Yayını Başlat', yayin_durdur: 'Yayını Durdur', youtube_yeniden: "YouTube'u Yenile" };
+let ybKutAc = (() => { try { return !!localStorage.ybKutAc } catch (e) { return false } })();
 let ybSon = null, ybDurumV = null, ybGonderiyor = false, ybHata = '', ybKanal = null, ybZ = null;
 const ybYetki = () => rol === 'yonetici';
 const ybPcAcik = () => { const y = typeof cihazlar !== 'undefined' && cihazlar.yayin; return !!(y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000); };
@@ -1387,7 +1389,7 @@ function ybCiz() {
     const iyi = L.filter(a => ybIyi(a[1])).length;
     const p = (ad, x) => `<span class="ybC${ybIyi(x) ? ' on' : ''}"${typeof x === 'string' ? ` title="${esc(x)}"` : ''}><span class="dt"></span>${ad}</span>`;
     h = (eski ? `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor${z && !isNaN(z) ? ` · son bilgi ${saat(z)}` : ''}</div><div class="ybKut" style="opacity:.5">` : '<div class="ybKut">')
-      + `<div class="ybKb"><span>Sistem durumu</span><b class="${iyi === L.length ? 'ok' : 'h'}">${iyi}/${L.length}</b></div><div class="ybGrid">`
+      + `<div class="ybKb" onclick="ybKutAc=!ybKutAc;try{localStorage.ybKutAc=ybKutAc?1:''}catch(e){};ybCiz()"><span>Sistem durumu</span><b class="${iyi === L.length ? 'ok' : 'h'}">${iyi}/${L.length}</b><i class="ti ti-chevron-down ybOk${ybKutAc ? ' ac' : ''}"></i></div><div class="ybGrid"${ybKutAc ? '' : ' style="display:none"'}>`
       + L.map(a => p(a[0], a[1])).join('') + '</div></div>'
       + (v.asama ? `<div class="ybAlt">${esc(v.asama)}</div>` : '')
       + (v.hata ? `<div class="ybAlt"><span class="h">${esc(v.hata)}</span></div>` : '');
