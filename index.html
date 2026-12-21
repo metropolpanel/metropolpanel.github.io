@@ -420,6 +420,11 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .ybNot{margin-top:8px;font-size:13px;color:#aab4ac;text-align:center;min-height:1em}
 .ybNot .h{color:#f09595;font-weight:600}.ybNot .ok{color:#7bd88f;font-weight:600}
 .ybDurum{margin-top:8px;text-align:center}
+.ybKut{max-width:420px;margin:0 auto 4px;background:#121212;border:1px solid #262626;border-radius:12px;padding:8px 10px;text-align:left}
+.ybKb{display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;font-size:11px;color:#8a938c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}.ybKb b{display:inline;margin:0 0 0 auto;font-size:12px;letter-spacing:0}.ybKb .ok{color:#7bd88f}.ybKb .h{color:#f09595}
+.ybGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ybC{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9cfca;background:#181818;border:1px solid #232323;border-radius:8px;padding:6px 8px;white-space:nowrap;overflow:hidden}.ybC .dt{width:7px;height:7px;flex:none}.ybC.on .dt{background:#22a447;box-shadow:0 0 6px rgba(34,164,71,.8)}.ybC:not(.on){color:#f09595}
+body.acik .ybKut{background:#f6f7f6;border-color:#e2e5e2}body.acik .ybC{background:#fff;border-color:#e2e5e2;color:#2b312c}body.acik .ybC:not(.on){color:#b42318}body.acik .ybKb{color:#5c665e}
 .ybAlt{font-size:12px;color:#aab4ac;margin-top:2px}.ybAlt .h{color:#f09595;font-weight:600}
 .ybUyari{display:inline-flex;align-items:center;gap:6px;color:#f0b429;font-size:13px;font-weight:600}
 body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .ybUyari{color:#a16207}
@@ -1378,9 +1383,12 @@ function ybCiz() {
   const eski = !z || isNaN(z) || Date.now() - z > 60000;
   let h = '';
   if (v) {
-    const p = (ad, x) => `<span class="pl${ybIyi(x) ? ' on' : ''}"${typeof x === 'string' ? ` title="${esc(x)}"` : ''}><span class="dt"></span>${ad}</span>`;
-    h = (eski ? `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor${z && !isNaN(z) ? ` · son bilgi ${saat(z)}` : ''}</div><div style="opacity:.5">` : '<div>')
-      + p('vMix', v.vmix) + p('Kayıt', v.kayit) + p('Kanal 1', v.kanal1) + p('Kanal 2', v.kanal2) + p('YouTube', v.youtube) + p('Otomatik', v.otomatik) + '</div>'
+    const L = [['vMix', v.vmix], ['Kayıt', v.kayit], ['Kanal 1', v.kanal1], ['Kanal 2', v.kanal2], ['YouTube', v.youtube], ['Otomatik', v.otomatik]];
+    const iyi = L.filter(a => ybIyi(a[1])).length;
+    const p = (ad, x) => `<span class="ybC${ybIyi(x) ? ' on' : ''}"${typeof x === 'string' ? ` title="${esc(x)}"` : ''}><span class="dt"></span>${ad}</span>`;
+    h = (eski ? `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor${z && !isNaN(z) ? ` · son bilgi ${saat(z)}` : ''}</div><div class="ybKut" style="opacity:.5">` : '<div class="ybKut">')
+      + `<div class="ybKb"><span>Sistem durumu</span><b class="${iyi === L.length ? 'ok' : 'h'}">${iyi}/${L.length}</b></div><div class="ybGrid">`
+      + L.map(a => p(a[0], a[1])).join('') + '</div></div>'
       + (v.asama ? `<div class="ybAlt">${esc(v.asama)}</div>` : '')
       + (v.hata ? `<div class="ybAlt"><span class="h">${esc(v.hata)}</span></div>` : '');
   } else h = `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor</div>`;
