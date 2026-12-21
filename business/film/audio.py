@@ -182,7 +182,7 @@ def mix(vo_path):
     w = int(0.25 * SR); e = np.convolve((e > 0.06).astype(float), np.ones(w) / w, 'same')
     g = 1 - 0.65 * np.clip(e * 1.5, 0, 1)
     out = mus * g[:, None] + fx * (1 - 0.3 * np.clip(e, 0, 1))[:, None] + vo * 1.0
-    save('mix.wav', out * 0.9)
+    save('mix.wav', out * 0.9 / max(1.0, np.abs(out).max() / 0.89))
 
 if __name__ == '__main__':
     if sys.argv[1] == 'music':
