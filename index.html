@@ -1258,16 +1258,17 @@ const uzJson = s => { try { const j = JSON.parse(s); return j && typeof j === 'o
 const uzOnce = z => { const s = Math.max(0, Math.round((Date.now() - new Date(z)) / 1000)); return s < 60 ? 'az önce' : s < 3600 ? Math.floor(s / 60) + ' dk önce' : Math.floor(s / 3600) + ' sa önce'; };
 // v44: video ve metin ayrı ayrı onaylanır / revize edilir (panelde). Gönderimi işi yapan PC yapar.
 function uzBolum(k, o, kisim, calisan) {
-  const id = Number(k.id), v = kisim === 'video', d = o[kisim + '_durum'], s = o[kisim + '_surum'], ad = v ? 'Video' : 'Metin', yetki = rol === 'yonetici' || k.gonderen === benimId, not = o[kisim + '_not'];
+  const id = Number(k.id), v = kisim === 'video', d = o[kisim + '_durum'], s = o[kisim + '_surum'], ad = v ? 'Video' : 'Metin', yetki = rol === 'yonetici' || k.gonderen === benimId, not = o[kisim + '_not'], sirada = d === 'revize' && o.sirada && o.sirada.kisim === kisim;
   if (!v && d === 'yok') return '<div class="uzS"><div class="uzSb"><b>HABER METNİ</b><span class="st">Metin yok</span></div></div>';
-  const rz = { bekliyor: ['bekliyor', 'Onay bekliyor'], gonderiliyor: ['iniyor', 'Gruba gönderiliyor…'], gitti: ['bitti', 'Gruba gitti'], hata: ['hata', 'Gönderilemedi'], revize: ['calisiyor', 'Revize ediliyor'] }[d] || ['', d];
+  const rz = { bekliyor: ['bekliyor', 'Onay bekliyor'], gonderiliyor: ['iniyor', 'Gruba gönderiliyor…'], gitti: ['bitti', 'Gruba gitti'], hata: ['hata', 'Gönderilemedi'], revize: ['calisiyor', sirada ? 'Revize sırada' : 'Revize ediliyor'] }[d] || ['', d];
   let g = `<div class="uzS"><div class="uzSb"><b>${v ? 'VİDEO' : 'HABER METNİ'}</b><span class="st ${rz[0]}">${esc(rz[1])}</span></div>`;
   g += v ? `<div class="uzV" id="uzV${id}" data-s="${s}"><button onclick="uzakIzle(${id},this)"><i class="ti ti-player-play"></i> ${o.kapak ? 'Videoyu ve kapağı gör' : 'Videoyu izle'}</button></div>` : `<div class="uzM">${esc(o.metin || '')}</div>`;
   if (d === 'gitti') g += `<div class="asm bitti"><i class="ti ti-circle-check"></i><div>${esc(['Gruba gitti', saat(o[kisim + '_zaman']), o[kisim + '_onaylayan']].filter(Boolean).join(' · '))}${not && not.trim() !== 'Gruba gitti.' ? '\n' + esc(not.replace(/^Gruba gitti\.\s*/, '')) : ''}</div></div>`;
   if (d === 'hata') g += `<div class="asm hata"><i class="ti ti-circle-x"></i><div>${esc(not || 'Gönderilemedi')}</div></div>`;
+  if (sirada) g += `<div class="m" style="margin-top:8px">Notun alındı, süren iş bitince kendiliğinden yapılır: ${esc(o.sirada.not)}</div>`;
   if (!yetki) return g + `${d === 'bekliyor' ? '<div class="m" style="margin-top:8px">Onayı işi gönderen kişi ya da yönetici verir.</div>' : ''}</div>`;
   const on = d === 'bekliyor' || d === 'hata' ? `<button class="bg" onclick="uzakOnayla(${id},'${kisim}',${s},${d === 'hata'},this)"><i class="ti ${d === 'hata' ? 'ti-refresh' : 'ti-check'}"></i> ${d === 'hata' ? 'Tekrar gönder' : v ? 'Videoyu onayla' : 'Metni onayla'}</button>` : '';
-  const re = /^(bekliyor|hata|gitti)$/.test(d) && !calisan ? `<button onclick="uzakRevizeAc(${id},'${kisim}')"><i class="ti ti-pencil"></i> ${v ? 'Videoyu revize et' : 'Metni revize et'}</button>` : '';
+  const re = /^(bekliyor|hata|gitti)$/.test(d) && !o.sirada ? `<button onclick="uzakRevizeAc(${id},'${kisim}')"><i class="ti ti-pencil"></i> ${v ? 'Videoyu revize et' : 'Metni revize et'}</button>` : '';
   return g + (on || re ? `<div class="${on && re ? 'g2' : ''}" style="margin-top:10px">${on}${re}</div>` : '') + '</div>';
 }
 function uzakKart(k) {
