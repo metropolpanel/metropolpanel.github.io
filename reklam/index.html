@@ -51,6 +51,11 @@ button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background
     <label>Reklam ekle · toplu veya tek</label>
     <div class="m" style="margin-bottom:10px">Dosyaları seç, firma adı dosya adından alınır. Birden fazla seçebilirsin.</div>
     <input type="file" id="dosya" accept="video/*" multiple>
+    <label>Son gün · süreli reklamsa (o gün dahil)</label>
+    <input type="date" id="bitis">
+    <div id="yerineKutu" class="gizle"><label>Hangi reklamın yerine girsin</label>
+    <select id="yerine"></select>
+    <div class="m" style="margin-bottom:10px">Son güne kadar onun yerine girer. Süre bitince bu reklam sıradan çıkar, eskisi kendiliğinden geri döner.</div></div>
     <button class="bg" id="yukle" style="margin-top:4px">Seçilenleri buluta ekle</button>
     <div class="hata" id="durum"></div>
   </div>
@@ -79,12 +84,27 @@ async function basla() {
   sb.channel('reklam-depo').on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, listele).subscribe();
 }
 
+let depo = [];
+const trGun = d => d ? d.split('-').reverse().join('.') : '';
+const duz = s => (s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/\.[^.]+$/, '').replace(/[^a-z]/g, '');
+// Son gün seçilince aynı firmanın normal reklamı kendiliğinden önerilir; kullanıcı değiştirebilir
+function yerineDoldur(oner) {
+  const eski = $('yerine').value, l = depo.filter(a => a.aktif && !a.bitis).sort((a, b) => (a.firma || a.dosya).localeCompare(b.firma || b.dosya, 'tr'));
+  $('yerine').innerHTML = '<option value="">Hiçbiri (sadece sıraya eklensin)</option>' + l.map(a => `<option value="${a.id}">${esc(a.firma || a.dosya)}</option>`).join('');
+  $('yerine').value = l.some(a => String(a.id) === eski) ? eski : '';
+  $('yerineKutu').classList.toggle('gizle', !$('bitis').value);
+  const f = $('dosya').files[0]; if (!oner || !f || !$('bitis').value) return;
+  const ad = duz(f.name), e = l.filter(a => { const x = duz(a.firma || a.dosya); return x.length > 2 && ad.startsWith(x); }).sort((a, b) => duz(b.firma || b.dosya).length - duz(a.firma || a.dosya).length)[0];
+  $('yerine').value = e ? e.id : '';
+}
+$('bitis').onchange = () => yerineDoldur(true); $('dosya').onchange = () => yerineDoldur(true);
+
 async function listele() {
   const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
-  const list = data || [];
+  const list = data || []; depo = list; yerineDoldur();
   const kull = list.filter(a => a.kullanildi).length;
   $('adet').textContent = list.length + ' reklam · ' + kull + ' kullanıldı';
-  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
 }
 window.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('sifirla'); if (b) b.onclick = async () => { if (!confirm('Tüm reklamlar yeniden kullanılabilir olsun mu?')) return; await sb.from('reklam_bulut').update({ kullanildi: false }).eq('aktif', true); listele(); }; });
 
@@ -95,6 +115,8 @@ function kategoriTahmin(ad) { const a = ad.toLocaleLowerCase('tr'); if (/kuyum|a
 $('yukle').onclick = async () => {
   const fs = Array.from($('dosya').files);
   if (!fs.length) { $('durum').textContent = 'Önce dosya seç.'; return; }
+  const bitis = $('bitis').value || null, yerine = bitis && Number($('yerine').value) || null;
+  if (yerine && fs.length > 1) { $('durum').textContent = 'Bir reklamın yerine girecekse tek dosya seç.'; return; }
   $('yukle').disabled = true;
   let ok = 0, hata = 0;
   for (let i = 0; i < fs.length; i++) {
@@ -105,11 +127,11 @@ $('yukle').onclick = async () => {
       if (up.error) throw up.error;
       const url = sb.storage.from('reklam').getPublicUrl(yol).data.publicUrl;
       const sure = await videoSure(f); const fa = firmaAdi(f.name);
-      const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: fa, kategori: kategoriTahmin(f.name), reklamveren: false, sure });
+      const ins = await sb.from('reklam_bulut').insert({ dosya: f.name, yol, url, firma: fa, kategori: kategoriTahmin(f.name), reklamveren: false, sure, bitis, yerine });
       if (ins.error) throw ins.error; ok++;
     } catch (e) { hata++; }
   }
-  $('dosya').value = '';
+  $('dosya').value = ''; $('bitis').value = '';
   $('durum').textContent = `✅ ${ok} eklendi${hata ? ' · ' + hata + ' hata' : ''}.`; listele();
   $('yukle').disabled = false;
 };
