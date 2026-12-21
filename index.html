@@ -1080,9 +1080,25 @@ async function arsivYukle() {
   const h = arSon.map(k => { const v = k.veri || {}, s = String(k.sonuc || '').trim(), soru = /^SORU:/i.test(s), hata = k.durum === 'hata' || /^[✗❌]/.test(s), biten = k.durum === 'bitti';
     const [c, ik] = soru ? ['soru', 'ti-help-circle'] : hata ? ['hata', 'ti-circle-x'] : biten ? ['bitti', 'ti-circle-check'] : ['calis', k.durum === 'iniyor' ? 'ti-download' : 'ti-loader-2 don'];
     const t = s || (biten ? 'Bitti' : hata ? 'Olmadı' : k.durum === 'bekliyor' ? (acikMi(cihazlar.yayin) ? 'Sırada bekliyor…' : 'Yayın PC kapalı, açılınca başlayacak.') : 'Başladı…');
-    return `<div class="asm ${c}"><i class="ti ${ik}"></i><div><div class="m">${esc([v.isim, v.unvan, v.not].filter(Boolean).join(' · ') || v.url || '')} · ${saat(k.olusturma)}</div>${esc(t)}${soru || hata ? `<button style="margin-top:8px" onclick="arDoldur(${Number(k.id)})"><i class="ti ti-pencil"></i> Düzeltip yeniden gönder</button>` : ''}</div></div>`; }).join('');
+    return `<div class="asm ${c}"><i class="ti ${ik}"></i><div><div class="m">${esc([v.isim, v.unvan, v.not].filter(Boolean).join(' · ') || v.url || '')} · ${saat(k.olusturma)}</div>${esc(t)}${soru || hata ? `<button style="margin-top:8px" onclick="arDoldur(${Number(k.id)})"><i class="ti ti-pencil"></i> Düzeltip yeniden gönder</button>` : ''}${/^(bekliyor|calisiyor|iniyor)$/.test(k.durum) ? `<button class="br" style="margin-top:8px" onclick="arIptal(${Number(k.id)},this)"><i class="ti ti-x"></i> İptal</button>` : ''}</div></div>`; }).join('')
+    + (arSon.some(k => /^(bitti|hata)$/.test(k.durum)) ? '<button style="margin-top:8px" onclick="arTemizle(this)"><i class="ti ti-trash"></i> Bitenleri temizle</button>' : '');
   if ($('arListe').dataset.h !== h) { $('arListe').innerHTML = h; $('arListe').dataset.h = h; }
 }
+// İptal: sıradaysa hiç başlamaz; başladıysa kayıt kapanır ve ajana 'arsiv_iptal' {id} gider (indirmeyi durdurmak ajanın işi)
+window.arIptal = async (id, b) => {
+  if (!confirm('Bu yükleme iptal edilsin mi?')) return; b.disabled = true;
+  const yaz = d => sb.from('komut').update({ durum: 'hata', sonuc: '✗ Panelden iptal edildi', bitis: new Date().toISOString() }).eq('id', id).in('durum', d).select('id');
+  let { data, error } = await yaz(['bekliyor']);
+  if (!error && !(data || []).length) { ({ data, error } = await yaz(['calisiyor', 'iniyor'])); if (!error && (data || []).length) ({ error } = await sb.from('komut').insert({ tur: 'arsiv_iptal', cihaz: 'yayin', veri: { id } })); }
+  if (error) { b.disabled = false; $('arHata').textContent = 'İptal edilemedi: ' + error.message; }
+  arsivYukle();
+};
+window.arTemizle = async b => {
+  if (!confirm('Biten ve olmayan yüklemelerin kayıtları silinsin mi? Dosyalara dokunulmaz.')) return; b.disabled = true;
+  const { error } = await sb.from('komut').delete().eq('cihaz', 'yayin').eq('tur', 'arsiv').in('durum', ['bitti', 'hata']);
+  if (error) { b.disabled = false; $('arHata').textContent = 'Temizlenemedi: ' + error.message; }
+  arsivYukle();
+};
 window.arDoldur = id => { const v = (arSon.find(k => k.id === id) || {}).veri || {}; $('arLink').value = v.url || ''; $('arIsim').value = v.isim || ''; $('arUnvan').value = v.unvan || ''; $('arNot').value = v.not || ''; $('arNot').focus(); };
 $('arGonder').onclick = async () => {
   const url = $('arLink').value.trim(), isim = $('arIsim').value.trim(), unvan = $('arUnvan').value.trim(), not = $('arNot').value.trim();
@@ -1154,7 +1170,7 @@ async function komutlariYukle() {
   if (rol === 'yonetici' && !profilAd) { profilAd = {}; sb.from('profil').select('uid,ad,eposta').then(({ data: p }) => { (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
   let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim').order('id', { ascending: false }).limit(8);
   (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
-  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle' };
+  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali' };
   const dn = { iniyor: 'iniyor', bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
   const cAd = c => (cihazlar[c] && cihazlar[c].ad) || c || '';
   $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad[k.tur] || k.tur)}${k.cihaz ? ` <span class="m" style="font-weight:400">· ${esc(cAd(k.cihaz))}</span>` : ''}</b><span style="white-space:nowrap"><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
