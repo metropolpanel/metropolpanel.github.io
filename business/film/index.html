@@ -346,11 +346,11 @@ function draw(t){
   $('#logoL').style.display=t>26.2?'grid':'none';
   const lo=$('#logo');const la=pr(t,26.45,27.3);lo.style.opacity=ex(la);lo.style.transform=`translateY(${(1-ex(la))*60}px) scale(${1.06-ex(la)*.06})`;lo.style.filter=`blur(${(1-ex(la))*14}px)`;
   lo.querySelectorAll('.cols i').forEach((e,i)=>{const a=back(pr(t,26.9+i*.07,27.3+i*.07));e.style.transform=`scaleX(${a})`});
-  slw.forEach((e,i)=>{const a=eo(pr(t,27.55+i*.16+(i>2?.35:0),27.95+i*.16+(i>2?.35:0)));e.style.opacity=a;e.style.transform=`translateY(${(1-a)*24}px)`;e.style.filter=`blur(${(1-a)*8}px)`});
+  slw.forEach((e,i)=>{const a=eo(pr(t,(i>2?28.25+(i-3)*.15:26.7+i*.15),(i>2?28.65+(i-3)*.15:27.1+i*.15)));e.style.opacity=a;e.style.transform=`translateY(${(1-a)*24}px)`;e.style.filter=`blur(${(1-a)*8}px)`});
   $('#flash').style.opacity=Math.max(0,1-Math.abs(t-26.55)/.18)*.35+Math.max(0,1-Math.abs(t-4.98)/.12)*.5;
   $('#vig').style.opacity=1;
   gx.putImageData(GR[Math.floor(t*30)%6],0,0);
-  $('#black').style.opacity=Math.max(1-pr(t,0,.35),pr(t,29.55,30));
+  $('#black').style.opacity=Math.max(1-pr(t,0,.35),pr(t,29.72,30));
   // ekran içi sürekli hareketler
   if(t>=7.4&&t<10){const k=eo(pr(t,7.6,9.4));A('p').upd(d=>{if(base==null)base=d.days[6];d.days[6]=Math.round(base*(0.35+k*.65))})}
   if(t>=12.6&&t<14.1){Wn('p').scrollTo(0,eo(pr(t,12.7,13.9))*620)}

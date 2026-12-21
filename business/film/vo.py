@@ -36,6 +36,13 @@ if sys.argv[1] == 'eleven':
     for at, mx, txt in LINES:
         x = fit(eleven(txt), mx); i = int(at * SR); out[i:i + len(x)] += x[: N - i]
         print(f"{at:5.2f}s  {len(x)/SR:4.2f}s  {txt}")
+elif sys.argv[1] == 'parts':  # python3 vo.py parts kayit.mp3 "0-3.29@0.45,3.55-9.14@5.6,..."
+    x = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', sys.argv[2], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
+    x = np.frombuffer(x, dtype=np.float32)
+    for p in sys.argv[3].split(','):
+        rg, at = p.split('@'); a, b = map(float, rg.split('-'))
+        seg = x[int(a * SR):int(b * SR)].copy(); f = int(0.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        i = int(float(at) * SR); out[i:i + len(seg)] += seg[: N - i]
 else:
     x = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', sys.argv[2], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     x = np.frombuffer(x, dtype=np.float32); i = int(0.4 * SR); out[i:i + len(x)] += x[: N - i]

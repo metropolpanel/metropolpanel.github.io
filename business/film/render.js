@@ -6,7 +6,7 @@ const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i
 const SCALE=+arg('scale',2),FROM=+arg('from',0),TO=+arg('to',30),FPS=30,OUT=arg('out','video_raw.mp4'),STILLS=arg('stills','');
 const NM=path.resolve(arg('nm',path.join(__dirname,'node_modules')))+'/';const ROOT=path.resolve(__dirname,'..','..');
 const FONT_CSS=['outfit:500,600,700','inter:400,500,600'].map(s=>{const[f,ws]=s.split(':');return ws.split(',').map(w=>['latin','latin-ext'].map(sub=>`@font-face{font-family:'${f[0].toUpperCase()+f.slice(1)}';font-weight:${w};font-display:block;src:url(https://fonts.googleapis.com/fs/${f}/files/${f}-${sub}-${w}-normal.woff2) format('woff2')}`).join('')).join('')}).join('');
-const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});r.end(b)})}).listen(8765);
+const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});r.end(b)})}).listen(+arg('port',8765));
 (async()=>{
   const b=await chromium.launch({args:['--force-color-profile=srgb','--disable-gpu-vsync']});
   const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:SCALE});
@@ -18,7 +18,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.
     if(u.includes('fonts.googleapis.com/fs/'))return r.fulfill({body:fs.readFileSync(NM+'@fontsource/'+u.split('/fs/')[1]),contentType:'font/woff2'});
     if(u.includes('fonts.googleapis.com'))return r.fulfill({body:FONT_CSS,contentType:'text/css'});
     if(u.startsWith('http://localhost'))return r.continue();return r.abort()});
-  await p.goto('http://localhost:8765/business/film/index.html');await p.evaluate(()=>window.ready());await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(800);
+  await p.goto('http://localhost:'+arg('port',8765)+'/business/film/index.html');await p.evaluate(()=>window.ready());await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(800);
   if(STILLS){for(const s of STILLS.split(',')){await p.evaluate(()=>{});}
     let t0=0;for(const s of STILLS.split(',').map(Number)){for(let f=Math.round(t0*FPS);f<=Math.round(s*FPS);f++)await p.evaluate(t=>window.seek(t),f/FPS);t0=s;await p.screenshot({path:`kare_${s}.png`});console.log('kare',s)}
     fs.writeFileSync(path.join(__dirname,'sfx.json'),JSON.stringify(await p.evaluate(()=>window.SFX.sort((a,b)=>a.t-b.t))));
