@@ -297,6 +297,9 @@ body.acik .lKart span{color:#4b5b50}
 .uzK{margin-top:10px}.uzBas{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.uzB{margin-top:10px}.uzU{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
 .uzC{height:10px;border-radius:6px;background:rgba(127,150,135,.22);overflow:hidden;margin-bottom:6px}.uzC i{display:block;height:100%;border-radius:6px;background:#2bbf55;transition:width .8s}.uzC.dur i{background:#e8c460}
 .uzV{margin-top:10px}.uzV video{width:100%;max-height:60vh;border-radius:12px;background:#000;display:block}.uzV img{width:96px;border-radius:8px;margin-top:8px;display:block}
+.uzS{margin-top:12px;border:1px solid rgba(127,150,135,.25);border-radius:14px;padding:12px}.uzSb{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}.uzS .uzV{margin-top:0}.uzS .asm{margin:8px 0 0}.uzS .g2{margin:10px 0 0}
+.uzM{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;max-height:320px;overflow:auto;padding:10px;border-radius:10px;background:rgba(127,150,135,.1)}
+#uzP{position:fixed;inset:0;z-index:760;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}#uzP.acik{display:flex}#uzP .pcdK{transform:none}@media (min-width:760px){#uzP{align-items:center}}
 .uzD{margin:4px 0 12px;border:1px solid rgba(127,150,135,.25);border-radius:12px;padding:0 12px}.uzD summary{padding:12px 0;cursor:pointer;font-weight:600;font-size:14px}.uzD summary .m{font-weight:400}.uzD[open]{padding-bottom:6px}.uzD select{width:100%}
 .uzO{display:flex;gap:10px;align-items:center;font-size:14px;margin:4px 0 10px;cursor:pointer}.uzO input{width:20px;height:20px;margin:0;flex:none}
 #kirp{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
@@ -955,6 +958,12 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="m" id="pcdNot" style="margin-top:8px;text-align:center"></div>
   </div>
 </div></div>
+<div id="uzP" role="dialog" aria-modal="true" aria-labelledby="uzPB" onclick="if(event.target===this)uzPKapa()"><div class="pcdK">
+  <div class="pcdUst"><b id="uzPB"></b><button class="pcdX" onclick="uzPKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+  <textarea id="uzPN" aria-label="Ne değişsin?" maxlength="2000" style="min-height:120px"></textarea>
+  <div class="hata" id="uzPH" role="alert"></div>
+  <button class="bg" id="uzPG"><i class="ti ti-send"></i> Revizeyi gönder</button>
+</div></div>
 <nav class="nav"><img class="navLogo" src="logo.png" alt="Metropol TV">
   <button class="nv" data-p="canli"><i class="ti ti-broadcast"></i>Canlı</button>
   <button class="nv yon" data-p="oturum"><i class="ti ti-devices"></i>Oturum</button>
@@ -1217,7 +1226,7 @@ const pSifirla = montajFormu('u', 'pcdLink', 'pcdIndir', 'pcdNot', () => seciliP
 
 // ===== Uzaktan montaj (v42): link → D:\Uzaktan\<FİRMA> → Başla → önizleme → revize =====
 const uzakVar = c => c && c.id !== 'yayin' && c.bilgi && Number(c.bilgi.surum) >= 10;
-let uzZ = null, uzIs = [], uzAlt = [];
+let uzZ = null, uzIs = [], uzAlt = [], uzOn = {};
 // Ünvandan firma adı: görev kelimeleri sondan atılır
 const uzFirma = u => { const g = /[\s,\-–]+(yönetim kurulu|yönetim|kurulu|yk|icra|genel|başkanı|başkan|başkanvekili|vekili|yardımcısı|yrd\.?|üyesi|müdürü|müdür|direktörü|koordinatörü|sorumlusu|temsilcisi|sahibi|kurucusu|kurucu|ortağı|ortak|ceo|satış|pazarlama|satış pazarlama|mağaza|bölge|şube|işletme|yetkilisi|uzmanı|ve)$/i;
   let t = ' ' + String(u || '').trim(), e; do { e = t; t = t.toLocaleLowerCase('tr-TR').match(g) ? t.slice(0, t.length - t.toLocaleLowerCase('tr-TR').match(g)[0].length) : t; } while (t !== e); return t.replace(/\s*\([^)]*\)/g, '').trim(); };
@@ -1231,7 +1240,7 @@ $('uEk').addEventListener('toggle', async () => { if (!$('uEk').open || $('uRek'
 $('uUnvan').addEventListener('input', () => { if (!uFirmaElle) $('uFirma').value = uzFirma($('uUnvan').value); });
 $('uFirma').addEventListener('input', () => uFirmaElle = !!$('uFirma').value.trim());
 function uzakEkrani(id) {
-  clearInterval(uzZ); $('uzListe').innerHTML = ''; uzIs = uzAlt = []; ['uFirma', 'uKonum'].forEach(i => $(i).value = ''); uzEkSil(); uFirmaElle = false; uzHata('');
+  clearInterval(uzZ); $('uzListe').innerHTML = ''; uzIs = uzAlt = []; uzOn = {}; ['uFirma', 'uKonum'].forEach(i => $(i).value = ''); uzEkSil(); uFirmaElle = false; uzHata('');
   const v = uzakVar(cihazlar[id]); $('uzEk').style.display = v ? '' : 'none'; $('uzEski').style.display = v || id === 'yayin' ? 'none' : '';
   $('pcdIndir').innerHTML = `<i class="ti ti-send"></i> ${v ? 'Bu PC\'ye gönder' : 'Gönder · montaja başla'}`;
   if (id === 'yayin') return; uzakYukle(); uzZ = setInterval(() => !document.hidden && seciliPc && uzakYukle(), 3000);
@@ -1239,18 +1248,34 @@ function uzakEkrani(id) {
 const uzHata = t => $('uzHata').textContent = t || '';
 async function uzakYukle() {
   const c = seciliPc; if (!c || c === 'yayin') return;
-  const [a, b] = await Promise.all([
-    sb.from('komut').select('id,durum,sonuc,olusturma,veri').eq('cihaz', c).eq('tur', 'uzak').order('id', { ascending: false }).limit(6),
-    sb.from('komut').select('id,tur,durum,sonuc,olusturma,veri').eq('cihaz', c).in('tur', ['uzak_montaj', 'uzak_revize']).order('id', { ascending: false }).limit(60)]);
-  if (a.error || b.error || c !== seciliPc) return; uzIs = a.data || []; uzAlt = b.data || []; uzakCiz();
+  const [a, b, o] = await Promise.all([
+    sb.from('komut').select('id,durum,sonuc,olusturma,veri,gonderen').eq('cihaz', c).eq('tur', 'uzak').order('id', { ascending: false }).limit(6),
+    sb.from('komut').select('id,tur,durum,sonuc,olusturma,veri').eq('cihaz', c).in('tur', ['uzak_montaj', 'uzak_revize']).order('id', { ascending: false }).limit(60),
+    sb.from('uzak_onay').select('*').eq('cihaz', c).order('is_no', { ascending: false }).limit(12)]);
+  if (a.error || b.error || c !== seciliPc) return; uzIs = a.data || []; uzAlt = b.data || []; if (!o.error) uzOn = Object.fromEntries((o.data || []).map(x => [x.is_no, x])); uzakCiz();
 }
 const uzJson = s => { try { const j = JSON.parse(s); return j && typeof j === 'object' ? j : null; } catch { return null; } };
 const uzOnce = z => { const s = Math.max(0, Math.round((Date.now() - new Date(z)) / 1000)); return s < 60 ? 'az önce' : s < 3600 ? Math.floor(s / 60) + ' dk önce' : Math.floor(s / 3600) + ' sa önce'; };
+// v44: video ve metin ayrı ayrı onaylanır / revize edilir (panelde). Gönderimi işi yapan PC yapar.
+function uzBolum(k, o, kisim, calisan) {
+  const id = Number(k.id), v = kisim === 'video', d = o[kisim + '_durum'], s = o[kisim + '_surum'], ad = v ? 'Video' : 'Metin', yetki = rol === 'yonetici' || k.gonderen === benimId, not = o[kisim + '_not'];
+  if (!v && d === 'yok') return '<div class="uzS"><div class="uzSb"><b>HABER METNİ</b><span class="st">Metin yok</span></div></div>';
+  const rz = { bekliyor: ['bekliyor', 'Onay bekliyor'], gonderiliyor: ['iniyor', 'Gruba gönderiliyor…'], gitti: ['bitti', 'Gruba gitti'], hata: ['hata', 'Gönderilemedi'], revize: ['calisiyor', 'Revize ediliyor'] }[d] || ['', d];
+  let g = `<div class="uzS"><div class="uzSb"><b>${v ? 'VİDEO' : 'HABER METNİ'}</b><span class="st ${rz[0]}">${esc(rz[1])}</span></div>`;
+  g += v ? `<div class="uzV" id="uzV${id}" data-s="${s}"><button onclick="uzakIzle(${id},this)"><i class="ti ti-player-play"></i> ${o.kapak ? 'Videoyu ve kapağı gör' : 'Videoyu izle'}</button></div>` : `<div class="uzM">${esc(o.metin || '')}</div>`;
+  if (d === 'gitti') g += `<div class="asm bitti"><i class="ti ti-circle-check"></i><div>${esc(['Gruba gitti', saat(o[kisim + '_zaman']), o[kisim + '_onaylayan']].filter(Boolean).join(' · '))}${not && not.trim() !== 'Gruba gitti.' ? '\n' + esc(not.replace(/^Gruba gitti\.\s*/, '')) : ''}</div></div>`;
+  if (d === 'hata') g += `<div class="asm hata"><i class="ti ti-circle-x"></i><div>${esc(not || 'Gönderilemedi')}</div></div>`;
+  if (!yetki) return g + `${d === 'bekliyor' ? '<div class="m" style="margin-top:8px">Onayı işi gönderen kişi ya da yönetici verir.</div>' : ''}</div>`;
+  const on = d === 'bekliyor' || d === 'hata' ? `<button class="bg" onclick="uzakOnayla(${id},'${kisim}',${s},${d === 'hata'},this)"><i class="ti ${d === 'hata' ? 'ti-refresh' : 'ti-check'}"></i> ${d === 'hata' ? 'Tekrar gönder' : v ? 'Videoyu onayla' : 'Metni onayla'}</button>` : '';
+  const re = /^(bekliyor|hata|gitti)$/.test(d) && !calisan ? `<button onclick="uzakRevizeAc(${id},'${kisim}')"><i class="ti ti-pencil"></i> ${v ? 'Videoyu revize et' : 'Metni revize et'}</button>` : '';
+  return g + (on || re ? `<div class="${on && re ? 'g2' : ''}" style="margin-top:10px">${on}${re}</div>` : '') + '</div>';
+}
 function uzakKart(k) {
   const v = k.veri || {}, id = Number(k.id), alt = uzAlt.filter(x => Number((x.veri || {}).is) === id), son = alt[0], montaj = alt.find(x => x.tur === 'uzak_montaj' && x.durum === 'bitti');
   const k2 = son || k, calisan = /^(bekliyor|calisiyor|iniyor)$/.test(k2.durum), hata = k2.durum === 'hata', acik = acikMi(cihazlar[seciliPc]), j = calisan ? uzJson(k2.sonuc) : null;
   const ne = !son ? 'Aktarım' : son.tur === 'uzak_revize' ? 'Revize' : 'Montaj', ok = !calisan && !hata;
   let g = '';
+  const on = uzOn[id];
   if (calisan) {
     const y = j ? Math.max(1, Math.min(99, Number(j.y) || 1)) : 0, dur = !acik || (j && j.t);
     g = `<div class="uzB"><div class="uzU"><b>${ne} · ${esc(j ? j.a : 'Sırada bekliyor')}</b><span>%${y}</span></div><div class="uzC${dur ? ' dur' : ''}"><i style="width:${y}%"></i></div>
@@ -1260,10 +1285,16 @@ function uzakKart(k) {
     g = `<div class="asm ${hata ? 'hata' : 'bitti'}"><i class="ti ${hata ? 'ti-circle-x' : 'ti-circle-check'}"></i><div>${esc(String(k2.sonuc || (hata ? 'Olmadı' : 'Bitti')).trim())}</div></div>`;
     if (hata) g += `<button class="bg" style="margin-top:8px" onclick="uzakTekrar(${id},this)"><i class="ti ti-refresh"></i> Tekrar dene</button>`;
     if (ok && !son && !v.otomatik) g += `<div style="font-weight:600;margin:12px 0 8px">Bu PC'deki Claude montajlamaya başlasın mı?</div><button class="lGonder" style="display:flex" onclick="uzakBasla(${id},this)"><i class="ti ti-player-play"></i> Başla</button>`;
-    if (montaj) g += `<div class="uzV" id="uzV${id}"><button onclick="uzakIzle(${id},this)"><i class="ti ti-player-play"></i> Videoyu izle</button></div>
+    if (montaj && !on) g += `<div class="uzV" id="uzV${id}"><button onclick="uzakIzle(${id},this)"><i class="ti ti-player-play"></i> Videoyu izle</button></div>
       <textarea id="uzN${id}" placeholder="Revize: ne değişsin? (örn. KJ şöyle olsun, fabrika derken insert koy)" style="min-height:56px;margin-top:8px"></textarea><button class="bg" onclick="uzakRevize(${id},this)"><i class="ti ti-pencil"></i> Revize et</button>`;
   }
-  return `<div class="uzBas"><b>${esc(v.firma || v.isim || 'İş ' + id)}</b><span class="m">${saat(k.olusturma)}</span></div><div class="m">${esc([v.isim, v.unvan, v.konum ? '📍 ' + v.konum : '', uzEkAd(v)].filter(Boolean).join(' · '))}</div>${g}`;
+  return `<div class="uzBas"><b>${esc(v.firma || v.isim || 'İş ' + id)}</b><span class="m">${saat(k.olusturma)}</span></div><div class="m">${esc([v.isim, v.unvan, v.konum ? '📍 ' + v.konum : '', uzEkAd(v)].filter(Boolean).join(' · '))}</div>${g}${on ? uzBolum(k, on, 'video', calisan) + uzBolum(k, on, 'metin', calisan) : ''}`;
+}
+// Oynatıcıya dokunmadan kartın geri kalanını yeniler (telefonda video yarıda kesilmesin)
+function uzYama(d, yer, oy) {
+  const es = oy.closest('.uzS'), ys = yer.querySelector('.uzV[data-s]').closest('.uzS'); if (!es || !ys) return false;
+  const yenile = (e, y, sabit, ySabit) => { while (e.firstChild !== sabit) e.firstChild.remove(); while (sabit.nextSibling) sabit.nextSibling.remove(); while (y.firstChild !== ySabit) e.insertBefore(y.firstChild, sabit); while (ySabit.nextSibling) e.appendChild(ySabit.nextSibling); };
+  yenile(es, ys, oy, ys.querySelector('.uzV[data-s]')); yenile(d, yer, es, ys); return true;
 }
 function uzakCiz() {
   const l = $('uzListe'), var_ = new Set();
@@ -1271,20 +1302,32 @@ function uzakCiz() {
     const kid = 'uzK' + k.id; var_.add(kid); let d = $(kid); if (!d) { d = document.createElement('div'); d.id = kid; d.className = 'cd uzK'; }
     if (l.children[i] !== d) l.insertBefore(d, l.children[i] || null);
     const h = uzakKart(k); if (d.dataset.h === h || d.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return;
-    const n = d.querySelector('textarea'), eski = n ? n.value : ''; d.innerHTML = h; d.dataset.h = h; const y = d.querySelector('textarea'); if (y) y.value = eski;
+    const n = d.querySelector('textarea'), eski = n ? n.value : '', oy = d.querySelector('.uzV[data-s]'), oyS = oy && oy.querySelector('video') ? oy.dataset.s : null; const yer = document.createElement('div'); yer.innerHTML = h; const yeni = yer.querySelector('.uzV[data-s]');
+    if (oyS && yeni && yeni.dataset.s === oyS && uzYama(d, yer, oy)) { d.dataset.h = h; return; }
+    d.innerHTML = h; d.dataset.h = h; const y = d.querySelector('textarea'); if (y) y.value = eski;
   });
   [...l.children].forEach(d => var_.has(d.id) || d.remove()); $('uzT').style.display = uzIs.length ? '' : 'none';
 }
 async function uzakYap(b, f) { uzHata(''); if (b) b.disabled = true; try { const { error } = await f(); if (error) throw error; if (document.activeElement) document.activeElement.blur(); await uzakYukle(); return true; } catch (e) { uzHata('Olmadı: ' + (e.message || e)); return false; } finally { if (b) b.disabled = false; } }
 window.uzakBasla = (id, b) => uzakYap(b, () => sb.rpc('uzak_basla', { p_is: id }));
 window.uzakRevize = async (id, b) => { const n = $('uzN' + id), t = n.value.trim(); if (!t) { n.focus(); return uzHata('Önce ne değişeceğini yaz.'); } if (await uzakYap(b, () => sb.rpc('uzak_basla', { p_is: id, p_not: t }))) { const y = $('uzN' + id); if (y) y.value = ''; } };
+window.uzakOnayla = (id, kisim, s, tekrar, b) => { const isi = uzIs.find(x => Number(x.id) === id) || {}, kim = (isi.veri || {}).isim || '';
+  if (!confirm(`Emin misin?\n${kim ? kim + ': ' : ''}${kisim === 'video' ? 'video' + ((uzOn[id] || {}).kapak ? ' ve kapak' : '') : 'haber metni'} Telegram grubuna ${tekrar ? 'yeniden gönderilecek' : 'gidecek'}.`)) return;
+  return uzakYap(b, () => sb.rpc('uzak_onayla', { p_is: id, p_kisim: kisim, p_surum: s })); };
+let uzPIs = null;
+window.uzakRevizeAc = (id, kisim) => { const v = kisim === 'video', isi = uzIs.find(x => Number(x.id) === id) || {}; uzPIs = { id, kisim }; $('uzPB').textContent = `${v ? 'Videoyu' : 'Metni'} revize et · ${(isi.veri || {}).isim || ''}`; $('uzPN').value = ''; $('uzPN').placeholder = v ? 'Ne değişsin? (örn. KJ şöyle olsun, ikinci reklam çıksın, fabrika derken insert koy)' : 'Ne değişsin? (örn. unvan şöyle olsun, son cümle kısalsın)'; $('uzPH').textContent = ''; $('uzP').classList.add('acik'); $('uzPN').focus(); };
+window.uzPKapa = () => { uzPIs = null; $('uzP').classList.remove('acik'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && uzPIs) uzPKapa(); });
+$('uzPG').onclick = async () => { const t = $('uzPN').value.trim(), p = uzPIs; if (!p) return; if (!t) { $('uzPN').focus(); return $('uzPH').textContent = 'Önce ne değişeceğini yaz.'; }
+  $('uzPG').disabled = true; try { const { error } = await sb.rpc('uzak_revize_et', { p_is: p.id, p_kisim: p.kisim, p_not: t }); if (error) throw error; uzPKapa(); uzHata(''); await uzakYukle(); } catch (e) { $('uzPH').textContent = 'Olmadı: ' + (e.message || e); } finally { $('uzPG').disabled = false; } };
 window.uzakIptal = (id, z, b) => confirm(z ? 'Takılan iş kapatılsın mı? Videolar durur, sonra "Tekrar dene" diyebilirsin.' : 'Bu iş iptal edilsin mi?') && uzakYap(b, () => sb.rpc('uzak_kurtar', { p_is: id, p_zorla: z }));
 window.uzakTekrar = (id, b) => { const son = uzAlt.find(x => Number((x.veri || {}).is) === id), k = uzIs.find(x => Number(x.id) === id);
+  if (son && son.tur === 'uzak_revize' && uzOn[id]) return uzakYap(b, () => sb.rpc('uzak_revize_et', { p_is: id, p_kisim: son.veri.kisim || 'video', p_not: son.veri.not }));
   if (son) return uzakYap(b, () => sb.rpc('uzak_basla', son.tur === 'uzak_revize' ? { p_is: id, p_not: son.veri.not } : { p_is: id }));
   return uzakYap(b, () => sb.from('komut').insert({ tur: 'uzak', cihaz: seciliPc, veri: k.veri })); };
 window.uzakIzle = async (id, b) => { b.disabled = true; const { data, error } = await sb.storage.from('uzak').createSignedUrls([`${seciliPc}/${id}.mp4`, `${seciliPc}/${id}.jpg`], 3600), [m, j] = data || [];
-  if (error || !m || !m.signedUrl) { b.disabled = false; return uzHata('Önizleme bulunamadı; video Telegram\'dan izlenebilir.'); }
-  $('uzV' + id).innerHTML = `<video controls playsinline preload="metadata" src="${esc(m.signedUrl)}"></video>${j && j.signedUrl ? `<a href="${esc(j.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(j.signedUrl)}" alt="Kapak"></a>` : ''}`; };
+  if (error || !m || !m.signedUrl) { b.disabled = false; return uzHata('Önizleme bulunamadı (14 günden eski olabilir).'); }
+  $('uzV' + id).innerHTML = `<video controls playsinline preload="metadata" src="${esc(m.signedUrl)}"></video>${j && j.signedUrl && !(uzOn[id] && !uzOn[id].kapak) ? `<a href="${esc(j.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(j.signedUrl)}" alt="Kapak"></a>` : ''}`; };
 // Bildirime dokununca ilgili PC açılır
 const uzPcAc = u => { const p = new URL(u, location.href).searchParams.get('pc'); if (p && cihazlar[p]) pcAc(p); };
 { const p = new URLSearchParams(location.search).get('pc'); if (p) { history.replaceState(null, '', location.pathname); let n = 0; const z = setInterval(() => { if (cihazlar[p]) { clearInterval(z); pcAc(p); } else if (++n > 40) clearInterval(z); }, 500); } }
@@ -1317,7 +1360,7 @@ async function komutlariYukle() {
   if (rol === 'yonetici' && !profilAd) { profilAd = {}; sb.from('profil').select('uid,ad,eposta').then(({ data: p }) => { (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
   let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim').order('id', { ascending: false }).limit(8);
   (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
-  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_kurtar: 'Uzaktan iptal' };
+  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_gonder: 'Gruba gönderim', uzak_kurtar: 'Uzaktan iptal' };
   (data || []).forEach(k => { const j = /^uzak/.test(k.tur) && uzJson(k.sonuc); if (j) k.sonuc = `%${j.y} · ${j.a}`; });
   const dn = { iniyor: 'iniyor', bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
   const cAd = c => (cihazlar[c] && cihazlar[c].ad) || c || '';
