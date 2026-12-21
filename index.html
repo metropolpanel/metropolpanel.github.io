@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;max-width:100%}
+html,body{max-width:100%}body{overflow-x:hidden}
 body{margin:0;background:#0b0b0b;color:#f2f2f2;font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
 .sc{padding:calc(14px + env(safe-area-inset-top)) 14px 90px;max-width:560px;margin:0 auto}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -63,7 +63,8 @@ body.personel .yon,body.personel #yayinKontrol{display:none!important}
 body.patron .nv[data-p="ana"],body.patron #pcListe,body.patron #p-ayar>.geri{display:none!important}
 select{font:inherit;background:#111;color:#f2f2f2;border:1px solid #2a2a2a;border-radius:10px;padding:8px}
 
-html,body{overscroll-behavior-y:contain}
+/* Sadece html: body'ye de verilirse fare tekerlegi sayfayi kaydirmaz (21.12.2026) */
+html{overscroll-behavior-y:contain}
 /* Açılış: arkada akan kod satırları */
 #acilis .kod{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;padding:12px 14px;font:500 12px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22a447;opacity:.3;text-align:left;white-space:pre;
   -webkit-mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%);mask:radial-gradient(ellipse at 50% 42%,transparent 0,transparent 22%,#000 60%)}
