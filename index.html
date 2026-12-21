@@ -755,25 +755,6 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="hd"><span class="rz"><i class="ti ti-device-desktop"></i></span><div><p class="t1">PC ve dosyalar</p><p class="t2">Bilgisayarım · dosya gönder · kullanıcılar</p></div></div>
   <div id="pcListe"></div>
   <div class="cd">
-    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-movie" style="color:#22a447"></i> Uzaktan montaj</div>
-    <div class="m adim">1 · Röportaj linki</div>
-    <input id="link" placeholder="SendGB, Drive veya WeTransfer linki" inputmode="url">
-    <div class="m adim">2 · Röportajdaki kişi</div>
-    <input id="lIsim" placeholder="İsim soyisim (örn. Ahmet Yılmaz)">
-    <input id="lUnvan" placeholder="Ünvan (örn. Denizli Ticaret Odası Başkanı)">
-    <div class="hata" id="lHata"></div>
-    <button class="bg" id="lDevam">Devam</button>
-    <div id="lOnay" class="lOnay" style="display:none">
-      <div class="m adim">3 · Kontrol et</div>
-      <div class="lKart"><div class="m">KJ'de yazacak:</div><b id="lOIsim"></b><span id="lOUnvan"></span></div>
-      <div style="font-weight:600;margin:10px 0">İsim ve ünvan doğru mu, emin misin?</div>
-      <div class="g2" id="lSor"><button id="lDuzelt"><i class="ti ti-pencil"></i> Düzelt</button><button class="bg" id="lEmin"><i class="ti ti-check"></i> Eminim</button></div>
-      <button class="lGonder" id="indirBtn" style="display:none"><i class="ti ti-send"></i> Gönder · montaja başla</button>
-    </div>
-    <div class="m" id="lNot" style="margin-top:8px"></div>
-    <div class="m" style="margin-top:6px">Masaüstü › Uzaktan Gelen › bugünün klasörüne iner, montaj kurallara göre otomatik başlar.</div>
-  </div>
-  <div class="cd">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-device-mobile" style="color:#22a447"></i> Telefonla çek (hızlı Reels)</div>
     <div class="m" style="margin-bottom:10px">Sahada PC yokken: çek → logo + KJ yerinde, reklamlar bantta otomatik, sonda jenerik. Montaj beklemeden hazır çıkar.</div>
     <a class="lGonder" href="kamera/" style="display:block;text-align:center;text-decoration:none"><i class="ti ti-camera"></i> Kamerayı aç</a>
@@ -1097,7 +1078,6 @@ function montajFormu(k, linkId, gonderId, notId, cihazAl) {
   };
   return sifirla;
 }
-montajFormu('l', 'link', 'indirBtn', 'lNot', () => benimCihaz);
 const pSifirla = montajFormu('u', 'pcdLink', 'pcdIndir', 'pcdNot', () => seciliPc);
 
 function durumCiz() {
