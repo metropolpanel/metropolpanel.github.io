@@ -228,6 +228,7 @@ input:focus,textarea:focus{outline:none;border-color:#22a447;box-shadow:0 0 0 3p
 .nv.on{color:#7bd88f;background:rgba(34,164,71,.14)}.nv.on i{transform:translateY(-1px) scale(1.08)}
 .sc{padding-bottom:110px}
 .yt{border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 40px -20px rgba(0,0,0,.9),0 0 0 1px rgba(34,164,71,.08)}
+#p-canli:not(.on) .yt.ytOn:not(.tam){border:2px solid #22a447}#p-canli:not(.on) .yt.ytOff:not(.tam){border:2px solid #d93a3a}
 .yk2{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01));border-color:rgba(255,255,255,.08)}
 .pc{border-left-width:4px}
 #araSonuc .cd{backdrop-filter:blur(14px)}
@@ -1556,6 +1557,7 @@ function miniCiz() {
   const el = $('mini'); if (!el) return;
   if (!el.children.length) el.innerHTML = MINI.map(([k, ad, ik, r]) => `<div class="miK" id="mi_${k}" style="--r:${r}"><div class="miU" onclick="miniAc('${k}')"><i class="ti ${ik}"></i><span class="ad">${ad}</span><span class="miD">—</span><i class="ti ti-chevron-down ok"></i></div><div class="miE"></div></div>`).join('');
   const d = canliD || {}, taze = cdTaze(), P = d.platformlar || {};
+  { const y = $('yt'), c = taze && (P.youtube || {}).durum === 'yayinda'; if (y) { y.classList.toggle('ytOn', c); y.classList.toggle('ytOff', !c); } }
   MINI.forEach(([k, ad]) => { const kart = $('mi_' + k), p = P[k] || {}, canli = taze && p.durum === 'yayinda', link = canli ? (p.link || '') : '';
     kart.classList.toggle('on', canli); kart.querySelector('.miD').textContent = !taze ? 'BİLGİ YOK' : canli ? 'YAYINDA' : 'YAYIN YOK';
     kart.classList.toggle('acik', !!miniAcik[k]); const anahtar = !miniAcik[k] ? 'kapali' : canli ? 'c|' + link : !taze ? 'b' : 'y'; if (miniAnahtar[k] === anahtar) return; miniAnahtar[k] = anahtar; if (!miniAcik[k]) { kart.querySelector('.miE').innerHTML = ''; return; }
