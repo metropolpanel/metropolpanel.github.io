@@ -453,6 +453,7 @@ body.acik .otoBtn{background:#eaf2fb;color:#185fa5}
 .ybGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .ybC{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9cfca;background:#181818;border:1px solid #232323;border-radius:8px;padding:6px 8px;white-space:nowrap;overflow:hidden}.ybC .dt{width:7px;height:7px;flex:none}.ybC.on .dt{background:#22a447;box-shadow:0 0 6px rgba(34,164,71,.8)}.ybC:not(.on){color:#f09595}
 body.acik .ybKut{background:#f6f7f6;border-color:#e2e5e2}body.acik .ybC{background:#fff;border-color:#e2e5e2;color:#2b312c}body.acik .ybC:not(.on){color:#b42318}body.acik .ybKb{color:#5c665e}
+.ybRt{margin-top:10px;padding-top:10px;border-top:1px solid #262626}.ybRtU{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:12px}.ybRtB{display:grid;grid-template-columns:1fr 1fr;gap:8px}body.acik .ybRt{border-color:#e2e5e2}
 .ybAlt{font-size:12px;color:#aab4ac;margin-top:2px}.ybAlt .h{color:#f09595;font-weight:600}
 .ybUyari{display:inline-flex;align-items:center;gap:6px;color:#f0b429;font-size:13px;font-weight:600}
 body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:#fdeeee;border-color:#f0c4c4;color:#b42318}body.acik .ybUyari{color:#a16207}
@@ -1588,7 +1589,19 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 // Yayın butonları (20.12.2026) · komut cihaz 'yayin', veri {} · uygulayan: Yayın PC ajanı
 // Yetki: sadece paneldeki yöneticiler (yonetici tablosu). Sunucuda RLS k_yayin_buton_sart: is_yonetici() + yayin_pc_acik() (son sinyal < 30 sn). yayin_kontrol (servis rolü) etkilenmez.
 // Durum: Yayın PC ajanı ajan_veri ile 'yayin_durum' yazar { vmix, kayit, kanal1, kanal2, youtube, otomatik, asama, hata, zaman }
-const YB_TUR = { yayin_baslat: 'Yayını Başlat', yayin_durdur: 'Yayını Durdur', youtube_yeniden: "YouTube'u Yenile" };
+const YB_TUR = { yayin_baslat: 'Yayını Başlat', yayin_durdur: 'Yayını Durdur', youtube_yeniden: "YouTube'u Yenile", rtmp_baslat: 'Stream RTMP başlat', rtmp_durdur: 'Stream RTMP durdur' };
+// Stream RTMP = vMix 5. sıradaki stream. Yayın PC ajanı yayin_durum'a stream5: true/false yazmaya başlayınca butonlar görünür.
+function ybRtmp(v, eski) {
+  if (typeof v.stream5 !== 'boolean') return '';
+  const acik = v.stream5, kilit = eski || !ybPcAcik() || ybSuruyor() || ybGonderiyor;
+  const son = ybSon && /^rtmp_/.test(ybSon.tur) ? ybSon : null;
+  const dn = { bekliyor: 'Yayın PC bekleniyor…', calisiyor: 'Uygulanıyor…', bitti: 'Tamamlandı', hata: 'Hata' };
+  return `<div class="ybRt"><div class="ybRtU"><span class="ybC${acik ? ' on' : ''}"><span class="dt"></span>Stream RTMP</span><b class="${acik ? 'ok' : ''}">${acik ? 'Yayında' : 'Kapalı'}</b></div>`
+    + `<div class="ybRtB"><button class="ybBtn ybYesil" ${kilit || acik ? 'disabled' : ''} onclick="ybGonder('rtmp_baslat')"><i class="ti ti-player-play"></i> Yayını başlat</button>`
+    + `<button class="ybBtn ybKirmizi" ${kilit || !acik ? 'disabled' : ''} onclick="ybGonder('rtmp_durdur')"><i class="ti ti-player-stop"></i> Yayını durdur</button></div>`
+    + (ybHata ? `<div class="ybAlt"><span class="h">Gönderilemedi: ${esc(ybHata)}</span></div>` : son ? `<div class="ybAlt"><span class="${son.durum === 'hata' ? 'h' : ''}">${esc(YB_TUR[son.tur])} · ${esc(dn[son.durum] || son.durum)} · ${saat(son.olusturma)}${son.durum === 'hata' && son.sonuc ? ' · ' + esc(String(son.sonuc).slice(0, 200)) : ''}</span></div>` : '')
+    + '</div>';
+}
 let ybKutAc = (() => { try { return !!localStorage.ybKutAc } catch (e) { return false } })();
 let ybSon = null, ybDurumV = null, ybGonderiyor = false, ybHata = '', ybKanal = null, ybZ = null;
 const ybYetki = () => rol === 'yonetici';
@@ -1637,7 +1650,7 @@ function ybCiz() {
     const p = (ad, x) => `<span class="ybC${ybIyi(x) ? ' on' : ''}"${typeof x === 'string' ? ` title="${esc(x)}"` : ''}><span class="dt"></span>${ad}</span>`;
     h = (eski ? `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor${z && !isNaN(z) ? ` · son bilgi ${saat(z)}` : ''}</div><div class="ybKut" style="opacity:.5">` : '<div class="ybKut">')
       + `<div class="ybKb" onclick="ybKutAc=!ybKutAc;try{localStorage.ybKutAc=ybKutAc?1:''}catch(e){};ybCiz()"><span>Sistem durumu</span><b class="${iyi === L.length ? 'ok' : 'h'}">${iyi}/${L.length}</b><i class="ti ti-chevron-down ybOk${ybKutAc ? ' ac' : ''}"></i></div><div class="ybGrid"${ybKutAc ? '' : ' style="display:none"'}>`
-      + L.map(a => p(a[0], a[1])).join('') + '</div></div>'
+      + L.map(a => p(a[0], a[1])).join('') + '</div>' + (ybKutAc ? ybRtmp(v, eski) : '') + '</div>'
       + (v.asama ? `<div class="ybAlt">${esc(v.asama)}</div>` : '')
       + (v.hata ? `<div class="ybAlt"><span class="h">${esc(v.hata)}</span></div>` : '');
   } else h = `<div class="ybUyari"><i class="ti ti-alert-triangle"></i> Yayın PC'den bilgi gelmiyor</div>`;
@@ -1646,7 +1659,7 @@ function ybCiz() {
 async function ybGonder(tur) {
   if (!ybYetki() || ybGonderiyor || ybSuruyor()) return;
   if (!ybPcAcik()) { ybHata = ''; ybCiz(); return alert('Yayın PC kapalı. Komut gönderilmedi.'); }
-  if (tur !== 'yayin_baslat' && !confirm(`Emin misin?\n\n${YB_TUR[tur]} komutu Yayın PC'ye gönderilecek.`)) return;
+  if (tur !== 'yayin_baslat' && tur !== 'rtmp_baslat' && !confirm(`Emin misin?\n\n${YB_TUR[tur]} komutu Yayın PC'ye gönderilecek.`)) return;
   ybGonderiyor = true; ybHata = ''; ybCiz();
   const { data, error } = await sb.from('komut').insert({ tur, veri: {}, cihaz: 'yayin' }).select('id,tur,durum,sonuc,olusturma,bitis').single();
   ybGonderiyor = false;
