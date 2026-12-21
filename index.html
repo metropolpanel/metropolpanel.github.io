@@ -1469,7 +1469,7 @@ window.rsRapor = () => {
 // Ay sonu uyarısı: ayın son 4 gününde, bu ay ortalamanın %60'ından az giren reklamlar kırmızı
 function rsAzlar(list) {
   const g = rsIst(Date.now()), son = rsAs(g), kalan = (rsD(son) - rsD(g)) / 864e5;
-  if (kalan > 3 || !list.length) return { kalan, az: new Set() };
+  if (kalan > 3 || g < '2027-01-01' || !list.length) return { kalan, az: new Set() };
   const say = list.map(a => ({ a, n: rsSay(k => k.id === a.id, rsAb(g), son) }));
   const ort = say.reduce((t, x) => t + x.n, 0) / say.length, esik = Math.max(1, Math.round(ort * 0.6));
   return { kalan, az: new Set(say.filter(x => x.n < esik).map(x => x.a.id)), say };
