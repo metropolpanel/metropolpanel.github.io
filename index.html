@@ -627,6 +627,33 @@ body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}bod
 .imzC{display:inline-block;width:7px;height:13px;background:#22a447;vertical-align:-2px;margin-left:2px;animation:imzB 1s steps(1) infinite}
 @keyframes imzB{50%{opacity:0}}
 body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
+/* Yayın PC donanım göstergeleri (21.12.2026) · yalnız yönetici */
+#pcdDon{margin-bottom:12px}#pcdDon:empty{display:none}
+.dnK{position:relative;border-radius:16px;padding:14px 12px 12px;background:radial-gradient(120% 90% at 50% 0%,rgba(34,164,71,.16),rgba(16,19,16,0) 70%),#0b0e0b;border:1px solid rgba(34,164,71,.35);overflow:hidden}
+.dnK:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.dnU{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#7fbf92;margin-bottom:10px}
+.dnU i{color:#22a447}.dnCanli{display:flex;align-items:center;gap:6px;color:#9aa59c;letter-spacing:.08em}.dnCanli .dt{width:7px;height:7px}
+.dnS{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dnG{position:relative;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 8px 8px;text-align:center;--r:#22a447}
+.dnG.sicak{--r:#e5a13a}.dnG.kritik{--r:#e5484d}
+.dnHalka{position:relative;width:118px;max-width:100%;aspect-ratio:1;margin:0 auto}
+.dnHalka svg{width:100%;height:100%;transform:rotate(135deg);overflow:visible}
+.dnHalka .iz{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9;stroke-linecap:round}
+.dnHalka .dol{fill:none;stroke:var(--r);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--r));transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.dnOrta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px}
+.dnY{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#fff;text-shadow:0 0 14px var(--r)}.dnY small{font-size:13px;font-weight:600;color:#b9c4bb;margin-left:1px}
+.dnE{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--r);margin-top:4px}
+.dnAd{font-size:10.5px;color:#8a948c;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.dnIs{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.05);color:#dfe6e0;font-variant-numeric:tabular-nums}.dnIs i{color:var(--r)}
+.dnCiz{display:block;width:100%;height:26px;margin-top:6px}.dnCiz path{fill:none;stroke:var(--r);stroke-width:1.6;opacity:.9}.dnCiz .al{fill:var(--r);opacity:.12;stroke:none}
+.dnA{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.dnM{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:7px 9px;--r:#22a447}.dnM.sicak{--r:#e5a13a}.dnM.kritik{--r:#e5484d}
+.dnM span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a948c;font-weight:700}
+.dnM b{display:block;font-size:15px;font-variant-numeric:tabular-nums;margin:2px 0 5px}
+.dnBar{height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.dnBar i{display:block;height:100%;width:0;background:var(--r);box-shadow:0 0 6px var(--r);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.dnYok{font-size:12px;color:#c9a46a;margin-top:10px;display:flex;gap:6px;align-items:center}
+.dnK.kapali .dnS,.dnK.kapali .dnA{opacity:.4;filter:grayscale(.8)}
+@media (prefers-reduced-motion:reduce){.dnHalka .dol,.dnBar i{transition:none}}
 </style>
 </head>
 <body>
@@ -913,6 +940,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 <div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+  <div id="pcdDon"></div>
   <div id="pcdYukle" style="display:none;border:1px solid rgba(34,164,71,.55);border-radius:14px;padding:14px;margin-bottom:12px;background:rgba(34,164,71,.07)">
     <div style="font-weight:700;font-size:16px"><i class="ti ti-cloud-download" style="color:#22a447"></i> Link ile yükle</div>
     <div class="m" style="margin:4px 0 10px">Dosyalar indirilir ve yazdığın klasöre konur. Montaj yapılmaz.</div>
@@ -1209,10 +1237,54 @@ $('arGonder').onclick = async () => {
 function pcDetayCiz() {
   const c = cihazlar[seciliPc]; if (!c) return; const a = acikMi(c), e = ekranlar[c.id] || {}, id = esc(c.id), ad = esc(c.ad || c.id);
   $('pcdBas').innerHTML = `<b>${ad}</b>${pcKart(c)}`;
+  donanimCiz(c, a);
   $('pcdEkran').className = 'pcdE' + (a ? '' : ' eski');
   $('pcdEkran').innerHTML = (e.resim ? `<img src="${e.resim}" alt="">` : `<div class="m" style="padding:40px;text-align:center">${a ? 'Ekran isteniyor…' : 'PC kapalı'}</div>`) + `<div class="pcdZ">${e.bekliyor ? 'Yenileniyor…' : e.zaman ? (a ? 'Canlı · ' : 'Son görüntü · ') + saat(e.zaman) : ''}</div>`;
   $('pcdBtn').innerHTML = a ? `<button onclick="pcEkran('${id}')"><i class="ti ti-refresh"></i> Ekran</button><button onclick="pcYeniden('${id}','${ad}')"><i class="ti ti-rotate-clockwise"></i> Yeniden</button><button class="br" onclick="pcKapat('${id}','${ad}')"><i class="ti ti-power"></i> Kapat</button>`
     : `<button class="bg" style="grid-column:1/-1" onclick="komut('ac',{},'${id}');this.textContent='Açma komutu gönderildi'"><i class="ti ti-power"></i> Bilgisayarı aç</button>`;
+}
+// ===== Yayın PC donanım göstergeleri (21.12.2026) · yalnız yönetici, yalnız Yayın PC =====
+// Veri: Yayın PC ajanı cihaz.bilgi.donanim'a yazar (her sinyalde):
+// { cpu, cpu_isi, cpu_ad, gpu, gpu_isi, gpu_ad, gpu_bellek, ram, ram_kul_gb, ram_top_gb, disk, ag_mbps, zaman }
+// cpu/gpu/ram/disk/gpu_bellek = yüzde (0-100), *_isi = °C, ag_mbps = yükleme hızı. Eksik alan "—" görünür.
+const DN_GECMIS = { cpu: [], gpu: [] }; let dnSonZaman = null;
+const dnSinif = (v, s, k) => v == null ? '' : v >= k ? 'kritik' : v >= s ? 'sicak' : '';
+const dnSay = v => (v == null || v === '' || isNaN(+v)) ? null : Math.round(+v);
+function dnHalka(k, etiket) { return `<div class="dnG" id="dn_${k}"><div class="dnHalka"><svg viewBox="0 0 100 100"><circle class="iz" cx="50" cy="50" r="42" stroke-dasharray="197.9 263.9"/><circle class="dol" cx="50" cy="50" r="42" stroke-dasharray="0 263.9"/></svg>
+  <div class="dnOrta"><div class="dnY">—</div><div class="dnE">${etiket}</div></div></div><div class="dnAd"></div><span class="dnIs"><i class="ti ti-temperature"></i><b>—</b></span>
+  <svg class="dnCiz" viewBox="0 0 100 26" preserveAspectRatio="none"><path class="al" d=""/><path class="cz" d=""/></svg></div>`; }
+function dnMini(k, etiket) { return `<div class="dnM" id="dn_${k}"><span>${etiket}</span><b>—</b><div class="dnBar"><i></i></div></div>`; }
+function dnCizgi(el, l) { if (l.length < 2) return; const n = l.length, x = i => (i / (n - 1)) * 100, y = v => 24 - (Math.max(0, Math.min(100, v)) / 100) * 22;
+  const d = l.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  el.querySelector('.cz').setAttribute('d', d); el.querySelector('.al').setAttribute('d', d + ' L100 26 L0 26 Z'); }
+function donanimCiz(c, acik) {
+  const kutu = $('pcdDon'); if (!kutu) return;
+  if (rol !== 'yonetici' || !c || c.id !== 'yayin') { kutu.innerHTML = ''; return; }
+  if (!$('dnK')) kutu.innerHTML = `<div class="dnK" id="dnK"><div class="dnU"><span><i class="ti ti-cpu"></i> Yayın PC donanım</span><span class="dnCanli"><span class="dt"></span><span id="dnZ">—</span></span></div>
+    <div class="dnS">${dnHalka('cpu', 'CPU')}${dnHalka('gpu', 'GPU')}</div>
+    <div class="dnA">${dnMini('ram', 'RAM')}${dnMini('vram', 'GPU bellek')}${dnMini('disk', 'Disk')}</div><div class="dnYok" id="dnYok" style="display:none"></div></div>`;
+  const d = (c.bilgi && c.bilgi.donanim) || null, z = d && d.zaman ? new Date(d.zaman) : null;
+  const taze = acik && d && (!z || isNaN(z) || Date.now() - z < 60000);
+  $('dnK').classList.toggle('kapali', !taze);
+  $('dnK').querySelector('.dnCanli .dt').classList.toggle('on', !!taze);
+  $('dnZ').textContent = taze ? 'CANLI · ' + saat(z && !isNaN(z) ? z : c.son_sinyal) : acik ? 'BİLGİ YOK' : 'PC KAPALI';
+  const yok = $('dnYok'); yok.style.display = taze ? 'none' : 'flex';
+  yok.innerHTML = `<i class="ti ti-alert-triangle"></i> ${!acik ? 'Yayın PC kapalı · son değerler soluk gösteriliyor.' : !d ? "Yayın PC ajanı henüz donanım bilgisi göndermiyor." : "Yayın PC'den donanım bilgisi gecikiyor."}`;
+  if (!d) return;
+  const zk = d.zaman || c.son_sinyal;
+  if (taze && zk !== dnSonZaman) { dnSonZaman = zk; ['cpu', 'gpu'].forEach(k => { const v = dnSay(d[k]); if (v != null) { DN_GECMIS[k].push(v); if (DN_GECMIS[k].length > 40) DN_GECMIS[k].shift(); } }); }
+  [['cpu', d.cpu, d.cpu_isi, d.cpu_ad], ['gpu', d.gpu, d.gpu_isi, d.gpu_ad]].forEach(([k, v, isi, ad]) => {
+    const el = $('dn_' + k), y = dnSay(v), t = dnSay(isi), sn = dnSinif(y, 70, 90), st = dnSinif(t, 75, 88);
+    el.className = 'dnG ' + (sn === 'kritik' || st === 'kritik' ? 'kritik' : sn || st);
+    el.querySelector('.dol').setAttribute('stroke-dasharray', `${((y || 0) / 100 * 197.9).toFixed(1)} 263.9`);
+    el.querySelector('.dnY').innerHTML = y == null ? '—' : `${y}<small>%</small>`;
+    el.querySelector('.dnAd').textContent = ad || '';
+    el.querySelector('.dnIs b').textContent = t == null ? '—' : t + '°C';
+    dnCizgi(el, DN_GECMIS[k]); });
+  const ramYz = dnSay(d.ram), ramM = d.ram_kul_gb != null && d.ram_top_gb != null ? `${(+d.ram_kul_gb).toFixed(1)}/${Math.round(d.ram_top_gb)} GB` : ramYz == null ? '—' : ramYz + '%';
+  [['ram', ramYz, ramM], ['vram', dnSay(d.gpu_bellek)], ['disk', dnSay(d.disk)]].forEach(([k, v, m]) => {
+    const el = $('dn_' + k); el.className = 'dnM ' + dnSinif(v, 75, 90);
+    el.querySelector('b').textContent = m || (v == null ? '—' : v + '%'); el.querySelector('.dnBar i').style.width = (v || 0) + '%'; });
 }
 $('pcdGonder').onclick = () => { const t = $('pcdYazi').value.trim(); if (!t) return; komut('claude', { metin: t }, seciliPc); $('pcdYazi').value = ''; $('pcdNot').textContent = 'Komut ' + (cihazlar[seciliPc].ad || seciliPc) + "'e gönderildi."; };
 function montajFormu(k, linkId, gonderId, notId, cihazAl) {
