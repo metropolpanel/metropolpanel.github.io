@@ -149,11 +149,30 @@ async function reklamlariGetir() {
   // kullanılmayanlar önce (rotasyon), sonra id sırası → Reklam Yönetimi sırası
   const { data } = await sb.from('reklam_bulut').select('*').eq('aktif', true).order('kullanildi', { ascending: true }).order('id');
   tumReklam = (data || []).slice();
-  reklamHazirla();
+  await bulutSec();
 }
+// v42: seçim ortak sıradan (bütün PC'ler + telefonlar aynı sıra). Seçilenler bu telefona ayrılır; aynı anda çekilen başka video sıradakileri alır.
+let ayrim = null, ayrimZ = 0, secimNo = 0;
+const sade = t => String(t || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim();
+// Kişinin kendi firmasının reklamı girmez; kişi kuyumcuysa kuyumcu reklamı da girmez
+function uygunlar() {
+  const u = ' ' + sade($('unvan').value + ' ' + $('isim').value) + ' ', kuy = /kuyum|sarraf|mücevher|altın |pırlanta/.test(u);
+  const l = tumReklam.filter(a => { const w = sade(a.firma || a.dosya).split(' ').filter(x => x.length > 2 && !/^(20\d\d|reklam|tekstil|sigorta|grup|group|gayrimenkul)$/.test(x)); return !(w[0] && u.includes(' ' + w[0]) && (!w[1] || u.includes(' ' + w[1]) || w[0].length > 4)) && !(kuy && a.kategori === 'kuyumcu'); });
+  return l.length ? l : tumReklam;
+}
+async function bulutSec() {
+  const no = ++secimNo, aday = uygunlar(); let sec = null;
+  try { const { data, error } = await sb.rpc('reklam_sec_tel', { p_aday: aday.map(a => ({ id: a.id })), p_kadin: kadin }); if (error) throw error;
+    if (no !== secimNo) return; ayrim = data.kayit; ayrimZ = Date.now(); sec = data.reklamlar.map(r => tumReklam.find(a => a.id === r.id)).filter(Boolean); } catch (e) { if (no !== secimNo) return; ayrim = null; }
+  if (faz !== 'bekle') return;
+  reklamlar = sec && sec.length ? sec : reklamSec(aday.slice()); reklamHazirla();
+}
+$('unvan').addEventListener('change', () => { if (faz === 'bekle' && tumReklam.length && reklamlar.some(r => !uygunlar().includes(r))) bulutSec(); });
+// Çekmeden çıkılırsa ayrılan reklamlar sıraya geri döner (dönmezse 45 dk sonra kendiliğinden)
+addEventListener('pagehide', () => { if (ayrim && faz === 'bekle') { sb.rpc('reklam_iptal_tel', { p_kayit: ayrim }).then(() => {}); ayrim = null; } });
+addEventListener('pageshow', e => { if (e.persisted && akis) reklamlariGetir(); });
 // Seçimi güncel "kadın" durumuna göre yap + video elemanlarını taze kur (her kayıtta taze kaynak)
 function reklamHazirla() {
-  reklamlar = reklamSec(tumReklam.slice());
   seciliId = reklamlar.map(a => a.id).filter(x => x != null);
   reklamVideo = reklamlar.map(a => { const v = document.createElement('video'); v.crossOrigin = 'anonymous'; v.playsInline = true; v.preload = 'auto'; v.src = a.url; try { v.load(); } catch (e) {} return v; });
 }
@@ -286,6 +305,8 @@ function mime() { for (const m of ['video/mp4;codecs=h264,aac', 'video/mp4', 'vi
 // ---- Kayıt + reklam sekansı ----
 async function kayitBasla() {
   // seçimi güncel kadın durumuna göre + reklam/jenerik elemanlarını taze kur (ses için taze kaynak şart)
+  if (!ayrim || Date.now() - ayrimZ > 40 * 60000) { bilgi('Reklamlar hazırlanıyor…'); await Promise.race([reklamlariGetir(), new Promise(r => setTimeout(r, 4000))]); bilgi(''); }
+  if (rec && rec.state !== 'inactive') return;
   reklamHazirla(); jenVideoYap();
   kayitIds = reklamlar.map(a => a.id).filter(x => x != null); // bu çekimde kullanılacak reklamlar
   // ekran sönmesin diye wake lock (donma/kare kaybını önler)
@@ -347,10 +368,10 @@ function jenerikBitir() {
   try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
 }
 async function reklamKullanildiYap() {
-  const ids = kayitIds.slice(); kayitIds = [];
+  const ids = kayitIds.slice(0, aktifReklam + 1); kayitIds = []; const ay = ayrim; ayrim = null; // sadece ekrana gelen reklamlar sayılır
   if (!ids.length) return;
   try {
-    const { error } = await sb.rpc('reklam_kullan', { p_ids: ids });
+    const { error } = ay ? await sb.rpc('reklam_onay_tel', { p_kayit: ay, p_ids: ids }) : await sb.rpc('reklam_kullan', { p_ids: ids });
     if (error) bilgi('Rotasyon kaydı hata: ' + error.message);
   } catch (e) { bilgi('Rotasyon kaydı hata'); }
 }
@@ -378,7 +399,7 @@ document.addEventListener('visibilitychange', async () => {
 $('baslaBtn').onclick = () => kameraBaslat();
 $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla(); else if (faz !== 'jenerik') kayitDur(); };
 $('cevir').onclick = () => { arka = !arka; videoYenile(); };
-$('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); reklamHazirla(); bilgi(kadin ? 'Kadın modu: 1. reklam kuyumcu' : ''); };
+$('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); if (faz === 'bekle' && tumReklam.length) bulutSec(); bilgi(kadin ? 'Kadın modu: 1. reklam kuyumcu' : ''); };
 $('konumBtn').onclick = () => { konumAcik = !konumAcik; $('konumBtn').classList.toggle('kapali', !konumAcik); $('konum').style.display = konumAcik ? 'block' : 'none'; if (konumAcik) $('konum').focus(); };
 $('genisBtn').onclick = () => {
   const i = zoomSeviye.indexOf(zoom); zoom = zoomSeviye[(i + 1) % zoomSeviye.length];
