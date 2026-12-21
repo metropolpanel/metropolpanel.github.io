@@ -1247,7 +1247,11 @@ function pcDetayCiz() {
 // Veri: Yayın PC ajanı cihaz.bilgi.donanim'a yazar (her sinyalde):
 // { cpu, cpu_isi, cpu_ad, gpu, gpu_isi, gpu_ad, gpu_bellek, ram, ram_kul_gb, ram_top_gb, disk, ag_mbps, zaman }
 // cpu/gpu/ram/disk/gpu_bellek = yüzde (0-100), *_isi = °C, ag_mbps = yükleme hızı. Eksik alan "—" görünür.
-const DN_GECMIS = { cpu: [], gpu: [] }; let dnSonZaman = null;
+// 21.12.2026: ayrı "donanım bildirici" (MetropolDonanim, Yayın PC) → edge fn 'donanim' → veri.yayin_donanim. Önce o okunur, yoksa bilgi.donanim.
+const DN_GECMIS = { cpu: [], gpu: [] }; let dnSonZaman = null, dnVeri = null, dnAbone = false;
+async function dnYukle() { const { data } = await sb.from('veri').select('deger').eq('anahtar', 'yayin_donanim').maybeSingle(); dnVeri = data && data.deger || null; if (seciliPc === 'yayin') donanimCiz(cihazlar.yayin, acikMi(cihazlar.yayin)); }
+function dnBagla() { if (dnAbone || rol !== 'yonetici') return; dnAbone = true; dnYukle();
+  sb.channel('dn_yayin').on('postgres_changes', { event: '*', schema: 'public', table: 'veri', filter: 'anahtar=eq.yayin_donanim' }, p => { dnVeri = (p.new || {}).deger || null; if (seciliPc === 'yayin') donanimCiz(cihazlar.yayin, acikMi(cihazlar.yayin)); }).subscribe(); }
 const dnSinif = (v, s, k) => v == null ? '' : v >= k ? 'kritik' : v >= s ? 'sicak' : '';
 const dnSay = v => (v == null || v === '' || isNaN(+v)) ? null : Math.round(+v);
 function dnHalka(k, etiket) { return `<div class="dnG" id="dn_${k}"><div class="dnHalka"><svg viewBox="0 0 100 100"><circle class="iz" cx="50" cy="50" r="42" stroke-dasharray="197.9 263.9"/><circle class="dol" cx="50" cy="50" r="42" stroke-dasharray="0 263.9"/></svg>
@@ -1260,16 +1264,17 @@ function dnCizgi(el, l) { if (l.length < 2) return; const n = l.length, x = i =>
 function donanimCiz(c, acik) {
   const kutu = $('pcdDon'); if (!kutu) return;
   if (rol !== 'yonetici' || !c || c.id !== 'yayin') { kutu.innerHTML = ''; return; }
+  dnBagla();
   if (!$('dnK')) kutu.innerHTML = `<div class="dnK" id="dnK"><div class="dnU"><span><i class="ti ti-cpu"></i> Yayın PC donanım</span><span class="dnCanli"><span class="dt"></span><span id="dnZ">—</span></span></div>
     <div class="dnS">${dnHalka('cpu', 'CPU')}${dnHalka('gpu', 'GPU')}</div>
     <div class="dnA">${dnMini('ram', 'RAM')}${dnMini('vram', 'GPU bellek')}${dnMini('disk', 'Disk')}</div><div class="dnYok" id="dnYok" style="display:none"></div></div>`;
-  const d = (c.bilgi && c.bilgi.donanim) || null, z = d && d.zaman ? new Date(d.zaman) : null;
-  const taze = acik && d && (!z || isNaN(z) || Date.now() - z < 60000);
+  const d = dnVeri || (c.bilgi && c.bilgi.donanim) || null, z = d && d.zaman ? new Date(d.zaman) : null;
+  const taze = d && z && !isNaN(z) ? Date.now() - z < 60000 : !!(acik && d); acik = acik || taze;
   $('dnK').classList.toggle('kapali', !taze);
   $('dnK').querySelector('.dnCanli .dt').classList.toggle('on', !!taze);
   $('dnZ').textContent = taze ? 'CANLI · ' + saat(z && !isNaN(z) ? z : c.son_sinyal) : acik ? 'BİLGİ YOK' : 'PC KAPALI';
   const yok = $('dnYok'); yok.style.display = taze ? 'none' : 'flex';
-  yok.innerHTML = `<i class="ti ti-alert-triangle"></i> ${!acik ? 'Yayın PC kapalı · son değerler soluk gösteriliyor.' : !d ? "Yayın PC ajanı henüz donanım bilgisi göndermiyor." : "Yayın PC'den donanım bilgisi gecikiyor."}`;
+  yok.innerHTML = `<i class="ti ti-alert-triangle"></i> ${!acik ? 'Yayın PC kapalı · son değerler soluk gösteriliyor.' : !d ? "Donanım bildirici Yayın PC'ye henüz kurulmadı." : "Yayın PC'den donanım bilgisi gecikiyor."}`;
   if (!d) return;
   const zk = d.zaman || c.son_sinyal;
   if (taze && zk !== dnSonZaman) { dnSonZaman = zk; ['cpu', 'gpu'].forEach(k => { const v = dnSay(d[k]); if (v != null) { DN_GECMIS[k].push(v); if (DN_GECMIS[k].length > 40) DN_GECMIS[k].shift(); } }); }
