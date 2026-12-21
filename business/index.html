@@ -145,6 +145,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mu)}.stack td:empty{display:none}.g4{gap:10px}.kpi .v{font-size:21px}}
 .hero .g3{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:600px){.hero .ttl{font-size:15px!important}}
+html.film *{animation:none!important;transition:none!important;scrollbar-width:none}html.film .toasts{display:none}html.film.ph .top{padding-top:60px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -158,6 +159,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 {
 const {useState,useEffect,useRef,useMemo}=React;
 const html=htm.bind(React.createElement);
+const FILM=/film/.test(location.search);if(FILM){document.documentElement.classList.add('film');if(/film=ph/.test(location.search))document.documentElement.classList.add('ph')}
 
 /* ---------- ikonlar ---------- */
 const P={
@@ -333,6 +335,7 @@ function AI({co,d,crit,week,wexp,recv}){
 /* ---------- SATIŞ ---------- */
 function Sale({co,d,upd,me,toast,scanOpen,setScanOpen}){
   const [q,setQ]=useState('');const [cat,setCat]=useState('Tümü');const [cart,setCart]=useState([]);const [pay,setPay]=useState('Nakit');const [cust,setCust]=useState('');const [sheet,setSheet]=useState(false);
+  if(FILM)window.__sale={setCart,setPay,setCust,setSheet,setCat};
   useEffect(()=>{setCart([]);setCust('');setQ('');setCat('Tümü')},[co.id]);
   const cats=['Tümü',...new Set(d.products.map(p=>p.cat))];
   const list=d.products.filter(p=>(cat==='Tümü'||p.cat===cat)&&(p.name+p.brand+p.code).toLowerCase().includes(q.toLowerCase()));
@@ -564,7 +567,8 @@ function App({init}){
   const meP=d.staff.find(s=>s.name===me).perms;
   const can=p=>role==='admin'||meP.includes(p);
   const upd=fn=>setAll(a=>{const n=structuredClone(a[coId]);fn(n);return{...a,[coId]:n}});
-  const toast=(t,c)=>{const id=Math.random();setToasts(x=>[...x,{id,t,c}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),2800)};
+  const toast=(t,c)=>{if(FILM)return;const id=Math.random();setToasts(x=>[...x,{id,t,c}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),2800)};
+  if(FILM)window.__app={setCo,setPage,setRole,setTheme,setAll,upd,setMore,setCoSheet,setScan};
   const st=useRef();st.current={coId,role,theme,page,all};
   useEffect(()=>{window.claude?.hot?.snapshot?.(()=>st.current)},[]);
   useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
