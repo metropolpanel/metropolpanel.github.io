@@ -33,6 +33,16 @@ button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background
 .ust{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px}
 .ust h2{font-size:15px}
 .cik{width:auto;padding:7px 12px;font-size:12px;font-weight:600}
+.sayac{font-size:11.5px;color:var(--dim);margin-left:6px;cursor:pointer;white-space:nowrap;font-weight:400}
+.sayac:active{color:#e6efe9}
+.ort{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sayfa{background:#0f1512;border:1px solid var(--ciz);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:82vh;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.sekme{display:flex;gap:6px;margin:12px 0}.sekme button{padding:8px;font-size:13px;font-weight:600}
+.sekme button.on{border-color:var(--g);color:#4fd483}
+.donem{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.donem button{width:44px;padding:8px}.donem b{font-size:14px;text-align:center;flex:1}
+.vsat{padding:9px 0;border-bottom:1px solid var(--ciz);font-size:13.5px}.vsat .m{font-size:12px}
+.ozet{display:flex;gap:8px;margin-bottom:10px}.ozet div{flex:1;border:1px solid var(--ciz);border-radius:11px;padding:9px;text-align:center}.ozet b{display:block;font-size:18px}
 </style>
 </head>
 <body>
@@ -81,7 +91,7 @@ async function basla() {
   const { data: s } = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle();
   if (!s) { $('girisHata').textContent = 'Bu sayfa yalnızca sistem sahibine açıktır.'; await sb.auth.signOut(); goster('giris'); return; }
   goster('panel'); listele();
-  sb.channel('reklam-depo').on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, listele).subscribe();
+  sb.channel('reklam-depo').on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_bulut' }, listele).on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, listele).subscribe();
 }
 
 let depo = [];
@@ -99,12 +109,79 @@ function yerineDoldur(oner) {
 }
 $('bitis').onchange = () => yerineDoldur(true); $('dosya').onchange = () => yerineDoldur(true);
 
+
+// ===== REKLAM SAYACI · sadece onaylanan (durum=kullanildi) videolar sayılır, revize/iptal sayılmaz =====
+let kayitlar = [];
+const istGun = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+const gunDate = g => new Date(g + 'T12:00:00Z');
+const gunStr = d => d.toISOString().slice(0, 10);
+const gunEkle = (g, n) => { const d = gunDate(g); d.setUTCDate(d.getUTCDate() + n); return gunStr(d); };
+const haftaBas = g => gunEkle(g, -((gunDate(g).getUTCDay() + 6) % 7)); // Pazartesi
+const ayBas = g => g.slice(0, 8) + '01';
+const aySon = g => { const d = gunDate(ayBas(g)); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return gunStr(d); };
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const firmaKok = s => duz((s || '').replace(/\d+/g, ' ')); // ATASAY 2026-1 / 2026-2 → atasay
+
+async function kayitYukle() {
+  const { data } = await sb.from('reklam_kayit').select('video,kaynak,durum,reklamlar,zaman,bitis').eq('durum', 'kullanildi');
+  const gor = new Set(); kayitlar = [];
+  (data || []).forEach(k => (k.reklamlar || []).forEach(r => {
+    const anah = k.video + '|' + r.id; if (gor.has(anah)) return; gor.add(anah); // aynı video tekrar kaydedilse de bir kez say
+    kayitlar.push({ id: r.id, firma: r.firma, dosya: r.dosya, video: k.video, kaynak: k.kaynak, gun: istGun(k.bitis || k.zaman), t: k.bitis || k.zaman });
+  }));
+}
+function aralikSay(f, bas, son) { return kayitlar.filter(k => f(k) && k.gun >= bas && k.gun <= son).length; }
+function sayacMetni(a) {
+  const bugun = istGun(Date.now()), f = k => k.id === a.id;
+  return `(H: ${aralikSay(f, haftaBas(bugun), gunEkle(haftaBas(bugun), 6))} · A: ${aralikSay(f, ayBas(bugun), aySon(bugun))})`;
+}
+
+let sy = null; // açık sayaç sayfası durumu
+window.sayacAc = id => { const a = depo.find(x => x.id === id); if (!a) return; sy = { a, kip: 'ay', ref: istGun(Date.now()), kapsam: 'reklam' }; sayacCiz(); };
+function syAralik() { return sy.kip === 'ay' ? [ayBas(sy.ref), aySon(sy.ref)] : [haftaBas(sy.ref), gunEkle(haftaBas(sy.ref), 6)]; }
+function syEtiket() { const [b, s] = syAralik(); if (sy.kip === 'ay') return AYLAR[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4); return trGun(b) + ' – ' + trGun(s); }
+function syFiltre() { const kok = firmaKok(sy.a.firma || sy.a.dosya); return sy.kapsam === 'firma' ? (k => firmaKok(k.firma || k.dosya) === kok) : (k => k.id === sy.a.id); }
+function syListe() { const [b, s] = syAralik(), f = syFiltre(); return kayitlar.filter(k => f(k) && k.gun >= b && k.gun <= s).sort((x, y) => y.t.localeCompare(x.t)); }
+function syBaslik() { return sy.kapsam === 'firma' ? (sy.a.firma || sy.a.dosya).replace(/[\s\-]*\d[\d\s\-]*$/, '').trim() + ' (tüm reklamları)' : (sy.a.firma || sy.a.dosya); }
+function sayacCiz() {
+  const l = syListe(), [b, s] = syAralik();
+  const bugun = istGun(Date.now()), f = syFiltre();
+  const h = aralikSay(f, haftaBas(bugun), gunEkle(haftaBas(bugun), 6)), ay = aralikSay(f, ayBas(bugun), aySon(bugun)), top = kayitlar.filter(f).length;
+  const kutu = document.getElementById('sayacSayfa') || Object.assign(document.createElement('div'), { id: 'sayacSayfa', className: 'ort' });
+  kutu.onclick = e => { if (e.target === kutu) sayacKapat(); };
+  kutu.innerHTML = `<div class="sayfa">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:15px">${esc(syBaslik())}</b><button class="cik" onclick="sayacKapat()">Kapat</button></div>
+    <div class="ozet" style="margin-top:12px"><div><b>${h}</b><span class="m">Bu hafta</span></div><div><b>${ay}</b><span class="m">Bu ay</span></div><div><b>${top}</b><span class="m">Toplam</span></div></div>
+    <div class="sekme"><button class="${sy.kapsam === 'reklam' ? 'on' : ''}" onclick="syAyar('kapsam','reklam')">Bu reklam</button><button class="${sy.kapsam === 'firma' ? 'on' : ''}" onclick="syAyar('kapsam','firma')">Firmanın tümü</button></div>
+    <div class="sekme"><button class="${sy.kip === 'hafta' ? 'on' : ''}" onclick="syAyar('kip','hafta')">Haftalık</button><button class="${sy.kip === 'ay' ? 'on' : ''}" onclick="syAyar('kip','ay')">Aylık</button></div>
+    <div class="donem"><button onclick="syKay(-1)">‹</button><b>${syEtiket()} · ${l.length} video</b><button onclick="syKay(1)">›</button></div>
+    ${l.map(k => `<div class="vsat">${esc(k.video.replace(/\.[^.]+$/, ''))}<div class="m">${trGun(k.gun)} · ${esc(k.kaynak || '')}${sy.kapsam === 'firma' ? ' · ' + esc(k.firma || k.dosya) : ''}</div></div>`).join('') || '<div class="m" style="padding:12px 0">Bu dönemde onaylanan video yok.</div>'}
+    <button class="bg" style="margin-top:14px" onclick="raporAl()">Rapor al (PDF)</button>
+  </div>`;
+  if (!kutu.parentNode) document.body.appendChild(kutu);
+}
+window.sayacKapat = () => { const k = document.getElementById('sayacSayfa'); if (k) k.remove(); sy = null; };
+window.syAyar = (k, v) => { sy[k] = v; sayacCiz(); };
+window.syKay = n => { sy.ref = sy.kip === 'ay' ? (() => { const d = gunDate(ayBas(sy.ref)); d.setUTCMonth(d.getUTCMonth() + n); return gunStr(d); })() : gunEkle(sy.ref, 7 * n); sayacCiz(); };
+window.raporAl = () => {
+  const l = syListe(), w = window.open('', '_blank'); if (!w) { alert('Açılır pencere engellendi.'); return; }
+  w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Reklam raporu · ${esc(syBaslik())}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;padding:32px;max-width:760px;margin:auto}h1{font-size:20px;margin:0 0 4px}.m{color:#555;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}th{background:#f2f5f3}.top{margin-top:16px;font-size:15px}.ust{display:flex;align-items:center;gap:12px;margin-bottom:20px;border-bottom:3px solid #22a447;padding-bottom:12px}.ust img{width:44px;height:44px}@media print{button{display:none}}</style></head><body>
+  <div class="ust"><img src="${location.origin}/ikon192.png"><div><b>Metropol TV</b><div class="m">Reklam yayın raporu</div></div></div>
+  <h1>${esc(syBaslik())}</h1><div class="m">Dönem: ${syEtiket()} · Rapor tarihi: ${trGun(istGun(Date.now()))}</div>
+  <div class="top">Bu dönemde reklamın yer aldığı video sayısı: <b>${l.length}</b></div>
+  <table><tr><th>#</th><th>Tarih</th><th>Video</th>${sy.kapsam === 'firma' ? '<th>Reklam</th>' : ''}</tr>${l.slice().reverse().map((k, i) => `<tr><td>${i + 1}</td><td>${trGun(k.gun)}</td><td>${esc(k.video.replace(/\.[^.]+$/, ''))}</td>${sy.kapsam === 'firma' ? `<td>${esc(k.firma || k.dosya)}</td>` : ''}</tr>`).join('')}</table>
+  <p style="margin-top:24px"><button onclick="print()" style="padding:10px 18px;font-size:14px">Yazdır / PDF kaydet</button></p></body></html>`);
+  w.document.close();
+};
+
 async function listele() {
+  await kayitYukle();
   const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
   const list = data || []; depo = list; yerineDoldur();
   const kull = list.filter(a => a.kullanildi).length;
   $('adet').textContent = list.length + ' reklam · ' + kull + ' kullanıldı';
-  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b><span class="sayac" onclick="sayacAc(${a.id})">${sayacMetni(a)}</span>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  if (sy) { const a = depo.find(x => x.id === sy.a.id); if (a) { sy.a = a; sayacCiz(); } }
 }
 window.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('sifirla'); if (b) b.onclick = async () => { if (!confirm('Tüm reklamlar yeniden kullanılabilir olsun mu?')) return; await sb.from('reklam_bulut').update({ kullanildi: false }).eq('aktif', true); listele(); }; });
 
