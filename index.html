@@ -205,7 +205,8 @@ body.acik .yk2.canli .ySure{color:#151515}
 @keyframes ssNab{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 14px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
 @keyframes ssIsik{0%{left:-50%}60%,100%{left:120%}}
 /* === Yeni görünüm v2 === */
-body{background:#070907;background-image:radial-gradient(ellipse 120% 60% at 50% -10%,rgba(34,164,71,.16),transparent 60%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 100%,22px 22px;background-attachment:fixed}
+body{background:#050806;background-image:radial-gradient(ellipse 110% 55% at 50% -10%,rgba(34,164,71,.26),transparent 62%),radial-gradient(ellipse 70% 45% at 100% 100%,rgba(34,164,71,.14),transparent 60%),radial-gradient(ellipse 60% 40% at 0% 55%,rgba(34,164,71,.08),transparent 60%);background-attachment:fixed}
+#ucgen{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .pg.on{animation:sayfaGel .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes sayfaGel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .hd{gap:14px;margin-bottom:18px}
@@ -2310,5 +2311,18 @@ oturum();
   <div class="zvUyari" id="zvUyari"></div>
   <button class="zvGec" id="zvGec" disabled>Video bitmeden panele geçilemez</button>
 </div>
+<canvas id="ucgen"></canvas>
+<script>
+(()=>{const cv=document.getElementById('ucgen'),c=cv.getContext('2d');let W,H,d=Math.min(devicePixelRatio||1,2),U=[];
+const boy=()=>{W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};
+const yeni=y=>({x:Math.random()*W,y:y??Math.random()*H,s:6+Math.random()*20,a:Math.random()*6.28,va:(Math.random()-.5)*.01,vx:(Math.random()-.5)*.2,vy:-(.12+Math.random()*.32),o:.04+Math.random()*.1,dolu:Math.random()<.45});
+boy();addEventListener('resize',boy);for(let i=0;i<22;i++)U.push(yeni());
+const az=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function ciz(){c.clearRect(0,0,W,H);for(const t of U){if(!az){t.x+=t.vx;t.y+=t.vy;t.a+=t.va;if(t.y<-40)Object.assign(t,yeni(H+30));if(t.x<-40)t.x=W+30;if(t.x>W+40)t.x=-30}
+c.save();c.translate(t.x,t.y);c.rotate(t.a);c.beginPath();for(let k=0;k<3;k++){const q=k*2.094-1.571;c.lineTo(Math.cos(q)*t.s,Math.sin(q)*t.s)}c.closePath();
+if(t.dolu){c.fillStyle='rgba(255,255,255,'+t.o*.7+')';c.fill()}else{c.strokeStyle='rgba(255,255,255,'+(t.o+.04)+')';c.lineWidth=1.2;c.stroke()}c.restore()}
+if(!az&&!document.hidden)requestAnimationFrame(ciz)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(ciz)});ciz()})();
+</script>
 </body>
 </html>
