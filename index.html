@@ -932,7 +932,7 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <input id="uKj" placeholder="Haber KJ'si (boşsa Claude yazar)" maxlength="160">
     <select id="uRek" aria-label="İlk girecek reklam"><option value="">İlk reklam: sıradaki</option></select>
   </details>
-  <label class="uzO"><input type="checkbox" id="uOto"> Aktarım bitince montaja kendiliğinden başla</label>
+  <label class="uzO"><input type="checkbox" id="uOto" checked> Aktarım bitince montaja kendiliğinden başla</label>
   </div>
   <div class="m" id="uzEski" style="display:none;margin-bottom:8px">Bu PC'de v42 yok; eski usul gönderilir (yüzde, revize ve önizleme görünmez).</div>
   <div class="hata" id="uHata"></div>
@@ -1206,7 +1206,7 @@ function montajFormu(k, linkId, gonderId, notId, cihazAl) {
     const v42 = uzakVar(cihazlar[c]), firma = $('uFirma').value.trim(), oto = $('uOto').checked;
     if (v42) uzakYap(null, () => sb.from('komut').insert({ tur: 'uzak', cihaz: c, veri: { url: u, isim, unvan, firma: firma || uzFirma(unvan) || isim, konum: $('uKonum').value.trim(), otomatik: oto, ...uzEkOku() } }));
     else komut('indir', { url: u, montaj: true, isim, unvan }, c);
-    $('uFirma').value = $('uKonum').value = ''; uzEkSil(); uFirmaElle = false;
+    $('uFirma').value = $('uKonum').value = ''; uzEkSil(); uFirmaElle = false; $('uOto').checked = true;
     [linkId, k + 'Isim', k + 'Unvan'].forEach(i => $(i).value = ''); sifirla();
     $(notId).innerHTML = `<span class="pcAcik"><i class="ti ti-circle-check"></i> Gönderildi.</span> ${esc((cihazlar[c] || {}).ad || c)} ${v42 && !oto ? 'indirmeye başlıyor, durumu aşağıda' : 'indirip montaja başlayacak'}: ${esc(isim)} · ${esc(unvan)}`;
   };
