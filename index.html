@@ -390,6 +390,11 @@ body.acik .miK{background:#fff;border-color:#dedede}
 body.acik .akH{background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(34,164,71,.18),transparent 70%),#fff;border-color:#cfe6d5}body.acik .akAlt{color:#4b5b50}body.acik .akCip span{background:#f3f7f4;border-color:#dde8e0}
 /* Reklam – A tablo */
 .rkA{max-width:760px}
+.skK{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:30;margin-bottom:16px;padding:10px 14px;border-radius:16px;background:#0e1410;border:1px solid rgba(34,164,71,.35);box-shadow:0 14px 34px -14px rgba(0,0,0,.85)}.skK:empty{display:none}
+.skU{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font:600 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:#8fb59b;padding:2px 0 6px}.skU:focus-visible{outline:2px solid #22a447;border-radius:6px}
+.skL{max-height:168px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}.skL.tum{max-height:52vh}
+.skS{padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.skS>div:first-child{display:flex;justify-content:space-between;gap:8px}.skS .m{font-size:12px}.skV{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.skH{color:#4cd477;font-weight:600}
+body.acik .skK{background:#fff;border-color:#b6e0c2;box-shadow:0 14px 30px -16px rgba(0,0,0,.3)}body.acik .skU{background:none;border:none;color:#167a34}body.acik .skS{border-color:#e6e9e6}body.acik .skH{color:#167a34}
 .rkAb{font:800 26px/1 Inter,sans-serif;letter-spacing:-.02em}.rkAb span{font-weight:300}
 .rkAu{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7d877f;margin-top:8px}
 .rkAcz{height:1px;background:rgba(255,255,255,.1);margin:16px 0}
@@ -723,12 +728,13 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div id="pcListe2"></div>
 </div>
 <div class="pg" id="p-reklam"><div class="rkA">
+  <div id="rKayit" class="skK" aria-live="polite"></div>
   <div class="rkAb">Reklam <span>Yönetimi</span></div><div class="rkAu" id="rUst">Reels reklam döngüsü</div>
   <div class="rkAcz"></div>
   <div class="rkAy"><div class="rkAdev"><span id="rYuzde">0</span><small>%</small></div><div class="rkAyb"><span id="rTurY">Tur –</span><span id="rOran">– / – reklam</span></div></div>
   <div class="rkAk"><div><b id="rKul">–</b><span>Girdi</span></div><div><b id="rKal">–</b><span>Sırada</span></div><div><b id="rTop">–</b><span>Toplam</span></div></div>
   <div class="rkAl">Reklam listesi</div>
-  <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table><div id="rKayit"></div>
+  <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table>
 </div></div>
 <div class="pg" id="p-kapak"><div class="hd"><span class="rz"><i class="ti ti-photo"></i></span><div><p class="t1">Kapak paneli</p><p class="t2">Fotoğrafı yükle · kapak, site ve yayın otomatik</p></div></div>
   <div class="m bt"><i class="ti ti-camera-plus"></i> Fotoğraf bekleyen haberler</div>
@@ -979,6 +985,7 @@ const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour:'2-digit', minut
 let cihazlar = {};
 
 function git(sayfa) {
+  if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
@@ -1344,11 +1351,29 @@ async function reklamYonetimiCiz() {
     return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   reklamKayitCiz();
 }
-// Hangi PC / telefon hangi reklamları kullandı (ortak sıra, v42)
+// Son kullanımlar (ortak sıra, v42): üstte sabit kalır; kim montaja başladıysa o an ismiyle görünür
+let skTum = false, skVeri = [], skEkip = null;
+const skPc = id => (cihazlar[id] || {}).ad || ({ ofis: 'Tuna PC', duygu: 'Duygu PC', nurgul: 'Nurgül PC', huseyin: 'Hüseyin PC', burcu: 'Burcu PC', mercan: 'Mercan PC' })[id] || id;
+const skAcik = () => $('rKayit') && $('p-reklam').classList.contains('on') && !document.hidden;
 async function reklamKayitCiz() {
-  if (!$('rKayit') || document.hidden) return; const { data } = await sb.from('reklam_kayit').select('kaynak,video,durum,reklamlar,zaman').in('durum', ['ayrildi', 'kullanildi']).order('zaman', { ascending: false }).limit(8);
-  $('rKayit').innerHTML = (data || []).length ? '<div class="m pcdT" style="margin-top:14px">Son kullanımlar</div>' + data.map(k => { const tel = k.kaynak === 'telefon', ad = tel ? 'Telefon' : (cihazlar[k.kaynak] || {}).ad || k.kaynak;
-    return `<div class="cd" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(ad)}</b><span class="m">${k.durum === 'ayrildi' ? 'hazırlanıyor · ' : ''}${saat(k.zaman)}</span></div>${tel ? '' : `<div class="m">${esc(k.video)}</div>`}<div style="font-size:13px">${(k.reklamlar || []).slice().sort((a, b) => a.poz - b.poz).map(r => `${Number(r.poz)}. ${esc(String(r.firma || r.dosya))}`).join(' · ')}</div></div>`; }).join('') : '';
+  if (!skAcik()) return;
+  const [k, e] = await Promise.all([sb.from('reklam_kayit').select('kaynak,video,durum,reklamlar,zaman').in('durum', ['ayrildi', 'kullanildi']).order('zaman', { ascending: false }).limit(12), skEkip ? null : sb.rpc('ekip_listesi')]);
+  if (e && e.data) skEkip = Object.fromEntries(e.data.map(x => [x.uid, x.ad]));
+  if (k.data) skVeri = k.data;
+  skCiz();
+}
+function skCiz() {
+  if (!skAcik()) return;
+  const mt = id => { const c = cihazlar[id], m = acikMi(c) && c.bilgi && c.bilgi.montaj; return m && m.durum && !/^(boşta|hata|bitti|taslak)/.test(m.durum) ? m : null; };
+  const yz = m => m && Number(m.yuzde) ? ' %' + Math.round(m.yuzde) : '';
+  const satir = (ad, sag, canli, alt, alt2) => `<div class="skS"><div><b>${esc(ad)}</b><span class="${canli ? 'skH' : 'm'}">${esc(sag)}</span></div>${alt ? `<div class="m skV">${esc(alt)}</div>` : ''}${alt2 ? `<div${skTum ? '' : ' class="skV"'}>${esc(alt2)}</div>` : ''}</div>`;
+  const ayrik = new Set(skVeri.filter(k => k.durum === 'ayrildi').map(k => k.kaynak));
+  const simdi = Object.keys(cihazlar).filter(id => id !== 'yayin' && !ayrik.has(id) && mt(id)).map(id => { const m = mt(id); return satir(skPc(id), (m.durum === 'revize' ? 'revize yapıyor' : 'montajda') + yz(m), true, m.video, ''); });
+  const son = skVeri.map(k => { const tel = k.kaynak === 'telefon', kisi = tel && (skEkip || {})[String(k.video).replace(/^tel-/, '')], hz = k.durum === 'ayrildi';
+    return satir(tel ? (kisi ? kisi + ' · telefon' : 'Telefon') : skPc(k.kaynak), hz ? (tel ? 'çekiyor' : 'hazırlanıyor' + yz(mt(k.kaynak))) + ' · ' + saat(k.zaman) : saat(k.zaman), hz, tel ? '' : k.video.replace(/\.mp4$/i, ''), (k.reklamlar || []).slice().sort((a, b) => a.poz - b.poz).map(r => `${Number(r.poz)}. ${r.firma || r.dosya}`).join(' · ')); });
+  const l = document.querySelector('#rKayit .skL'), y = l ? l.scrollTop : 0;
+  $('rKayit').innerHTML = `<button type="button" class="skU" aria-expanded="${skTum}" onclick="skTum=!skTum;skCiz()"><span>Son kullanımlar</span><i class="ti ti-chevron-${skTum ? 'up' : 'down'}"></i></button><div class="skL${skTum ? ' tum' : ''}">${simdi.concat(son).slice(0, skTum ? 20 : 6).join('') || '<div class="m">Henüz kullanım yok</div>'}</div>`;
+  document.querySelector('#rKayit .skL').scrollTop = y;
 }
 setInterval(() => { if (!document.hidden && $('rTablo') && $('rTablo').offsetParent) reklamYonetimiCiz(); }, 10000);
 const durumAd = { yayinda: '🟢 Yayında', yayinda_bildir: '🟢 Yayında', beklemede: '⏸ Pasif', duzeltme: '✏️ Revizede', hazirlaniyor: '⏳ Hazırlanıyor', foto_bekliyor: '📷 Foto bekliyor', foto_geldi: '📷 Foto geldi', gonderilecek: '⏳ Onay', onay_bekliyor: '⏳ Onay' };
@@ -1458,6 +1483,7 @@ function baslat() {
   git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, reklamKayitCiz)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'olay' }, olaylariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ekran' }, () => { ekranYukle(); kapakYukle(); })
