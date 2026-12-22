@@ -520,6 +520,11 @@ body.acik #kilit{background:radial-gradient(ellipse 100% 70% at 50% 0,#fde8e8,#f
 body.olarakgor #ogBant,body.hesapgec #ogBant{display:flex}body.hesapgec .sc{padding-top:calc(76px + env(safe-area-inset-top))}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
 body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
+/* Çıktım butonu taslağı (22.12.2026, sadece sahip) */
+.ckO{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:8px}.ckO>i:first-child{font-size:20px;color:#22a447}.ckO>span{flex:1}.ckO small{display:block;font-size:12px;color:#9a9a9a}.ckO.sec{border-color:#22a447}.ckO.sec>i:last-child{color:#22a447}
+#ckKart button:disabled{opacity:.45;cursor:not-allowed}#ckKart .uzS .g2 button{padding:11px 4px;font-size:13px}#ckKart .st{white-space:nowrap}
+#ckH,#ckS{position:fixed;inset:0;z-index:955;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:22px}#ckH.acik,#ckS.acik{display:flex}#ckH .kK,#ckS .kK{text-align:left}
+#ckH ol{margin:10px 0 16px;padding-left:20px;font-size:14px;line-height:1.7}
 #szn{position:fixed;inset:0;z-index:956;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
 #szn.acik{opacity:1;pointer-events:auto}
 .szK{position:relative;width:100%;max-width:380px;max-height:86vh;overflow:auto;padding:22px;border-radius:20px;background:#0f120f;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px rgba(0,0,0,.9);transform:translateY(12px);transition:transform .35s}
@@ -730,6 +735,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
     <div class="cd tik" data-git="video"><i class="ti ti-video ic"></i><div class="kb">Videolar</div><div class="m" id="kVideo">Onay ve montaj</div></div>
     <div class="cd tik" data-git="haber"><i class="ti ti-world ic"></i><div class="kb">Site haberleri</div><div class="m" id="kHaber">Yayında, pasif, revize</div></div>
   </div>
+  <div class="cd sahipK" id="ckKart"></div>
   <div class="cd">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-message-chatbot" style="color:#22a447"></i> Claude'a yaz</div>
     <textarea id="komutYazi" placeholder="Örn: KULLAN klasöründeki uzun röportajı montajla"></textarea>
@@ -994,6 +1000,19 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 </div></div>
 <div id="bld"><div class="dyK"><div class="dyU"><i class="ti ti-bell"></i> Bildirimler</div><div class="dyM" id="bldM" style="font-size:15.5px">Duyurular telefonunun üstüne bildirim olarak gelsin mi?</div><div class="g2" style="margin-top:14px"><button id="bldSonra">Sonra</button><button class="bg" id="bldAc">Bildirimleri aç</button></div></div></div>
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
+<div id="ckH" role="dialog" aria-modal="true" aria-labelledby="ckHB"><div class="kK">
+  <div class="m"><i class="ti ti-bell" style="color:#22a447"></i> Hatırlatma</div>
+  <div id="ckHB" style="font-weight:700;font-size:17px;margin-top:4px">Çıktım butonunu yapacaktın</div>
+  <ol><li>Butonu çalışır hale getir</li><li>Tuna PC programını güncelle</li><li>Deneme videosuyla dene</li><li>Ekibe aç</li></ol>
+  <button class="bg" onclick="ckHKapa();ckGit()">Tasarımı gör</button>
+  <div class="g2" style="margin-top:8px"><button onclick="ckHKapa()">Sonra</button><button onclick="ckHKapa(true)">Bir daha gösterme</button></div>
+</div></div>
+<div id="ckS" role="dialog" aria-modal="true" aria-labelledby="ckSB"><div class="kK">
+  <div id="ckSB" style="font-weight:700;font-size:17px">Hepsi onaylandı</div>
+  <div style="margin:6px 0 4px">Telegram'a göndereyim mi?</div>
+  <div class="m" style="margin-bottom:14px">Metin, kapak ve video doğrudan gruba gider. Bu bir taslak, şimdi gerçekten gönderilmez.</div>
+  <div class="g2"><button class="bg" onclick="ckGonder()"><i class="ti ti-send"></i> Gönder</button><button onclick="$('ckS').classList.remove('acik')">Şimdi değil</button></div>
+</div></div>
 <div id="szn" role="dialog" aria-modal="true" aria-labelledby="szB"><div class="szK"><button class="szX" id="szX" aria-label="Kapat"><i class="ti ti-x"></i></button><div class="dyU"><i class="ti ti-trophy"></i> Sezon ligi</div><div class="szB" id="szB">Ayın ünvanları</div><div class="szA" id="szA"></div><div class="szL" id="szL"></div><button class="bg" id="szKapat">Kapat</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p></div></div>
 <div id="kilit"><div class="klK"><div id="klBadge">ÖNİZLEME · yalnızca sana görünür</div><img src="logo.png" alt="Metropol TV"><div class="klR"><i class="ti ti-lock"></i></div><div class="klB">Sistem kilitli</div><p class="klM" id="klM">Bu sistem geçici olarak pasife alınmıştır. Montaj, otomatik mesajlar, canlı yayın ve panel erişimi durdurulmuştur.</p><div class="klImza">Bu sistemin tüm fikri ve teknik hakları sahibine aittir. Sahibinin izni olmadan hiçbir şekilde çalıştırılamaz.<b>Tunahan Alperen Kacar</b></div></div></div>
@@ -1722,6 +1741,47 @@ window.rolVer = async (uid, r) => {
   if (r === 'personel') await sb.from('personel').insert({ uid, cihaz: $('sec_' + uid).value });
   kullanicilarYukle();
 };
+// ===== Çıktım butonu TASLAĞI (sadece sahip). Sunucuya, PC'ye ve Telegram'a hiçbir şey göndermez; durum yalnız bu ekranda tutulur. =====
+const CK_ORNEK = 'Ahmet Yılmaz', CK_K = { metin: ['HABER METNİ', 'Metni'], video: ['VİDEO', 'Videoyu'], kapak: ['KAPAK', 'Kapağı'] };
+let ck = { a: 'form', ad: '', sec: false, d: {} };
+const ckAdTam = t => t.trim().split(/\s+/).filter(x => x.length > 1).length >= 2;
+const ckHazir = () => ck.sec || ckAdTam(ck.ad), ckHepsi = () => Object.keys(CK_K).every(k => ck.d[k] === 'onay');
+function ckCiz() {
+  const bas = (i, t) => `<div class="uzBas"><b><i class="ti ${i}" style="color:#22a447"></i> ${t}</b><span class="st">Taslak</span></div>`, ad = esc(ck.sec ? CK_ORNEK : ck.ad.trim());
+  let g = '';
+  if (ck.a === 'form') g = bas('ti-door-exit', 'Ofisten çıkıyorum') + `<div class="m" style="margin:3px 0 12px">Yarım kalan video bitince onaya telefonuna düşer.</div>
+    <div style="font-weight:600;font-size:13px;margin-bottom:6px">Hangi video?</div>
+    <button class="ckO${ck.sec ? ' sec' : ''}" aria-pressed="${ck.sec}" onclick="ckSec()"><i class="ti ti-video"></i><span>${CK_ORNEK}<small>Örnek · şu an PC'de yapılan video</small></span><i class="ti ${ck.sec ? 'ti-circle-check' : 'ti-circle'}"></i></button>
+    <input id="ckAd" maxlength="80" placeholder="Listede yoksa isim soyisim yaz" aria-label="İsim soyisim" value="${esc(ck.ad)}" oninput="ckYaz(this.value)">
+    <div class="m" id="ckU" style="margin-bottom:8px">Önce videoyu seç ya da isim soyisim yaz.</div><button class="bg" id="ckB" onclick="ckCik()"></button>`;
+  else if (ck.a === 'disari') g = bas('ti-door-exit', 'Ofis dışındasın') + `<div class="m" style="margin:3px 0 10px">PC'yi kapatma, iş orada sürer.</div><b>${ad}</b>
+    <div class="uzB"><div class="uzU"><span>Montaj sürüyor</span><span>%74</span></div><div class="uzC"><i style="width:74%"></i></div></div>
+    <div class="m" style="margin-bottom:10px">Bitince kapak ve haber metni de hazırlanır, bildirim gelir.</div>
+    <div class="g2"><button class="bg" onclick="ckBitti()">Bitmiş halini gör</button><button onclick="ckBas()"><i class="ti ti-door-enter"></i> Ofise döndüm</button></div>`;
+  else if (ck.a === 'onay') g = bas('ti-checks', ad) + Object.keys(CK_K).map(k => { const d = ck.d[k], [B, i] = CK_K[k], bek = k === 'video' && ck.d.metin !== 'onay';
+      return `<div class="uzS"><div class="uzSb"><b>${B}</b><span class="st ${d === 'onay' ? 'bitti' : 'bekliyor'}">${d === 'onay' ? 'Onaylandı' : d === 'revize' ? 'Revize ediliyor' : 'Onay bekliyor'}</span></div>` + (d === 'revize' ? `<button onclick="ckD('${k}','bekliyor')">Yeni hali gelsin</button>`
+        : `${bek && d !== 'onay' ? '<div class="m">Önce haber metnini onayla.</div>' : ''}<div class="${d === 'onay' || bek ? '' : 'g2'}">${d === 'onay' || bek ? '' : `<button class="bg" onclick="ckD('${k}','onay')"><i class="ti ti-check"></i> ${i} onayla</button>`}<button${bek ? ' style="margin-top:8px"' : ''} onclick="ckD('${k}','revize')"><i class="ti ti-pencil"></i> ${i} revize et</button></div>`) + '</div>'; }).join('')
+    + `<button class="bg" style="margin-top:12px" ${ckHepsi() ? '' : 'disabled'} onclick="$('ckS').classList.add('acik')"><i class="ti ${ckHepsi() ? 'ti-send' : 'ti-lock'}"></i> Telegram'a gönder</button>${ckHepsi() ? '' : '<div class="m" style="margin-top:8px;text-align:center">Üçü de onaylanmadan gönderilemez.</div>'}`;
+  else g = bas('ti-circle-check', ad) + `<div class="asm bitti"><i class="ti ti-circle-check"></i><div>Gerçekte metin, kapak ve video şimdi gruba giderdi. Taslak olduğu için hiçbir şey gönderilmedi.</div></div><button style="margin-top:10px" onclick="ckBas()">Baştan dene</button>`;
+  $('ckKart').innerHTML = g; if (ck.a === 'form') ckDugme();
+}
+function ckDugme() { const h = ckHazir(); $('ckB').disabled = !h; $('ckB').innerHTML = `<i class="ti ${h ? 'ti-door-exit' : 'ti-lock'}"></i> Çıktım`; $('ckU').style.display = h ? 'none' : ''; }
+window.ckSec = () => { ck.sec = !ck.sec; ck.ad = ''; ckCiz(); };
+window.ckYaz = t => { ck.ad = t; if (ck.sec) { ck.sec = false; ckCiz(); const n = $('ckAd'); n.focus(); n.setSelectionRange(t.length, t.length); } else ckDugme(); };
+window.ckCik = () => { if (ckHazir()) { ck.a = 'disari'; ckCiz(); } };
+window.ckBitti = () => { ck.a = 'onay'; ck.d = { metin: 'bekliyor', video: 'bekliyor', kapak: 'bekliyor' }; ckCiz(); };
+window.ckBas = () => { ck = { a: 'form', ad: '', sec: false, d: {} }; ckCiz(); };
+window.ckD = (k, d) => { ck.d[k] = d; if (k === 'metin' && d === 'revize' && ck.d.video === 'onay') ck.d.video = 'bekliyor'; ckCiz(); if (ckHepsi()) $('ckS').classList.add('acik'); };
+window.ckGonder = () => { $('ckS').classList.remove('acik'); ck.a = 'gitti'; ckCiz(); };
+window.ckGit = () => { git('ana'); setTimeout(() => $('ckKart').scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); };
+// Açılış hatırlatması: sadece sahip. Başka pencere açıksa kapanmasını bekler. İş bitince CK_HATIRLAT = false.
+const CK_HATIRLAT = true, CK_KEY = 'ckHatirlat_20261222';
+window.ckHKapa = bitir => { $('ckH').classList.remove('acik'); if (bitir) try { localStorage.setItem(CK_KEY, '1'); } catch {} };
+function ckHatirlat(n = 0) {
+  if (!CK_HATIRLAT || !sahip || olarakGor) return; try { if (localStorage.getItem(CK_KEY) === '1') return; } catch {}
+  if ($('acilis') || document.querySelector('[role=dialog].acik,#hosg.acik,#duy.acik,#bld.acik,#kirp.acik')) { if (n < 400) setTimeout(() => ckHatirlat(n + 1), 1500); return; }
+  $('ckH').classList.add('acik');
+}
 // Zorunlu video (panel yapay zekası bilgilendiriyor) — kaldırmak için ZV.aktif = false
 const ZV = { aktif: false, id: 'panel_test_raporu_20261220' };
 function zvKontrol() {
@@ -1785,7 +1845,7 @@ function baslat() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); msYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') { kullanimYukle(); msYukle(); } }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(sezonKontrol, 2500); setTimeout(zvKontrol, 900);
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(sezonKontrol, 2500); setTimeout(zvKontrol, 900); if (sahip) { ckCiz(); setTimeout(ckHatirlat, 4000); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
