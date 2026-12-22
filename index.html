@@ -1006,7 +1006,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 <div id="duy"><div class="dyK"><div class="dyU"><i class="ti ti-speakerphone"></i> Duyuru</div><div class="dyM" id="dyM"></div><div class="dyZ" id="dyZ"></div><button class="bg" id="dyTamam">Okudum</button></div></div>
 <div id="ckH" role="dialog" aria-modal="true" aria-labelledby="ckHB"><div class="kK">
   <div class="m"><i class="ti ti-bell" style="color:#22a447"></i> Hatırlatma</div>
-  <div id="ckHB" style="font-weight:700;font-size:17px;margin-top:4px">Çıktım butonunu yapacaktın</div>
+  <div id="ckHB" style="font-weight:700;font-size:17px;margin-top:4px">Otopilota devret butonunu yapacaktın</div>
   <ol><li>Butonu çalışır hale getir</li><li>Tuna PC programını güncelle</li><li>Deneme videosuyla dene</li><li>Ekibe aç</li></ol>
   <button class="bg" onclick="ckHKapa();ckGit()">Tasarımı gör</button>
   <div class="g2" style="margin-top:8px"><button onclick="ckHKapa()">Sonra</button><button onclick="ckHKapa(true)">Bir daha gösterme</button></div>
@@ -1745,7 +1745,7 @@ window.rolVer = async (uid, r) => {
   if (r === 'personel') await sb.from('personel').insert({ uid, cihaz: $('sec_' + uid).value });
   kullanicilarYukle();
 };
-// ===== Çıktım butonu TASLAĞI (sadece sahip). Sunucuya, PC'ye ve Telegram'a hiçbir şey göndermez; durum yalnız bu ekranda tutulur. =====
+// ===== Otopilota devret (eski adı: Çıktım butonu) TASLAĞI (sadece sahip). Sunucuya, PC'ye ve Telegram'a hiçbir şey göndermez; durum yalnız bu ekranda tutulur. =====
 const CK_ORNEK = 'Ahmet Yılmaz', CK_K = { metin: ['HABER METNİ', 'Metni'], video: ['VİDEO', 'Videoyu'], kapak: ['KAPAK', 'Kapağı'] };
 let ck = { a: 'form', ad: '', sec: false, d: {} };
 const ckAdTam = t => t.trim().split(/\s+/).filter(x => x.length > 1).length >= 2;
@@ -1753,12 +1753,12 @@ const ckHazir = () => ck.sec || ckAdTam(ck.ad), ckHepsi = () => Object.keys(CK_K
 function ckCiz() {
   const bas = (i, t) => `<div class="uzBas"><b><i class="ti ${i}" style="color:#22a447"></i> ${t}</b><span class="st">Taslak</span></div>`, ad = esc(ck.sec ? CK_ORNEK : ck.ad.trim());
   let g = '';
-  if (ck.a === 'form') g = bas('ti-door-exit', 'Ofisten çıkıyorum') + `<div class="m" style="margin:3px 0 12px">Yarım kalan video bitince onaya telefonuna düşer.</div>
+  if (ck.a === 'form') g = bas('ti-robot', 'Otopilota devret') + `<div class="m" style="margin:3px 0 12px">Sen çık, işi PC bitirsin. Hazır olunca onaya telefonuna düşer.</div>
     <div style="font-weight:600;font-size:13px;margin-bottom:6px">Hangi video?</div>
     <button class="ckO${ck.sec ? ' sec' : ''}" aria-pressed="${ck.sec}" onclick="ckSec()"><i class="ti ti-video"></i><span>${CK_ORNEK}<small>Örnek · şu an PC'de yapılan video</small></span><i class="ti ${ck.sec ? 'ti-circle-check' : 'ti-circle'}"></i></button>
     <input id="ckAd" maxlength="80" placeholder="Listede yoksa isim soyisim yaz" aria-label="İsim soyisim" value="${esc(ck.ad)}" oninput="ckYaz(this.value)">
     <div class="m" id="ckU" style="margin-bottom:8px">Önce videoyu seç ya da isim soyisim yaz.</div><button class="bg" id="ckB" onclick="ckCik()"></button>`;
-  else if (ck.a === 'disari') g = bas('ti-door-exit', 'Ofis dışındasın') + `<div class="m" style="margin:3px 0 10px">PC'yi kapatma, iş orada sürer.</div><b>${ad}</b>
+  else if (ck.a === 'disari') g = bas('ti-robot', 'Otopilot açık') + `<div class="m" style="margin:3px 0 10px">PC'yi kapatma, iş orada sürer.</div><b>${ad}</b>
     <div class="uzB"><div class="uzU"><span>Montaj sürüyor</span><span>%74</span></div><div class="uzC"><i style="width:74%"></i></div></div>
     <div class="m" style="margin-bottom:10px">Bitince kapak ve haber metni de hazırlanır, bildirim gelir.</div>
     <div class="g2"><button class="bg" onclick="ckBitti()">Bitmiş halini gör</button><button onclick="ckBas()"><i class="ti ti-door-enter"></i> Ofise döndüm</button></div>`;
@@ -1769,7 +1769,7 @@ function ckCiz() {
   else g = bas('ti-circle-check', ad) + `<div class="asm bitti"><i class="ti ti-circle-check"></i><div>Gerçekte metin, kapak ve video şimdi gruba giderdi. Taslak olduğu için hiçbir şey gönderilmedi.</div></div><button style="margin-top:10px" onclick="ckBas()">Baştan dene</button>`;
   $('ckKart').innerHTML = g; if (ck.a === 'form') ckDugme();
 }
-function ckDugme() { const h = ckHazir(); $('ckB').disabled = !h; $('ckB').innerHTML = `<i class="ti ${h ? 'ti-door-exit' : 'ti-lock'}"></i> Çıktım`; $('ckU').style.display = h ? 'none' : ''; }
+function ckDugme() { const h = ckHazir(); $('ckB').disabled = !h; $('ckB').innerHTML = `<i class="ti ${h ? 'ti-robot' : 'ti-lock'}"></i> Otopilota devret`; $('ckU').style.display = h ? 'none' : ''; }
 window.ckSec = () => { ck.sec = !ck.sec; ck.ad = ''; ckCiz(); };
 window.ckYaz = t => { ck.ad = t; if (ck.sec) { ck.sec = false; ckCiz(); const n = $('ckAd'); n.focus(); n.setSelectionRange(t.length, t.length); } else ckDugme(); };
 window.ckCik = () => { if (ckHazir()) { ck.a = 'disari'; ckCiz(); } };
