@@ -1688,7 +1688,7 @@ function veriCiz() {
     ${x.metin ? `<div class="m kl" style="margin-top:6px">${esc(x.metin)}</div>` : ''}
     <div class="m" style="margin-top:4px">Video Telegram'da sana özelden geldi, oradan izleyebilirsin.</div>
     ${x.durum === 'bekliyor' ? `<div class="row" style="margin-top:8px"><button class="bg" onclick="videoOnay('${esc(x.kimlik)}','${esc(x.ad)}')">Onayla</button><button onclick="videoDuzelt('${esc(x.kimlik)}')">Düzelt</button></div>` : ''}</div>`).join('') || '<div class="cd m">Onay bekleyen video yok.</div>';
-  $('haberListe').innerHTML = h.map(x => `<div class="cd"><div class="hb">${x.resim ? `<img src="${x.resim}" alt="">` : '<img alt="">'}<div style="flex:1;min-width:0"><b style="font-size:14px">${esc(x.manset)}</b>
+  $('haberListe').innerHTML = h.map(x => `<div class="cd"><div class="hb">${x.resim ? `<img src="${esc(x.resim)}" alt="" loading="lazy" decoding="async">` : '<img alt="">'}<div style="flex:1;min-width:0"><b style="font-size:14px">${esc(x.manset)}</b>
     <div class="m">${esc(x.kategori || '')} · ${durumAd[x.durum] || esc(x.durum)} · ${saat(x.zaman)}</div></div></div>
     <div class="g3" style="margin-bottom:0">${/yayinda/.test(x.durum) ? `<button class="br" onclick="haber('pasif','${esc(x.id)}')">Pasife al</button>` : `<button class="bg" onclick="haber('yayinla','${esc(x.id)}')">Yayınla</button>`}
     <button onclick="haber('revize','${esc(x.id)}')">Revize</button>${x.url ? `<a class="b" href="${esc(x.url)}" target="_blank" style="text-decoration:none">Gör</a>` : '<span></span>'}</div></div>`).join('') || '<div class="cd m">Kayıt yok.</div>';
