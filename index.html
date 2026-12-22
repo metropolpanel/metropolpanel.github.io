@@ -658,6 +658,33 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 .dnYok{font-size:12px;color:#c9a46a;margin-top:10px;display:flex;gap:6px;align-items:center}
 .dnK.kapali .dnS,.dnK.kapali .dnA{opacity:.4;filter:grayscale(.8)}
 @media (prefers-reduced-motion:reduce){.dnHalka .dol,.dnBar i{transition:none}}
+/* Ayarlar: açılır kategoriler, yeşil/beyaz sıralı (22.12.2026) */
+.ayk .ak{padding:0;overflow:hidden}
+.ayk .akB,.ayk .akGir{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;border:0;border-radius:0}
+.ayk .akGir{border-radius:14px}
+.ayk .akB>i:first-child,.ayk .akGir>i:first-child{font-size:22px;flex:none}
+.ayk .akB span{flex:1;display:flex;flex-direction:column;gap:1px}
+.ayk .akB b,.ayk .akGir b{font-size:15px;font-weight:600}
+.ayk .akB small,.ayk .akGir small{font-size:12px}
+.ayk .akO{flex:none;font-size:20px;transition:transform .2s}
+.ayk .ak.acik .akO{transform:rotate(180deg)}
+.ayk .akB:focus-visible{outline:2px solid #7bd88f;outline-offset:-3px}
+.ayk .akI{display:none;padding:14px}
+.ayk .ak.acik .akI{display:block}
+.ayk .akK{margin-top:14px;padding:9px;font-size:13px;color:#9a9a9a;background:none}
+body:not(.personel) .ayk .akY .akB,body:not(.personel) .ayk .akGir.akY{background:#1a6b34;color:#fff}
+body:not(.personel) .ayk .akY small,body:not(.personel) .ayk .akY .akB>i,body:not(.personel) .ayk .akGir.akY>i{color:#d3ecda}
+body:not(.personel) .ayk .akW .akB,body:not(.personel) .ayk .akGir.akW{background:#e9efeb;color:#12351d}
+body:not(.personel) .ayk .akW .akB small,body:not(.personel) .ayk .akGir.akW small{color:#4b6053}
+body:not(.personel) .ayk .akW .akB>i,body:not(.personel) .ayk .akGir.akW>i{color:#1a6b34}
+body.acik:not(.personel) .ayk .akW .akB,body.acik:not(.personel) .ayk .akGir.akW{background:#fff}
+body:not(.personel) .ayk .ksK.kilitli .akB{background:#a83232;color:#fff}
+body:not(.personel) .ayk .ksK.kilitli .akB small,body:not(.personel) .ayk .ksK.kilitli .akB>i{color:#ffdcdc}
+/* Personelde kartlar eskisi gibi hep açık */
+body.personel .ayk .akB{pointer-events:none;background:none;min-height:0;padding:12px 14px 0}
+body.personel .ayk .akB>i:first-child{font-size:16px;color:#22a447}
+body.personel .ayk .ak:not(.duyK) .akB small,body.personel .ayk .akO,body.personel .ayk .akK{display:none}
+body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 </style>
 </head>
 <body>
@@ -835,8 +862,9 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
   <div class="hd"><span class="rz"><i class="ti ti-settings"></i></span><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
   <div class="ayk">
   <button class="cd akGir" data-git="akademi"><i class="ti ti-school"></i><span><b>Metropol Akademi</b><small>Eğitim ve gelişim platformu</small></span><i class="ti ti-chevron-right"></i></button>
-  <div class="cd">
-    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-id-badge-2" style="color:#22a447"></i> Profil</div>
+  <div class="cd ak">
+    <button type="button" class="akB" id="akB1" aria-expanded="false" aria-controls="akI1"><i class="ti ti-id-badge-2"></i><span><b>Profil</b><small>Fotoğraf, isim ve ünvan</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI1" role="region" aria-labelledby="akB1">
     <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">
       <label class="av buyuk" id="avBuyuk" style="cursor:pointer"><i class="ti ti-camera"></i><input type="file" accept="image/*" id="pFoto" style="display:none"></label>
       <div class="m">Fotoğrafa dokunup seç,<br>kaydırıp yakınlaştırarak ayarla.</div>
@@ -845,38 +873,49 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <input id="pUnvan" placeholder="Ünvan (örn. Kurgu sorumlusu)">
     <button class="bg" id="pKaydet">Profili kaydet</button>
     <div class="m" id="pDurum" style="margin-top:6px"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd">
-    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-lock" style="color:#22a447"></i> Şifre değiştir</div>
+  <div class="cd ak">
+    <button type="button" class="akB" id="akB2" aria-expanded="false" aria-controls="akI2"><i class="ti ti-lock"></i><span><b>Şifre değiştir</b><small>Panel giriş şifren</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI2" role="region" aria-labelledby="akB2">
     <input id="sEski" type="password" placeholder="Mevcut şifre" autocomplete="current-password">
     <input id="sYeni" type="password" placeholder="Yeni şifre (en az 6 karakter)" autocomplete="new-password">
     <input id="sYeni2" type="password" placeholder="Yeni şifre tekrar" autocomplete="new-password">
     <button class="bg" id="sKaydet">Şifreyi değiştir</button>
     <div class="m" id="sDurum" style="margin-top:6px"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd yon">
-    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-chart-bar" style="color:#22a447"></i> Günlük kullanım</div>
-    <div class="m" style="margin-bottom:4px">Ekibin panelde kaldığı süre · son 14 gün</div>
+  <div class="cd ak yon">
+    <button type="button" class="akB" id="akB3" aria-expanded="false" aria-controls="akI3"><i class="ti ti-chart-bar"></i><span><b>Günlük kullanım</b><small>Ekibin panelde kaldığı süre · son 14 gün</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI3" role="region" aria-labelledby="akB3">
     <div id="kgGrafik" class="kgG"></div>
     <div id="kgOzet" class="kgOzet"></div>
     <div id="kgListe"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd yon">
-    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-clock" style="color:#22a447"></i> Video çıkış süreleri</div>
-    <div class="m">Claude ile yapılan videolar · başlangıçtan bitişe</div>
+  <div class="cd ak yon">
+    <button type="button" class="akB" id="akB4" aria-expanded="false" aria-controls="akI4"><i class="ti ti-clock"></i><span><b>Video çıkış süreleri</b><small>Claude ile yapılan videolar · başlangıçtan bitişe</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI4" role="region" aria-labelledby="akB4">
     <div class="msAy"><button type="button" id="msBu" class="on" onclick="msSec(0)">Bu ay</button><button type="button" id="msGecen" onclick="msSec(1)">Geçen ay</button></div>
     <div id="msIc" aria-live="polite"><div class="m">Yükleniyor…</div></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd duyK">
-    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-speakerphone" style="color:#22a447"></i> Toplu duyuru</div>
-    <div class="m" style="margin-bottom:10px">Herkesin panelinde açılır, telefonlarına bildirim gider</div>
+  <div class="cd ak duyK">
+    <button type="button" class="akB" id="akB5" aria-expanded="false" aria-controls="akI5"><i class="ti ti-speakerphone"></i><span><b>Toplu duyuru</b><small>Herkesin panelinde açılır, telefonlarına bildirim gider</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI5" role="region" aria-labelledby="akB5">
     <textarea id="mkDuy" placeholder="Örn: Yarın 9'da toplantı var." style="min-height:64px"></textarea>
     <button class="bg" id="mkDuyGonder"><i class="ti ti-speakerphone"></i> Herkese gönder</button>
     <div class="m" id="mkDuyBilgi" style="margin-top:6px;font-size:12px"></div><div id="mkDuyListe" style="margin-top:10px"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd sahipK ksK" id="ksKart">
-    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-power" style="color:#dc4646"></i> Ana şalter</div>
-    <div class="m" style="margin-bottom:10px">Tüm sistemi tek komutla pasife al</div>
+  <div class="cd ak sahipK ksK" id="ksKart">
+    <button type="button" class="akB" id="akB6" aria-expanded="false" aria-controls="akI6"><i class="ti ti-power"></i><span><b>Ana şalter</b><small>Tüm sistemi tek komutla pasife al</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI6" role="region" aria-labelledby="akB6">
     <div class="ksDurum"><span class="ksNokta"></span><span id="ksDurumYazi">Sistem aktif · her şey çalışıyor</span></div>
     <ul class="ksList">
       <li><i class="ti ti-player-stop"></i> Claude montaj ajanları yeni iş alamaz, sonuç gönderemez</li>
@@ -887,10 +926,12 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     </ul>
     <button class="ksBtn ksKilitle" id="ksBtn"><i class="ti ti-lock"></i> Sistemi kilitle</button>
     <div class="ksImza">Yalnızca sen açıp kapatabilirsin.<br>Tunahan Alperen Kacar</div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd sahipK">
-    <div style="font-weight:600;margin-bottom:4px"><i class="ti ti-shield-star" style="color:#22a447"></i> Yönetim merkezi</div>
-    <div class="m" style="margin-bottom:12px">Sadece sana görünür</div>
+  <div class="cd ak sahipK">
+    <button type="button" class="akB" id="akB7" aria-expanded="false" aria-controls="akI7"><i class="ti ti-shield-star"></i><span><b>Yönetim merkezi</b><small>Sadece sana görünür</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI7" role="region" aria-labelledby="akB7">
     <div class="m adim">Personel aktivitesi</div>
     <div id="mkAkt" class="mkAkt"><div class="m">Yükleniyor…</div></div>
     <div class="m adim" style="margin-top:16px">Bakım modu</div>
@@ -901,9 +942,12 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div class="row"><select id="mkGor" style="margin:0"></select><button id="mkGorBtn" style="flex:0 0 auto;width:auto;padding:0 16px"><i class="ti ti-login"></i> Geç</button></div>
     <div class="m adim" style="margin-top:16px">Sezon ligi</div>
     <button id="mkSezon"><i class="ti ti-trophy"></i> Bu ayın gidişatını gör</button>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd yon">
-    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-users" style="color:#22a447"></i> Üye yönetimi</div>
+  <div class="cd ak yon">
+    <button type="button" class="akB" id="akB8" aria-expanded="false" aria-controls="akI8"><i class="ti ti-users"></i><span><b>Üye yönetimi</b><small>Üye ekle, düzenle, şifre sıfırla</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI8" role="region" aria-labelledby="akB8">
     <div class="m adim">Yeni üye ekle</div>
     <input id="uyEposta" type="email" placeholder="E-posta" autocomplete="off">
     <input id="uyAd" placeholder="İsim soyisim">
@@ -914,15 +958,23 @@ body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
     <div id="uySonuc"></div>
     <div class="m adim" style="margin-top:16px">Üyeler</div>
     <div id="kullanicilar"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd" id="bldKart">
-    <div style="font-weight:600;margin-bottom:6px"><i class="ti ti-bell" style="color:#22a447"></i> Bildirimler</div>
+  <div class="cd ak" id="bldKart">
+    <button type="button" class="akB" id="akB9" aria-expanded="false" aria-controls="akI9"><i class="ti ti-bell"></i><span><b>Bildirimler</b><small>Telefon bildirimleri</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI9" role="region" aria-labelledby="akB9">
     <div class="m" id="bldDurum" style="margin-bottom:10px">Kontrol ediliyor…</div>
     <button id="bldAyarBtn"><i class="ti ti-bell-ringing"></i> Bildirimleri aç</button>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
-  <div class="cd">
-    <div style="font-weight:600;margin-bottom:10px"><i class="ti ti-palette" style="color:#22a447"></i> Tema</div>
+  <div class="cd ak">
+    <button type="button" class="akB" id="akB10" aria-expanded="false" aria-controls="akI10"><i class="ti ti-palette"></i><span><b>Tema</b><small>Karanlık veya açık görünüm</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="akI10" role="region" aria-labelledby="akB10">
     <div class="g2"><button class="tm" data-tema="koyu"><i class="ti ti-moon"></i> Karanlık</button><button class="tm" data-tema="acik"><i class="ti ti-sun"></i> Açık</button></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
   </div>
   <button id="cikisBtn" class="br">Çıkış yap</button>
   <div class="imz" id="imz"><canvas id="imzCv"></canvas><div class="imzK" id="imzK"></div><div class="imzA" id="imzA">Tunahan Alperen Kacar</div><div style="position:relative;font-size:10.5px;color:#4f5852;margin-top:6px">Yapay zekâ mimarı · Metropol Panel</div></div>
@@ -2801,6 +2853,23 @@ c.save();c.translate(t.x,t.y);c.rotate(t.a);c.beginPath();for(let k=0;k<3;k++){c
 if(t.dolu){c.fillStyle='rgba(255,255,255,'+t.o*.7+')';c.fill()}else{c.strokeStyle='rgba(255,255,255,'+(t.o+.04)+')';c.lineWidth=1.2;c.stroke()}c.restore()}
 if(!az&&!document.hidden)requestAnimationFrame(ciz)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(ciz)});ciz()})();
+/* Ayarlar: açılır kategoriler */
+(() => {
+  const kok = document.querySelector('.ayk'), ak = [...kok.querySelectorAll('.ak')];
+  const ayarla = (k, ac) => { k.classList.toggle('acik', ac); k.querySelector('.akB').setAttribute('aria-expanded', ac || document.body.classList.contains('personel')); };
+  const gorunsun = k => { const y = k.getBoundingClientRect().top; if (y < 0 || y > innerHeight * .6) scrollTo(0, scrollY + y - 14); };
+  ak.forEach(k => {
+    k.querySelector('.akB').onclick = () => { const ac = !k.classList.contains('acik'); ak.forEach(d => ayarla(d, d === k && ac)); gorunsun(k); };
+    k.querySelector('.akK').onclick = () => { ayarla(k, false); gorunsun(k); k.querySelector('.akB').focus({ preventScroll: true }); };
+  });
+  /* Role göre gizlenen kartlar atlanır, renk sırası bozulmaz */
+  const boya = () => {
+    let i = 0;
+    [...kok.children].filter(e => e.matches('.ak,.akGir')).forEach(e => { if (getComputedStyle(e).display === 'none') return; const y = i++ % 2 === 0; e.classList.toggle('akY', y); e.classList.toggle('akW', !y); });
+    ak.forEach(k => ayarla(k, k.classList.contains('acik')));
+  };
+  new MutationObserver(boya).observe(document.body, { attributes: true, attributeFilter: ['class'] }); boya();
+})();
 </script>
 </body>
 </html>
