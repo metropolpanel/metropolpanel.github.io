@@ -641,6 +641,11 @@ body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}bod
 @keyframes imzB{50%{opacity:0}}
 body.acik .imz{background:#0b0f0c;border-radius:12px;border-top:0}
 /* Yayın PC donanım göstergeleri (21.12.2026) · yalnız yönetici */
+#pcdMes{margin-bottom:12px}#pcdMes:empty{display:none}
+.msaU{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px;font-weight:600}.msaU button{width:40px;height:40px;padding:0;flex:none}.msaU button:disabled{opacity:.3}
+#pcdMes .msK{margin:0}#pcdMes .msaN{font-size:12px;margin-top:8px;text-align:center}
+#msa{position:fixed;inset:0;z-index:956;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}#msa.acik{opacity:1;visibility:visible}#msa.acik .szK{transform:none}
+#msa .szS b:last-child{flex:none;font-size:15px;font-variant-numeric:tabular-nums}
 #pcdDon{margin-bottom:12px}#pcdDon:empty{display:none}
 .dnK{position:relative;border-radius:16px;padding:14px 12px 12px;background:radial-gradient(120% 90% at 50% 0%,rgba(34,164,71,.16),rgba(16,19,16,0) 70%),#0b0e0b;border:1px solid rgba(34,164,71,.35);overflow:hidden}
 .dnK:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -1023,8 +1028,10 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
 <button id="ogCik2"><i class="ti ti-arrow-back-up"></i> Personel gözünden çık</button>
 <div id="hosg"><div class="hgK"><div class="hgAv" id="hgAv"></div><div class="hgU" id="hgU"></div><div class="hgAd" id="hgAd"></div><div class="hgM">Merhabalar</div><div class="hgCz"><i></i></div></div></div>
+<div id="msa" role="dialog" aria-modal="true" aria-labelledby="msaB"><div class="szK"><button class="szX" id="msaX" aria-label="Kapat"><i class="ti ti-x"></i></button><div class="dyU"><i class="ti ti-clock"></i> Aylık toplam</div><div class="szB" id="msaB"></div><div class="szA" id="msaA"></div><div class="szL" id="msaL"></div><button class="bg" id="msaKapat">Kapat</button></div></div>
 <div id="pcd" onclick="if(event.target===this)pcKapa()"><div class="pcdK">
   <div class="pcdUst"><div id="pcdBas"></div><button class="pcdX" onclick="pcKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+  <div id="pcdMes"></div>
   <div id="pcdDon"></div>
   <div id="pcdYukle" style="display:none;border:1px solid rgba(34,164,71,.55);border-radius:14px;padding:14px;margin-bottom:12px;background:rgba(34,164,71,.07)">
     <div style="font-weight:700;font-size:16px"><i class="ti ti-cloud-download" style="color:#22a447"></i> Link ile yükle</div>
@@ -1240,9 +1247,9 @@ function pcCiz() {
 }
 // PC detay paneli (Oturumlar)
 let seciliPc = null, pcYenileZ = null;
-window.pcAc = id => { seciliPc = id; arsivEkrani(id === 'yayin'); uzakEkrani(id); if (typeof pSifirla === 'function') { pSifirla(); ['pcdLink', 'uIsim', 'uUnvan'].forEach(i => $(i).value = ''); $('pcdNot').textContent = ''; } $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
+window.pcAc = id => { seciliPc = id; mesaiAc(); arsivEkrani(id === 'yayin'); uzakEkrani(id); if (typeof pSifirla === 'function') { pSifirla(); ['pcdLink', 'uIsim', 'uUnvan'].forEach(i => $(i).value = ''); $('pcdNot').textContent = ''; } $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
   clearInterval(pcYenileZ); pcYenileZ = setInterval(() => seciliPc && acikMi(cihazlar[seciliPc]) && !document.hidden && komut('ekran', {}, seciliPc), 10000); };
-window.pcKapa = () => { seciliPc = null; clearInterval(arZ); clearInterval(uzZ); $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
+window.pcKapa = () => { seciliPc = null; clearInterval(arZ); clearInterval(uzZ); clearInterval(mesZ); $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
 // Yayın PC · Link ile yükle (21.12.2026): komut tur 'arsiv', veri {url, isim, unvan, not}. İndirme/klasörleme Yayın PC ajanında, o PC'de Claude ve montaj yok.
 let arZ = null, arSon = [];
 // 2027 ÇEKİMLER klasörleri. Yayın PC ajanı veri.arsiv_klasorler'e { klasorler: { "FİRMALAR": ["alt", …] } } yazarsa o kullanılır, yoksa bu liste (21.12.2026).
@@ -1849,7 +1856,7 @@ function baslat() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); msYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') { kullanimYukle(); msYukle(); } }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(sezonKontrol, 2500); setTimeout(zvKontrol, 900); if (sahip) { ckCiz(); setTimeout(ckHatirlat, 4000); }
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); setTimeout(zvKontrol, 900); if (sahip) { ckCiz(); setTimeout(ckHatirlat, 4000); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
@@ -2616,6 +2623,45 @@ function msCiz() {
     + (msVeri.length > 6 ? `<button type="button" style="width:100%;margin-top:8px" onclick="msTum=!msTum;msCiz()">${msTum ? 'Daralt' : `Tümünü göster (${msVeri.length})`}</button>` : '');
 }
 window.msSec = g => { msGeri = g; msTum = false; $('msBu').classList.toggle('on', !g); $('msGecen').classList.toggle('on', !!g); $('msIc').innerHTML = '<div class="m">Yükleniyor…</div>'; msYukle(); };
+
+// ===== PC açılış / kapanış (yalnız yönetici, 23.12.2026): pc_mesai tablosu, sunucuda her dakika PC sinyalinden dolar =====
+const MES_ILK = '2026-12-21';
+let mesGun = null, mesZ = null;
+const mesKay = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const mesSure = sn => sure(Math.floor(sn / 60));
+function mesaiAc() {
+  clearInterval(mesZ); mesGun = null; $('pcdMes').innerHTML = ''; if (rol !== 'yonetici' || olarakGor) return;
+  mesaiCiz(); mesZ = setInterval(() => !document.hidden && !mesGun && mesaiCiz(), 30000);
+}
+window.mesaiGun = n => { const b = gunAnahtar(new Date()), g = mesKay(mesGun || b, n); if (g > b || g < MES_ILK) return; mesGun = g === b ? null : g; mesaiCiz(); };
+async function mesaiCiz() {
+  const id = seciliPc, bugun = gunAnahtar(new Date()), g = mesGun || bugun; if (!id) return;
+  const { data: m, error } = await sb.from('pc_mesai').select('*').eq('cihaz', id).eq('gun', g).maybeSingle();
+  if (seciliPc !== id || (mesGun || gunAnahtar(new Date())) !== g) return;
+  const sa = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+  const gunAd = g === bugun ? 'Bugün' : g === mesKay(bugun, -1) ? 'Dün' : new Date(g + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+  const acik = m && g === bugun && acikMi(cihazlar[id]), gece = m && sa(m.acilis) === '00:00', sabah = m && g !== bugun && sa(m.kapanis) >= '23:57';
+  const ic = error ? '<div class="m" style="text-align:center;padding:10px 0">Saatler yüklenemedi</div>'
+    : !m ? `<div class="m" style="text-align:center;padding:10px 0">${g === bugun ? 'Bugün henüz açılmadı' : 'Bu gün açılmadı'}</div>`
+    : `<div class="msK"><div><span class="m">Açılış</span><b>${gece ? 'Açıktı' : sa(m.acilis)}</b></div><div><span class="m">Kapanış</span><b>${acik ? 'Hâlâ açık' : sabah ? 'Kapanmadı' : sa(m.kapanis)}</b></div></div>${m.uzaktan ? '<div class="m msaN">Panelden uzaktan açıldı</div>' : ''}`;
+  $('pcdMes').innerHTML = `<div class="msaU"><button onclick="mesaiGun(-1)" aria-label="Önceki gün" ${g <= MES_ILK ? 'disabled' : ''}><i class="ti ti-chevron-left"></i></button><span>${gunAd}</span><button onclick="mesaiGun(1)" aria-label="Sonraki gün" ${g === bugun ? 'disabled' : ''}><i class="ti ti-chevron-right"></i></button></div>${ic}`;
+}
+// Ay bitince girişte bir kez: geçen ayın toplamları
+let msaAy = null;
+async function mesaiAyKontrol() {
+  if (rol !== 'yonetici' || olarakGor || !benimId || document.body.classList.contains('hesapgec')) return;
+  const [y, a] = gunAnahtar(new Date()).split('-').map(Number), ay = new Date(Date.UTC(y, a - 2, 1)).toISOString().slice(0, 10);
+  const g = await sb.from('mesai_gorulme').select('ay').eq('uid', benimId).eq('ay', ay).maybeSingle(); if (g.error || g.data) return;
+  const { data: L } = await sb.rpc('mesai_aylik', { p_ay: ay }); if (!L || !L.length) return;
+  $('msaB').textContent = sznAyAd(ay).replace(/^./, c => c.toLocaleUpperCase('tr'));
+  $('msaA').textContent = 'Bilgisayarların açık kaldığı toplam süre' + (L[0].ilk_gun > ay ? ` (kayıt ${new Date(L[0].ilk_gun + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} tarihinde başladı)` : '');
+  $('msaL').innerHTML = L.map(x => `<div class="szS"><div class="szT"><b>${esc(x.ad)}</b><span>${x.gun_sayisi} gün açıldı</span></div><b>${mesSure(x.saniye)}</b></div>`).join('');
+  let bos = 0; const ac = () => { bos = $('acilis') || document.querySelector('#szn.acik,#hosg.acik,#duy.acik,#bld.acik,#ckH.acik,#pcd.acik') ? 0 : bos + 1; if (bos < 2) return setTimeout(ac, 600); msaAy = ay; $('msa').classList.add('acik'); }; ac();
+}
+async function msaKapa() { $('msa').classList.remove('acik'); if (!msaAy) return; const ay = msaAy; msaAy = null; try { await sb.from('mesai_gorulme').insert({ ay }); } catch {} }
+$('msaX').onclick = msaKapa; $('msaKapat').onclick = msaKapa;
+$('msa').onclick = e => { if (e.target.id === 'msa') msaKapa(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('msa').classList.contains('acik')) msaKapa(); });
 
 // ===== Sezon ligi: her ay başında geçen ayın ünvanları =====
 let sznAy = null, sznKaydet = false;
