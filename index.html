@@ -428,7 +428,7 @@ body.acik .rsP{background:#fff;color:#111;border-color:#dedede}
 .rsU b{color:#e5484d;display:block;font-size:13.5px;margin-bottom:6px}.rsU span{display:inline-block;margin:2px 10px 2px 0;cursor:pointer}
 .rsV{padding:9px 0;border-bottom:1px solid rgba(127,127,127,.18);font-size:13.5px}
 .rkAt th:last-child,.rkAt td:last-child{width:110px}
-.nk{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5c635e;margin-right:8px;vertical-align:1px}.nk.y{background:#22a447}
+.nk{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5c635e;margin-right:8px;vertical-align:1px}.nk.y{background:#22a447}.nk.g{background:#e5484d}.rkAt tr.gir td{color:#e5484d;font-weight:600}
 body.acik .rkAk div{background:#fff;border-color:#e3e6e3}body.acik .rkAcz{background:#e3e6e3}body.acik .rkAt th{border-color:#dde1dd}body.acik .rkAt td{border-color:#eceeec}body.acik .rkAyb span:first-child{color:#151515}
 @media (max-width:759px){.sc{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}}
 body:has(#p-akademi.on) .sc{padding-bottom:0!important}
@@ -1646,8 +1646,10 @@ function rsAzlar(list) {
 // Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
 async function reklamYonetimiCiz() {
   if (!document.getElementById('rTablo')) return;
-  const { data } = await sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis,oncelik').eq('aktif', true).order('oncelik', { ascending: false }).order('tur_no').order('id');
-  const list = data || [], temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
+  const [{ data }, { data: ta }] = await Promise.all([sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis,oncelik').eq('aktif', true).order('oncelik', { ascending: false }).order('tur_no').order('id'), sb.from('ayar').select('deger').eq('anahtar', 'reklam_tur').maybeSingle()]);
+  // Önceki turda hiç girmeyen reklam: döngüyü durdurmaz, listede en başta kırmızı durur
+  const turNo = Number(ta && ta.deger && ta.deger.tur) || 0, girmedi = a => !a.kullanildi && a.tur_no < turNo - 1;
+  const list = (data || []).slice().sort((a, b) => girmedi(b) - girmedi(a)), temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
   await rsYukle(); rsDepo = list;
   const rz = rsAzlar(list), azL = (rz.say || []).filter(x => rz.az.has(x.a.id)).sort((x, y) => x.n - y.n);
   $('rsUyari').innerHTML = azL.length ? `<div class="rsU"><b><i class="ti ti-alert-triangle"></i> Ay sonuna ${rz.kalan ? rz.kalan + ' gün' : 'son gün'} · az giren reklamlar (${azL.length})</b>${azL.map(x => `<span onclick="rsAc(${x.a.id})">${esc((x.a.firma || x.a.dosya || '').replace(/\.(mov|mp4|webm)$/i, ''))} · ${x.n}</span>`).join('')}</div>` : '';
@@ -1657,7 +1659,7 @@ async function reklamYonetimiCiz() {
   $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
   $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
-    return `<tr${y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${y ? ' y' : ''}"></span>${y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+    const gm = girmedi(a); return `<tr${gm ? ' class="gir"' : y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${gm ? ' g' : y ? ' y' : ''}"></span>${gm ? 'Girmedi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   if (rsAcik) { const a = list.find(x => x.id === rsAcik.a.id); if (a) { rsAcik.a = a; rsCiz(); } }
   reklamKayitCiz();
 }
