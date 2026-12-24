@@ -22,6 +22,11 @@ html,body{height:100%;overflow:hidden;background:#0b0f0d;color:#e6efe9}
 #alan{flex:1;min-height:0;position:relative;overflow:auto;background:#f1f2f7;-webkit-overflow-scrolling:touch}
 #boy{overflow:hidden}
 #cer{display:block;border:0;transform-origin:0 0;background:#f1f2f7}
+/* Dikey telefon: sayfanın yarısı ekranı doldurur, alttan yarılar arasında geçilir */
+#alt{flex:none;display:none;gap:6px;padding:7px 8px;border-top:1px solid var(--ciz)}
+#kok.dar #alt{display:flex}
+#alt button{flex:1;height:46px;border:1px solid var(--ciz);border-radius:12px;background:#121a16;color:#e6efe9;font-size:14px;font-weight:600;cursor:pointer}
+#alt .on{background:rgba(34,164,71,.16);border-color:rgba(34,164,71,.5);color:#7bd88f}
 @media (max-width:620px){#kok:not(.don) .yz{display:none}#kok:not(.don) #ust b{display:none}#kok:not(.don) #geri{margin-right:auto}}
 @media (min-width:1025px){#don{display:none!important}}
 </style>
@@ -38,30 +43,35 @@ html,body{height:100%;overflow:hidden;background:#0b0f0d;color:#e6efe9}
     <a href="https://eu.vnnox.com/#/login" target="_blank" rel="noopener noreferrer" aria-label="Yeni sekmede aç" title="Yeni sekmede aç"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
   </div>
   <div id="alan"><div id="boy"><iframe id="cer" src="https://eu.vnnox.com/#/login" title="VNNOX" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe></div></div>
+  <div id="alt"><button data-b="sol">Sol taraf</button><button data-b="sag">Sağ taraf</button><button data-b="tum">Tümü</button></div>
 </div>
 <script>
 // VNNOX sayfası en az 1024 px genişlik ister. Sayfayı o genişlikte açıp ekrana göre ölçekliyoruz.
 const el = i => document.getElementById(i), EN_AZ = 1024;
 const oku = (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-let buyut = Math.min(3, Math.max(.4, +oku('ledBuyut', 1) || 1)), don = oku('ledDon', '0') === '1';
+let buyut = Math.min(3, Math.max(.4, +oku('ledBuyut', 1) || 1)), don = oku('ledDon', '0') === '1', bolum = oku('ledBolum', 'sag');
+const YARIM = 540;   // dikey telefonda bir bakışta görünen sayfa genişliği
 function ciz() {
   const eg = innerWidth, ey = innerHeight, dik = ey > eg && eg <= 1024, d = don && dik, k = el('kok');
-  k.classList.toggle('don', d);
+  const dar = dik && !d && eg <= 620, yari = dar && bolum !== 'tum'; k.classList.toggle('don', d); k.classList.toggle('dar', dar);
   k.style.width = d ? ey + 'px' : ''; k.style.height = d ? eg + 'px' : '';
   k.style.transform = d ? `translateX(${eg}px) rotate(90deg)` : '';
   el('don').classList.toggle('on', d); el('don').setAttribute('aria-pressed', d); el('don').style.display = dik ? '' : 'none';
   const a = el('alan'), g = a.offsetWidth, y = a.offsetHeight;
-  const temel = Math.max(EN_AZ, eg > 1024 ? 1366 : EN_AZ, eg > 1024 ? g : 0, Math.round(g * 560 / Math.max(y, 1)));   // sığdırılmış sayfa genişliği; yüksekliği de en az 560 px olsun
+  const temel = yari ? YARIM : Math.max(EN_AZ, eg > 1024 ? 1366 : EN_AZ, eg > 1024 ? g : 0, Math.round(g * 560 / Math.max(y, 1)));   // sığdırılmış sayfa genişliği; yüksekliği de en az 560 px olsun
   const w = Math.max(EN_AZ, Math.round(temel / buyut)), o = g / temel * buyut;  // küçültünce daha çok yer görünür, büyütünce kaydırılır
   const h = Math.round(y / o), c = el('cer'), b = el('boy');
   c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.transform = `scale(${o})`;
   b.style.width = Math.floor(w * o) + 'px'; b.style.height = Math.floor(h * o) + 'px';
   a.style.overflowX = w * o > g + 1 ? 'auto' : 'hidden'; a.style.overflowY = h * o > y + 1 ? 'auto' : 'hidden';
+  if (yari) a.scrollLeft = bolum === 'sol' ? 0 : a.scrollWidth;
+  document.querySelectorAll('#alt button').forEach(x => { const s = x.dataset.b === bolum; x.classList.toggle('on', s); x.setAttribute('aria-pressed', s); });
   el('oran').textContent = Math.abs(buyut - 1) < .01 ? 'Sığdı' : '%' + Math.round(buyut * 100); el('oran').classList.toggle('on', Math.abs(buyut - 1) < .01);
 }
 const ayarla = b => { buyut = Math.min(3, Math.max(.4, b)); yaz('ledBuyut', buyut); ciz(); };
 el('eksi').onclick = () => ayarla(buyut / 1.15); el('arti').onclick = () => ayarla(buyut * 1.15); el('oran').onclick = () => ayarla(1);
 el('don').onclick = () => { don = !don; yaz('ledDon', don ? 1 : 0); ciz(); };
+document.querySelectorAll('#alt button').forEach(x => x.onclick = () => { bolum = x.dataset.b; yaz('ledBolum', bolum); buyut = 1; yaz('ledBuyut', 1); ciz(); });
 addEventListener('resize', ciz); addEventListener('orientationchange', () => setTimeout(ciz, 250)); ciz();
 </script>
 </body>
