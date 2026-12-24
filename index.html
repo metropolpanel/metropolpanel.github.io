@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="ikon192.png">
 <title>Metropol Panel</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="guncelleme.css?v=46">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{max-width:100%}body{overflow-x:hidden}
@@ -872,11 +873,13 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   </div>
 </div>
 
+<div class="pg" id="p-guncelleme"></div>
 <div class="pg" id="p-ayar">
   <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
   <div class="hd"><span class="rz"><i class="ti ti-settings"></i></span><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
   <div class="ayk">
   <button class="cd akGir" data-git="akademi"><i class="ti ti-school"></i><span><b>Metropol Akademi</b><small>Eğitim ve gelişim platformu</small></span><i class="ti ti-chevron-right"></i></button>
+  <button class="cd akGir yon" data-git="guncelleme"><i class="ti ti-cloud-download"></i><span><b>Güncelleme merkezi</b><small id="gnMenu">Sürümler, bilgisayarlar, yayınlama</small></span><i class="ti ti-chevron-right"></i></button>
   <div class="cd ak">
     <button type="button" class="akB" id="akB1" aria-expanded="false" aria-controls="akI1"><i class="ti ti-id-badge-2"></i><span><b>Profil</b><small>Fotoğraf, isim ve ünvan</small></span><i class="ti ti-chevron-down akO"></i></button>
     <div class="akI" id="akI1" role="region" aria-labelledby="akB1">
@@ -1134,10 +1137,10 @@ let cihazlar = {};
 function git(sayfa) {
   if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
-  const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
+  const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
   sayfa === 'canli' ? canliAc() : canliKapat();
-  suankiSekme = sayfa; if (typeof akt === 'function') akt('sekme', sayfa);
+  suankiSekme = sayfa; if (sayfa === 'guncelleme' && window.guncellemeAc) guncellemeAc(); if (typeof akt === 'function') akt('sekme', sayfa);
 }
 document.querySelectorAll('.nv').forEach(b => b.onclick = () => git(b.dataset.p));
 document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dataset.git));
@@ -1165,6 +1168,7 @@ async function rolBul(u) {
   if (patron) { const nb = document.querySelector('.nv[data-p="pc"]'); nb.innerHTML = '<i class="ti ti-camera"></i>Reels'; const h = document.querySelector('#p-pc .hd'); h.querySelector('.rz').innerHTML = '<i class="ti ti-camera"></i>'; h.querySelector('.t1').textContent = 'Reels çek'; h.querySelector('.t2').textContent = 'Telefonla hızlı Reels'; }
   benimEposta = u.email; $('benKim').textContent = `${u.email} · ${rol === 'yonetici' ? 'Yönetici' : 'Personel'}`;
   const sh = await sb.from('sahip').select('uid').eq('uid', u.id).maybeSingle(); sahip = !!sh.data; document.body.classList.toggle('sahip', sahip); const dyy = sahip || !!(await sb.from('duyuru_yetki').select('uid').eq('uid', u.id).maybeSingle()).data; duyurucu = dyy; document.body.classList.toggle('duyurucu', dyy);
+  if (window.guncellemeBaslat) guncellemeBaslat();
   profilYukle();
   baslat();
   try { yayinButonHazirla(); } catch (e) { console.warn('yayin butonlari', e); }
@@ -2749,7 +2753,7 @@ function duyGoster() { const x = duyKuyruk[0]; if (!x) { $('duy').classList.remo
   bekle(); }
 $('dyTamam').onclick = async () => { const x = duyKuyruk.shift(); $('duy').classList.remove('acik'); if (x) await sb.from('duyuru_okundu').insert({ duyuru_id: x.id }); setTimeout(duyGoster, 350); };
 const sure = dk => dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60} dk`;
-const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar' };
+const sekmeAd = { canli: 'Canlı', oturum: 'Oturum', ana: 'İşler', pc: 'PC', reklam: 'Reklam', kapak: 'Kapak', akademi: 'Akademi', ayar: 'Ayarlar', guncelleme: 'Güncelleme' };
 async function merkezYukle() {
   if (!sahip) return;
   const [pr, pe, yo, ak, pa] = await Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.from('personel').select('uid,cihaz'), sb.from('yonetici').select('uid'),
@@ -2829,7 +2833,7 @@ $('ogCik').onclick = kendiHesabimaDon;
 // Hızlı arama
 const norm = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 const isaret = (t, q) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-const sayfalar = [['ana','İşler','ti-layout-dashboard'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad'],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1]];
+const sayfalar = [['ana','İşler','ti-layout-dashboard'],['oturum','PC oturumları','ti-devices',1],['canli','Canlı yayın','ti-broadcast',1],['reklam','Reklam','ti-ad'],['kapak','Kapak paneli','ti-photo',1],['akademi','Metropol Akademi','ti-school'],['pc','PC ve dosyalar','ti-device-desktop'],['video','Videolar','ti-video',1],['haber','Site haberleri','ti-world',1],['guncelleme','Güncelleme merkezi','ti-cloud-download',1]];
 let araZ = null;
 window.araGit = (sy, odak) => { $('ara').value = ''; $('araSonuc').innerHTML = ''; git(sy); };
 function ara() {
@@ -2983,5 +2987,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAni
   new MutationObserver(boya).observe(document.body, { attributes: true, attributeFilter: ['class'] }); boya();
 })();
 </script>
+<script src="guncelleme.js?v=46"></script>
 </body>
 </html>
