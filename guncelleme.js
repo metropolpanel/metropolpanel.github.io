@@ -1,4 +1,4 @@
-// METROPOL PANEL – merkezi güncelleme (v46, 24.12.2026) – Sistem yöneticisi: Höşmerim
+// METROPOL PANEL – merkezi güncelleme (v47.2, 24.12.2026) – Sistem yöneticisi: Höşmerim
 // Personel: yönetici zorunlu bir güncelleme yayınladıysa kapatılamayan pencere; kurulum bilgisayardaki servis tarafından yapılır.
 // Yönetici: Ayarlar › Güncelleme merkezi. Yetki denetimi sunucudadır (guncelleme_* işlevleri); bu dosyada anahtar ya da gizli bilgi yoktur.
 (() => {
@@ -43,6 +43,7 @@
   function ac(tip, d) { kur(); const yeni = !P; P = { tip, d, basildi: 0, gordu: suren(d), bitti: '', cihaz: d?.cihaz || null }; ciz(); el('gnc').classList.add('acik'); document.body.classList.add('gncAcik'); arkaKilit(true); if (yeni) el('gnKart').focus({ preventScroll: true }); }
   function kapat() { if (!P) return; clearInterval(P.oyna); P = null; el('gnc').classList.remove('acik'); document.body.classList.remove('gncAcik'); arkaKilit(false); planla(suren(sonraki) ? 5000 : 1500); }
 
+  const kilitli = v => { const m = /^v(\d+)(?:\.(\d+))?$/.exec(v || ''); return !!m && +m[1] * 1000 + +(m[2] || 0) >= 47002; };   // Claude kilidi v47.2 ile geldi; daha eski kurulu bilgisayarda bu söz yazılmaz
   function ciz() {
     const { d, tip } = P, h = d.hedef || {}, geri = h.tur === 'geri_donus', bek = !!P.basildi && !suren(d) && !P.bitti, hata = d.durum === 'hata' && !P.basildi, git = suren(d) || bek, kapali = !d.acik && !git && !P.bitti;
     const yaz = (id, t) => { if (el(id).textContent !== t) el(id).textContent = t; }, gizle = (id, g) => { el(id).hidden = g; };
@@ -60,7 +61,7 @@
     if (!kutu.hidden) { kutu.classList.toggle('sari', P.telefon || !hata && !P.uyari); const [b, s] = P.telefon ? TELYAZI : P.uyari ? ['İstek gönderilemedi', P.uyari] : hata ? ['Güncelleme tamamlanamadı', `${d.hata || 'Bilinmeyen hata.'} Yöneticine bildirildi.`] : ['Bilgisayarın kapalı görünüyor', 'Güncelleme bilgisayar açıkken kurulur. Açıldığında düğme burada çıkar.']; if (kutu.children[0].textContent !== b) kutu.children[0].textContent = b; if (kutu.children[1].textContent !== s) kutu.children[1].textContent = s; }
     const b = el('gnBtn'), b2 = kapali ? (P.acildi ? '' : 'ac') : hata ? 'yeniden' : 'kur', yazi = { ac: 'Bilgisayarı aç', yeniden: 'Yeniden dene', kur: geri ? 'İndir ve bu sürüme dön' : 'Güncellemeyi indir ve kur' }[b2] || 'Bilgisayar açılıyor…';
     b.hidden = git || !!P.bitti; b.disabled = !b2; b.dataset.ne = b2; { const t = TELEFON && !!b2 && b2 !== 'ac'; b.style.opacity = t ? '.5' : ''; b.setAttribute('aria-disabled', t); } if (b.textContent !== yazi) b.textContent = yazi;
-    yaz('gnAcik', git ? (tip === 'zorunlu' ? 'Bu pencere kurulum bitince kendiliğinden kapanır. Sayfayı kapatsan da kurulum sürer.' : 'Pencereyi kapatsan da kurulum arka planda sürer.') : 'Devam eden montaj varsa bitmesi beklenir. Ayarlarına, projelerine ve videolarına dokunulmaz.');
+    yaz('gnAcik', git ? (tip === 'zorunlu' ? 'Bu pencere kurulum bitince kendiliğinden kapanır. Sayfayı kapatsan da kurulum sürer.' : 'Pencereyi kapatsan da kurulum arka planda sürer.') : (tip === 'zorunlu' || tip === 'onizleme') && !hata && !d.claude_acik && kilitli(d.surum) ? 'Kurulana kadar bilgisayarındaki Claude yeni işe başlamaz. Devam eden montaj varsa bitmesi beklenir.' : 'Devam eden montaj varsa bitmesi beklenir. Ayarlarına, projelerine ve videolarına dokunulmaz.');
     const x = el('gnCik'), xy = P.bitti ? '' : tip === 'zorunlu' ? (document.body.classList.contains('hesapgec') ? 'Kendi hesabıma dön' : 'Çıkış yap') : tip === 'istege' && git ? 'Arka planda sürsün' : 'Pencereyi kapat'; x.hidden = !xy; if (x.textContent !== xy) x.textContent = xy;
   }
   async function cikis() { if (!P) return; if (P.tip !== 'zorunlu') return kapat(); if (document.body.classList.contains('hesapgec') && typeof kendiHesabimaDon === 'function') return kendiHesabimaDon(); el('cikisBtn')?.click(); }
@@ -131,19 +132,25 @@
   const dl = l => `<dl class="gnDl">${l.filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
   const btn = (is, v, yazi, sinif = '') => `<button type="button" data-is="${is}" data-v="${e(v)}"${sinif ? ` class="${sinif}"` : ''}>${yazi}</button>`;
 
+  // Claude kilidi (v47.2): zorunlu güncelleme beklerken o bilgisayardaki Claude yeni işe başlamaz. 'kuruluyor' | 'kilitli' | 'acildi' (sahip elle açtı) | ''   (servis.js › claudeKilidi ile aynı kurallar)
+  const claudeKilidi = c => { const g = c.g, h = c.hedef; if (!canliG(g) || !(+g.servis >= 2)) return ''; if (['kuruyor', 'geri_donuyor'].includes(g.durum)) return 'kuruluyor';
+    if (!h?.zorunlu || h.surum === g.surum || h.tur !== 'geri_donus' && +h.sira < +g.sira || g.durum === 'hata' && g.hedef === h.surum) return ''; if (g.claude_ac === h.surum && +g.claude_ac_yayin === +h.yayin) return 'acildi'; return g.claude_kilit && Date.now() - Date.parse(g.claude_kilit) < 90000 ? 'kilitli' : ''; };
+  const CKYAZI = { kuruluyor: ['ti-lock', 'Kurulum bitene kadar Claude beklemede'], kilitli: ['ti-lock', 'Claude, güncelleme kurulana kadar yeni işe başlamaz'], acildi: ['ti-lock-open', 'Claude kilidini açtın, güncelleme hâlâ bekliyor'] };
   function pcCiz(c) {
     const g = c.g, d = g?.donanim || {}, [r, t] = durumu(c), ac = canliG(g) || (c.ajan_son && Date.now() - Date.parse(c.ajan_son) < 90000), gun = ['indiriyor', 'kuruyor', 'is_bekliyor', 'geri_donuyor', 'paketliyor'].includes(g?.durum), k = 'pc-' + c.cihaz, son = [g?.son_gorulme, c.ajan_son].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
     const aj = Object.entries(g?.ajanlar || {}).map(([a, v]) => `${e(a)} ${e(v)}`).join('<br>'), disk = (d.diskler || []).map(x => `${e(x.harf)} ${x.bos} GB boş / ${x.toplam} GB`).join('<br>'), coz = d.cozucu ? ['h264', 'hevc10'].filter(x => d.cozucu[x]).map(x => ({ h264: 'H.264', hevc10: 'HEVC 10 bit' }[x])).join(', ') : '';
-    const dg = [];
+    const dg = [], ck = claudeKilidi(c);
     if (E.sahip) {
       if (g && c.hedef && c.hedef.surum !== g.surum && !gun) dg.push(btn('kur', c.cihaz, g.durum === 'hata' ? '<i class="ti ti-refresh"></i> Yeniden dene' : `<i class="ti ti-download"></i> ${e(c.hedef.surum)} kur`, 'bg'));
       if (g && !gun) dg.push(btn('denetle', c.cihaz, '<i class="ti ti-stethoscope"></i> Denetle'));
+      if (ck && ck !== 'kuruluyor') dg.push(btn(ck === 'kilitli' ? 'claudeac' : 'claudekapa', c.cihaz, ck === 'kilitli' ? '<i class="ti ti-lock-open"></i> Claude kilidini aç' : '<i class="ti ti-lock"></i> Claude kilidini geri koy'));
       if (!g) dg.push(btn('bagla', c.cihaz, '<i class="ti ti-plug-connected"></i> Bu bilgisayarı bağla'));
     }
     return `<div class="cd"><div class="gnSr"><span class="dt${ac ? ' on' : ''}" title="${ac ? 'Açık' : 'Kapalı'}"></span><b>${e(c.pc)}</b><span class="m">${e(c.kisi || (g?.test ? 'Ana bilgisayar' : ''))}</span><span class="gnR ${r}">${t}</span></div>
       <div class="gnSr" style="margin-top:8px"><span class="gnSv">${e(g?.surum || (g ? 'v45 öncesi' : '–'))}</span>${c.hedef && g && c.hedef.surum !== g.surum ? `<i class="ti ti-arrow-right" style="color:#7bd88f"></i><span class="gnSv">${e(c.hedef.surum)}</span>` : ''}${g?.test ? '<span class="gnR">Test bilgisayarı</span>' : ''}<span class="m" style="text-align:right">${ac ? 'açık' : son ? `son bağlantı ${ne(son)}` : 'hiç bağlanmadı'}</span></div>
       ${gun ? `<div class="gnMi">${g.durum === 'paketliyor' ? '' : `<div class="gnC"><span>İndirme</span><b>%${g.durum === 'indiriyor' ? g.indirme : 100}</b></div><div class="gnB"><i style="width:${g.durum === 'indiriyor' ? g.indirme : 100}%"></i></div>`}<div class="gnC"><span>${g.durum === 'paketliyor' ? 'Paket' : 'Kurulum'}</span><b>%${g.kurulum}</b></div><div class="gnB"><i style="width:${g.kurulum}%"></i></div><div class="m">${e(g.asama)}</div></div>` : g?.asama ? `<div class="m" style="margin-top:8px">${e(g.asama)}…</div>` : ''}
       ${g?.hata ? `<div class="gnHt">${e(g.hata)}</div>` : ''}${(d.uyari || []).length ? `<div class="gnHt sari">${d.uyari.map(e).join('<br>')}</div>` : ''}
+      ${ck ? `<div class="m" style="margin-top:8px"><i class="ti ${CKYAZI[ck][0]}"></i> ${CKYAZI[ck][1]}</div>` : ''}
       ${dg.length ? `<div class="gnBt">${dg.join('')}</div>` : ''}
       <details class="gnDt" data-k="${k}"${acikD.has(k) ? ' open' : ''}><summary><i class="ti ti-chevron-right"></i> Ayrıntılar</summary>${dl([['Son bağlantı', son ? ne(son) : 'hiç bağlanmadı'], ['Son güncelleme', g ? ne(g.son_guncelleme) : ''], ['İşlemci', d.islemci && `${e(d.islemci)}${d.cekirdek ? ` · ${d.cekirdek} iş parçacığı` : ''}`], ['Bellek', d.ram_gb && `${d.ram_gb} GB`], ['Ekran kartı', d.ekran_karti && `${e(d.ekran_karti)}${d.vram_gb ? ` · ${d.vram_gb} GB` : ''}`], ['Disk', disk], ['Video kodlama', d.kodlayici && (d.kodlayici === 'libx264' ? 'İşlemci (libx264)' : e(d.kodlayici))], ['Hızlı çözme', coz], ['Hız sınıfı', e(d.sinif)], ['Panel ajanı', c.ajan_surum && `sürüm ${e(c.ajan_surum)}`], ['Servis', g?.servis && `sürüm ${e(g.servis)}`], ['Claude ajanları', aj], ['Elle değişen', g?.bozuk ? `${g.bozuk} dosya` : '']])}
         ${E.sahip && g ? `<div class="gnBt">${btn('test', c.cihaz, g.test ? 'Test bilgisayarı olmasın' : 'Test bilgisayarı yap')}${g.test && c.hedef && c.hedef.surum !== g.surum ? btn('pencere', c.cihaz, 'Personel penceresiyle kur') : ''}</div>` : ''}</details></div>`;
@@ -200,7 +207,7 @@
       govde: `<div class="m">Bu adımdan sonra sürüm personel bilgisayarlarına gider.</div>
         ${sec('gnK', 'hepsi', 'Bütün bilgisayarlar', yok.length ? `Servisi henüz kurulmamış olanlar bağlanınca alır: ${yok.join(', ')}` : '', true)}${sec('gnK', 'secili', 'Sadece seçtiklerim', '')}
         <div data-l hidden style="padding-left:14px">${L.map(c => sec('gnC', c.cihaz, c.pc, `${c.kisi || ''} ${c.g.surum || ''}`.trim(), false, 'checkbox')).join('') || '<div class="gnBos" style="margin-top:8px">Servisi kurulu başka bilgisayar yok.</div>'}</div>
-        <div style="height:10px"></div><div class="m"><b>Zorunlu güncelleme.</b> Personel kurmadan paneli kullanamaz.</div>
+        <div style="height:10px"></div><div class="m"><b>Zorunlu güncelleme.</b> Personel kurmadan paneli ve montaj klasöründeki Claude'u kullanamaz. Süren iş yarıda kalmaz.</div>
         <div style="height:10px"></div>${sec('gnO', '1', 'Bilgisayar boştayken kendiliğinden kurulsun', '10 dakika montaj yapılmadıysa sormadan kurar', false, 'checkbox')}
         <div class="gnOy"><label for="gnOyI">Onay için sürüm adını yaz: <b>${e(v)}</b></label><input id="gnOyI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${e(v)}"></div>`,
       hazir: k => { const s = k.querySelector('[name=gnK]:checked').value === 'secili'; k.querySelector('[data-l]').hidden = !s; return k.querySelector('#gnOyI').value.trim() === v && (!s || k.querySelectorAll('[name=gnC]:checked').length > 0); },
@@ -210,6 +217,7 @@
     const c = E.cihazlar.find(x => x.cihaz === v), s = E.surumler.find(x => x.surum === v), y = E.yayinlar.find(x => String(x.id) === v), pcAd = c?.pc || v;
     if (is === 'kur' && TELEFON) return pencere({ baslik: TELYAZI[0], govde: `<div class="m">${TELYAZI[1]}</div>`, kapatYazi: 'Tamam' });
     if (is === 'kur' || is === 'denetle') { b.disabled = true; try { await rpc('guncelleme_iste', { p_islem: is, p_cihaz: v }); bildir(is === 'kur' ? `${pcAd}: kurulum başlıyor` : `${pcAd} denetleniyor`); } catch (h) { bildir(h.message); } return ekran(); }
+    if (is === 'claudeac' || is === 'claudekapa') { b.disabled = true; try { await rpc('guncelleme_claude_ac', { p_cihaz: v, p_acik: is === 'claudeac' }); bildir(is === 'claudeac' ? `${pcAd}: Claude kilidi açılıyor` : `${pcAd}: Claude yeniden kilitleniyor`); } catch (h) { bildir(h.message); } return ekran(); }
     if (is === 'pencere') { try { ac('test', await rpc('guncelleme_durumum', { p_cihaz: v })); planla(2000); } catch (h) { bildir(h.message); } return; }
     if (is === 'onizle') { const t = E.surumler.find(x => x.asama !== 'geri_cekildi') || {}; return ac('onizleme', { cihaz: 'ornek', ad: 'Örnek PC', servis: true, acik: true, durum: 'bekliyor', surum: yayindaki() && yayindaki() !== t.surum ? yayindaki() : 'v45', gerekli: true, zorunlu: true, indirme: 0, kurulum: 0, hedef: { surum: t.surum && t.surum !== 'v45' ? t.surum : 'v46', notlar: t.notlar || '- Daha hızlı montaj\n- Küçük düzeltmelerde sadece değişen yer yenilenir', boyut: t.boyut || 300000, tur: 'kararli' } }); }
     if (is === 'yayinla') return yayinPenceresi(v);
