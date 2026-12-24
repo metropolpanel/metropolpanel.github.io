@@ -1146,7 +1146,7 @@ async function oturum() {
   const { data } = await sb.auth.getSession();
   $('giris').style.display = data.session ? 'none' : 'block';
   $('uyg').style.display = data.session ? 'block' : 'none';
-  if (data.session) rolBul(data.session.user);
+  if (data.session) { if (!yeniGiris) zvKontrol(data.session.user.id); rolBul(data.session.user); }
 }
 let rol = null, benimCihaz = 'ofis', benimId = null, sahip = false, duyurucu = false, suankiSekme = 'canli', olarakGor = null;
 async function rolBul(u) {
@@ -1154,12 +1154,13 @@ async function rolBul(u) {
   const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle();
   if (y.data) rol = 'yonetici';
   else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { rol = 'personel'; benimCihaz = p.data.cihaz; } }
-  if (!rol) { $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
+  if (!rol) { if (zvAcik && zvKapatF) zvKapatF(); $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
   if (yeniGiris && rol !== girisTuru) {
     await sb.auth.signOut(); rol = null; $('uyg').style.display = 'none'; $('giris').style.display = 'block';
     $('girisHata').textContent = girisTuru === 'yonetici' ? 'Bu hesap yönetici değil. Personel girişini kullan.' : 'Bu hesap yönetici hesabı. Yönetici girişini kullan.';
     return;
   }
+  zvKontrol(u.id);
   document.body.classList.toggle('personel', rol === 'personel');
   const patron = (u.email || '').toLowerCase() === 'arifzor@metropoltv.com.tr'; document.body.classList.toggle('patron', patron);
   if (patron) { const nb = document.querySelector('.nv[data-p="pc"]'); nb.innerHTML = '<i class="ti ti-camera"></i>Reels'; const h = document.querySelector('#p-pc .hd'); h.querySelector('.rz').innerHTML = '<i class="ti ti-camera"></i>'; h.querySelector('.t1').textContent = 'Reels çek'; h.querySelector('.t2').textContent = 'Telefonla hızlı Reels'; }
@@ -1912,39 +1913,60 @@ function ckHatirlat(n = 0) {
   if ($('acilis') || document.querySelector('[role=dialog].acik,#hosg.acik,#duy.acik,#bld.acik,#kirp.acik')) { if (n < 400) setTimeout(() => ckHatirlat(n + 1), 1500); return; }
   $('ckH').classList.add('acik');
 }
-// Zorunlu video (panel yapay zekası bilgilendiriyor) — kaldırmak için ZV.aktif = false
-const ZV = { aktif: false, id: 'panel_test_raporu_20261220' };
-function zvKontrol() {
-  if (!ZV.aktif || olarakGor || !benimId) return;
-  const k = 'zv_' + ZV.id + '_' + benimId;
-  try { if (localStorage.getItem(k) === '1') return; } catch {}
-  const v = $('zvVid'), kutu = $('zv'); let enUzak = 0, izlenen = 0, son = 0, bitti = false, bas = 0;
-  kutu.classList.add('acik'); document.body.style.overflow = 'hidden';
+// Zorunlu video (24.12.2026): video sonuna kadar izlenmeden panel açılmaz. Kaldırmak için ZV.aktif = false
+// Kalınan saniye hem cihazda hem hesapta (user_metadata.zv) durur: yarıda çıkan, başka cihazdan girse bile 2 sn geriden sürdürür.
+const ZV = { aktif: true, id: 'v47_2_yenilikler', kaynak: 'tanitim/v47_2.mp4?v=1', geri: 2 };
+let zvAcik = false, zvKapatF = null;
+const zvKey = (u, x) => `zv_${ZV.id}_${u}${x || ''}`, zvAl = k => { try { return localStorage.getItem(k); } catch { return null; } }, zvYaz = (k, d) => { try { localStorage.setItem(k, d); } catch {} };
+function zvGerek(u) { return ZV.aktif && !!u && !olarakGor && !document.body.classList.contains('hesapgec') && zvAl(zvKey(u)) !== '1'; }
+// Video açıkken arkadaki her şey klavyeye ve dokunmaya kapalıdır (güncelleme penceresi hariç)
+function zvKilit(ac) { document.body.classList.toggle('zvAcik', ac); for (const c of document.body.children) if (!/^(zv|gnc|kilit|acilis)$/.test(c.id) && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) { if (ac) { if (!c.inert) { c.inert = true; c.dataset.zv = 1; } } else if (c.dataset.zv) { c.inert = false; delete c.dataset.zv; } } }
+function zvKontrol(kim) {
+  if (zvAcik || !zvGerek(kim)) return;
+  if (!$('zv')) { document.body.classList.add('zvAcik'); document.addEventListener('DOMContentLoaded', () => zvKontrol(kim), { once: true }); return; }
+  zvAcik = true; const k = zvKey(kim), kSn = zvKey(kim, '_sn'), v = $('zvVid'), kutu = $('zv');
+  let konum = Math.max(0, parseFloat(zvAl(kSn)) || 0), enUzak = 0, son = 0, bitti = false, bas = 0, hazir = false, basladi_ = false, sonYaz = 0, sonHesap = konum;
   const sure = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const uyar = m => { $('zvUyari').textContent = m; clearTimeout(uyar.t); uyar.t = setTimeout(() => $('zvUyari').textContent = '', 2600); };
-  const oynat = () => { v.play().then(() => { $('zvOynat').style.display = 'none'; }).catch(() => { v.muted = true; v.play().then(() => { $('zvOynat').style.display = 'none'; uyar('Ses kapalı başladı, sesi açmak için videoya dokun.'); }).catch(() => {}); }); };
+  const uyar = (m, kal) => { $('zvUyari').textContent = m; clearTimeout(uyar.t); if (!kal) uyar.t = setTimeout(() => $('zvUyari').textContent = '', 3000); };
+  const dugme = (yazi, ac = true) => { $('zvOynatY').textContent = yazi; $('zvOynat').style.display = ac ? '' : 'none'; };
+  const hesabaYaz = () => { if (bitti || konum - sonHesap < 1) return; sonHesap = konum; sb.auth.updateUser({ data: { zv: { id: ZV.id, sn: Math.floor(konum * 10) / 10, bitti: false } } }).catch(() => {}); };
+  const sakla = () => { zvYaz(kSn, konum.toFixed(1)); hesabaYaz(); };
+  const gizlendi = () => { if (!document.hidden || bitti) return; v.pause(); sakla(); };
+  const bekci = setInterval(() => { if (!bitti) { kutu.classList.add('acik'); zvKilit(true); } }, 1000);
+  const kapat = () => { bitti = true; clearInterval(bekci); zvAcik = false; kutu.classList.remove('acik'); zvKilit(false); document.removeEventListener('visibilitychange', gizlendi); removeEventListener('pagehide', sakla); v.pause(); v.removeAttribute('src'); v.load(); };
+  const basaAl = () => { const s = Math.min(Math.max(0, konum - ZV.geri), Math.max(0, (v.duration || 45) - 3)); enUzak = konum; son = s; v.currentTime = s; ciz(s); };
+  const ciz = t => { const d = v.duration || 45; $('zvBar').style.width = Math.min(100, 100 * t / d) + '%'; $('zvSure').textContent = `${sure(t)} / ${sure(d)}`; };
+  const oynat = () => { if (!hazir || v.error) { yukle(); return; } basladi_ = true; v.play().then(() => dugme('', false)).catch(() => { if (bitti || v.error) return; v.muted = true; v.play().then(() => { dugme('', false); uyar('Ses kapalı başladı, sesi açmak için videoya dokun.'); }).catch(() => dugme('Devam et')); }); };
+  const yukle = () => { hazir = false; dugme('Video yükleniyor…'); v.src = ZV.kaynak; v.load(); };
+  zvKapatF = kapat; kutu.classList.add('acik'); zvKilit(true); dugme('Hazırlanıyor…');
   $('zvOynat').onclick = e => { e.stopPropagation(); v.muted = false; oynat(); };
-  v.onclick = () => { if (v.muted) { v.muted = false; return; } if (v.paused) oynat(); else { v.pause(); } };
-  v.onpause = () => { if (!bitti) { $('zvOynat').style.display = ''; $('zvOynatY').textContent = 'Devam et'; } };
+  v.onclick = () => { if (v.muted) { v.muted = false; return; } if (v.paused) oynat(); else v.pause(); };
+  v.onloadedmetadata = () => { hazir = true; konum = Math.min(konum, v.duration); basaAl(); dugme(konum > 0 ? 'Kaldığın yerden devam et' : 'İzlemeye başla'); };
+  v.onerror = () => { if (bitti || !v.getAttribute('src')) return; hazir = false; dugme('Video açılamadı · Tekrar dene'); uyar('İnternet bağlantını kontrol et.', true); };
+  v.onplaying = () => uyar('', true);
+  v.onpause = () => { if (bitti || v.ended || !basladi_) return; sakla(); dugme('Devam et'); };
   v.ontimeupdate = () => {
-    const t = v.currentTime, d = v.duration || 60;
-    if (t > son && t - son < 1.5) izlenen += t - son;
-    son = t; enUzak = Math.max(enUzak, Math.min(t, izlenen + 1));
-    $('zvBar').style.width = (100 * t / d) + '%'; $('zvSure').textContent = `${sure(t)} / ${sure(d)}`;
+    if (bitti || !hazir || v.seeking) return; const t = v.currentTime;
+    if (t > enUzak + 1.5) { v.currentTime = enUzak; return; }   // ileri atlama sayılmaz
+    son = t; enUzak = Math.max(enUzak, t); ciz(t);
+    if (t > konum) { konum = t; if (Math.abs(t - sonYaz) >= .5) { sonYaz = t; zvYaz(kSn, konum.toFixed(1)); } if (konum - sonHesap >= 10) hesabaYaz(); }
   };
-  v.onseeking = () => { if (v.currentTime > enUzak + .5) { v.currentTime = enUzak; son = enUzak; uyar('İleri sarılamaz, video sonuna kadar izlenmeli.'); } };
+  v.onseeking = () => { if (hazir && v.currentTime > enUzak + .5) { v.currentTime = Math.min(son, enUzak); uyar('İleri sarılamaz, video sonuna kadar izlenmeli.'); } };
   v.onratechange = () => { if (v.playbackRate !== 1) v.playbackRate = 1; };
   v.onended = () => {
-    if (izlenen < (v.duration || 60) - 3) { v.currentTime = enUzak; return; }
-    bitti = true; const g = $('zvGec'); g.disabled = false; g.classList.add('hazir'); g.textContent = 'Anladım, panele geç';
+    if (bitti) return; if (enUzak < v.duration - 1.5) { v.currentTime = enUzak; dugme('Devam et'); return; }
+    zvYaz(k, '1'); sb.auth.updateUser({ data: { zv: { id: ZV.id, sn: Math.round(v.duration), bitti: true } } }).catch(() => {});
+    akt('zorunlu_video', 'izledi'); kapat();
   };
-  $('zvGec').onclick = () => {
-    if (!bitti) return;
-    try { localStorage.setItem(k, '1'); } catch {}
-    akt('zorunlu_video', 'izledi'); kutu.classList.remove('acik'); document.body.style.overflow = ''; v.pause();
-  };
-  kutu.onclick = e => { if (bitti || e.target.closest('.zvKutu')) return; bas++; uyar(bas > 2 ? `Geçiş yok 🙂 Video bitince buton açılacak (${sure(Math.max(0, (v.duration || 60) - izlenen))} kaldı).` : 'Video bitmeden panele geçilemez.'); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !bitti) v.pause(); });
+  kutu.onclick = e => { if (bitti || e.target.closest('.zvKutu,.zvCik')) return; bas++; uyar(bas > 2 ? `Video bitince panel kendiliğinden açılacak (${sure(Math.max(0, (v.duration || 45) - konum))} kaldı).` : 'Video bitmeden panel açılmaz.'); };
+  $('zvCik').onclick = async () => { sakla(); $('cikisBtn').click(); };
+  document.addEventListener('visibilitychange', gizlendi); addEventListener('pagehide', sakla);
+  // Hesaptaki kayıt: başka cihazda bitirdiyse panel açılır, yarıda bıraktıysa oradan sürer. Yanıt gelmezse cihazdaki kayıtla devam edilir.
+  Promise.race([sb.auth.getUser(), new Promise(r => setTimeout(r, 5000))]).then(r => {
+    const z = r && r.data && r.data.user && r.data.user.id === kim && (r.data.user.user_metadata || {}).zv;
+    if (z && z.id === ZV.id) { if (z.bitti) { zvYaz(k, '1'); kapat(); return; } konum = Math.max(konum, +z.sn || 0); sonHesap = +z.sn || 0; }
+    yukle();
+  }).catch(yukle);
   akt('zorunlu_video', 'acildi');
 }
 let basladi = false;
@@ -1975,7 +1997,7 @@ function baslat() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); msYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') { kullanimYukle(); msYukle(); } }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); setTimeout(zvKontrol, 900); ckBaslat(); if (sahip) setTimeout(ckHatirlat, 4000);
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); ckBaslat(); if (sahip) setTimeout(ckHatirlat, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
@@ -3047,28 +3069,30 @@ oturum();
 @keyframes zvNab{50%{opacity:.25}}
 #zv .zvZor{margin-left:auto;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;color:#e5484d}
 #zv h3{margin:0;width:100%;max-width:420px;font:700 19px/1.3 Inter,system-ui,sans-serif;color:#f2f4f5}
-#zv .zvKutu{position:relative;width:100%;max-width:420px;flex:0 1 auto;max-height:62vh;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;border:1px solid #1f262b}
+#zv .zvKutu{position:relative;width:100%;max-width:min(420px,calc(62vh*9/16));flex:0 1 auto;max-height:62vh;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;border:1px solid #1f262b}
 #zv video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 #zv .zvOynat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.55);border:0;color:#fff;font:600 15px/1.3 Inter,system-ui,sans-serif;cursor:pointer}
 #zv .zvOynat b{width:74px;height:74px;border-radius:50%;background:#2fb24c;display:flex;align-items:center;justify-content:center;font-size:30px}
 #zv .zvCubuk{width:100%;max-width:420px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
 #zv .zvCubuk div{height:100%;width:0;background:#2fb24c;transition:width .25s linear}
 #zv .zvAlt{width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;font:500 13px/1.3 Inter,system-ui,sans-serif;color:#8a949b}
-#zv .zvGec{width:100%;max-width:420px;padding:14px;border-radius:12px;border:0;font:700 15px/1 Inter,system-ui,sans-serif;background:#1a2024;color:#5c666d;cursor:not-allowed}
-#zv .zvGec.hazir{background:#2fb24c;color:#06100a;cursor:pointer}
+#zv .zvNot{margin:0;width:100%;max-width:420px;font:500 13px/1.45 Inter,system-ui,sans-serif;color:#b6bfc4;text-align:center}
+#zv .zvCik{width:auto;padding:8px 14px;border:0;background:none;font:500 13px/1 Inter,system-ui,sans-serif;color:#8a949b;text-decoration:underline;cursor:pointer}
+body.zvAcik{overflow:hidden}body.zvAcik #uyg{visibility:hidden}
 #zv .zvUyari{min-height:18px;font:600 13px/1.3 Inter,system-ui,sans-serif;color:#e0a526;text-align:center}
 </style>
 <div id="zv" role="dialog" aria-modal="true" aria-labelledby="zvB">
   <div class="zvUst"><span class="zvRozet"><i></i>PANEL YAPAY ZEKASI BİLGİLENDİRİYOR</span><span class="zvZor">ZORUNLU</span></div>
-  <h3 id="zvB">Panel test raporu · Lütfen sonuna kadar izle</h3>
+  <h3 id="zvB">v47.2 ile gelen yenilikler</h3>
   <div class="zvKutu">
-    <video id="zvVid" playsinline webkit-playsinline preload="metadata"></video>
+    <video id="zvVid" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate"></video>
     <button class="zvOynat" id="zvOynat"><b>▶</b><span id="zvOynatY">İzlemeye başla</span></button>
   </div>
   <div class="zvCubuk"><div id="zvBar"></div></div>
-  <div class="zvAlt"><span id="zvSure">0:00 / 1:00</span><span>İleri sarılamaz</span></div>
+  <div class="zvAlt"><span id="zvSure">0:00 / 0:45</span><span>İleri sarılamaz</span></div>
   <div class="zvUyari" id="zvUyari"></div>
-  <button class="zvGec" id="zvGec" disabled>Video bitmeden panele geçilemez</button>
+  <p class="zvNot">Panel, video bitince kendiliğinden açılır. Yarıda çıkarsan kaldığın yerden devam edersin.</p>
+  <button class="zvCik" id="zvCik" type="button">Çıkış yap</button>
 </div>
 <div id="tepeIsik"></div><canvas id="ucgen"></canvas>
 <script>
