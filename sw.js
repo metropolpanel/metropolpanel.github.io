@@ -1,4 +1,4 @@
-﻿const K = 'metropol-v201';
+﻿const K = 'metropol-v203';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json', 'guncelleme.js?v=46', 'guncelleme.css?v=46']))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { const a = await caches.keys(); await Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
