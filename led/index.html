@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>LED Ekran · Metropol</title>
+<link rel="icon" href="../ikon192.png">
+<style>
+:root{--g:#22a447;--ciz:#1d2a22;--dim:#8a938d}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+html,body{height:100%;overflow:hidden;background:#0b0f0d;color:#e6efe9}
+/* #kok ekranın tamamı; "Yatay" açılınca 90 derece döner */
+#kok{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;transform-origin:0 0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#ust{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--ciz)}
+#ust b{font-size:14px;margin:0 auto 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ust button,#ust a{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;padding:0 11px;border:1px solid var(--ciz);border-radius:11px;background:#121a16;color:#e6efe9;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+#ust svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ust .on{background:rgba(34,164,71,.16);border-color:rgba(34,164,71,.5);color:#7bd88f}
+#oran{min-width:56px!important;font-variant-numeric:tabular-nums}
+#alan{flex:1;min-height:0;position:relative;overflow:auto;background:#f1f2f7;-webkit-overflow-scrolling:touch}
+#boy{overflow:hidden}
+#cer{display:block;border:0;transform-origin:0 0;background:#f1f2f7}
+@media (max-width:620px){#kok:not(.don) .yz{display:none}#kok:not(.don) #ust b{display:none}#kok:not(.don) #geri{margin-right:auto}}
+@media (min-width:1025px){#don{display:none!important}}
+</style>
+</head>
+<body>
+<div id="kok">
+  <div id="ust">
+    <a id="geri" href="../" aria-label="Panele dön"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="yz">Panel</span></a>
+    <b>LED Ekran</b>
+    <button id="eksi" aria-label="Küçült"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="oran" aria-label="Ekrana sığdır" title="Ekrana sığdır">Sığdır</button>
+    <button id="arti" aria-label="Büyüt"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="don" aria-label="Yatay görünüm" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/></svg><span>Yatay</span></button>
+    <a href="https://eu.vnnox.com/#/login" target="_blank" rel="noopener noreferrer" aria-label="Yeni sekmede aç" title="Yeni sekmede aç"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  </div>
+  <div id="alan"><div id="boy"><iframe id="cer" src="https://eu.vnnox.com/#/login" title="VNNOX" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe></div></div>
+</div>
+<script>
+// VNNOX sayfası en az 1024 px genişlik ister. Sayfayı o genişlikte açıp ekrana göre ölçekliyoruz.
+const el = i => document.getElementById(i), EN_AZ = 1024;
+const oku = (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let buyut = Math.min(3, Math.max(.4, +oku('ledBuyut', 1) || 1)), don = oku('ledDon', '0') === '1';
+function ciz() {
+  const eg = innerWidth, ey = innerHeight, dik = ey > eg && eg <= 1024, d = don && dik, k = el('kok');
+  k.classList.toggle('don', d);
+  k.style.width = d ? ey + 'px' : ''; k.style.height = d ? eg + 'px' : '';
+  k.style.transform = d ? `translateX(${eg}px) rotate(90deg)` : '';
+  el('don').classList.toggle('on', d); el('don').setAttribute('aria-pressed', d); el('don').style.display = dik ? '' : 'none';
+  const a = el('alan'), g = a.offsetWidth, y = a.offsetHeight;
+  const temel = Math.max(EN_AZ, eg > 1024 ? 1366 : EN_AZ, eg > 1024 ? g : 0, Math.round(g * 560 / Math.max(y, 1)));   // sığdırılmış sayfa genişliği; yüksekliği de en az 560 px olsun
+  const w = Math.max(EN_AZ, Math.round(temel / buyut)), o = g / temel * buyut;  // küçültünce daha çok yer görünür, büyütünce kaydırılır
+  const h = Math.round(y / o), c = el('cer'), b = el('boy');
+  c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.transform = `scale(${o})`;
+  b.style.width = Math.floor(w * o) + 'px'; b.style.height = Math.floor(h * o) + 'px';
+  a.style.overflowX = w * o > g + 1 ? 'auto' : 'hidden'; a.style.overflowY = h * o > y + 1 ? 'auto' : 'hidden';
+  el('oran').textContent = Math.abs(buyut - 1) < .01 ? 'Sığdı' : '%' + Math.round(buyut * 100); el('oran').classList.toggle('on', Math.abs(buyut - 1) < .01);
+}
+const ayarla = b => { buyut = Math.min(3, Math.max(.4, b)); yaz('ledBuyut', buyut); ciz(); };
+el('eksi').onclick = () => ayarla(buyut / 1.15); el('arti').onclick = () => ayarla(buyut * 1.15); el('oran').onclick = () => ayarla(1);
+el('don').onclick = () => { don = !don; yaz('ledDon', don ? 1 : 0); ciz(); };
+addEventListener('resize', ciz); addEventListener('orientationchange', () => setTimeout(ciz, 250)); ciz();
+</script>
+</body>
+</html>
