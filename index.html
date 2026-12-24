@@ -1917,7 +1917,9 @@ function ckHatirlat(n = 0) {
 // Kalınan saniye hem cihazda hem hesapta (user_metadata.zv) durur: yarıda çıkan, başka cihazdan girse bile 2 sn geriden sürdürür.
 const ZV = { aktif: true, id: 'v47_2_yenilikler', kaynak: 'tanitim/v47_2.mp4?v=1', geri: 2 };
 let zvAcik = false, zvKapatF = null;
-const zvKey = (u, x) => `zv_${ZV.id}_${u}${x || ''}`, zvAl = k => { try { return localStorage.getItem(k); } catch { return null; } }, zvYaz = (k, d) => { try { localStorage.setItem(k, d); } catch {} };
+// Tek seferlik tekrar: yalnız bu hesapta cihazdaki eski "izlendi" kaydı sayılmaz; bir kez bitirince hesap kaydıyla her cihazda kapanır
+const ZV_TEKRAR = { '9440aad2': '_t1' };
+const zvKey = (u, x) => `zv_${ZV.id}_${u}${ZV_TEKRAR[String(u).slice(0, 8)] || ''}${x || ''}`, zvAl = k => { try { return localStorage.getItem(k); } catch { return null; } }, zvYaz = (k, d) => { try { localStorage.setItem(k, d); } catch {} };
 function zvGerek(u) { return ZV.aktif && !!u && !olarakGor && !document.body.classList.contains('hesapgec') && zvAl(zvKey(u)) !== '1'; }
 // Video açıkken arkadaki her şey klavyeye ve dokunmaya kapalıdır (güncelleme penceresi hariç)
 function zvKilit(ac) { document.body.classList.toggle('zvAcik', ac); for (const c of document.body.children) if (!/^(zv|gnc|kilit|acilis)$/.test(c.id) && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) { if (ac) { if (!c.inert) { c.inert = true; c.dataset.zv = 1; } } else if (c.dataset.zv) { c.inert = false; delete c.dataset.zv; } } }
