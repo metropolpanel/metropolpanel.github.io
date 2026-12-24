@@ -12,6 +12,9 @@
   const notHtml = n => { let h = '', l = []; const bos = () => { if (l.length) h += `<ul>${l.map(x => `<li>${e(x)}</li>`).join('')}</ul>`; l = []; };
     for (const s of String(n || '').split('\n').map(x => x.trim()).filter(Boolean)) { const m = /^[-•*]\s*(.+)/.exec(s); if (m) l.push(m[1]); else { bos(); h += `<p>${e(s)}</p>`; } } bos(); return h; };
   const bildir = m => { const x = document.createElement('div'); x.className = 'onzT'; x.textContent = m; document.body.appendChild(x); requestAnimationFrame(() => x.classList.add('g')); setTimeout(() => { x.classList.remove('g'); setTimeout(() => x.remove(), 400); }, 2600); };
+  // Kurulum sadece bilgisayardan başlatılır (Höşmerim, 24.12.2026); telefon ve tablette düğme uyarı verir
+  const TELEFON = !!navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const TELYAZI = ['Güncelleme bilgisayardan yapılır', 'Güncellemeyi bilgisayardan yapabilirsiniz. Bilgisayarınızda paneli açıp güncelleme düğmesine basın.'];
   const suren = d => ['indiriyor', 'is_bekliyor', 'kuruyor', 'geri_donuyor'].includes(d?.durum);
 
   // ================= 1) güncelleme penceresi =================
@@ -53,16 +56,16 @@
     if (git) { const i = d.durum === 'indiriyor' ? d.indirme : bek ? 0 : 100, k = d.durum === 'kuruyor' || d.durum === 'geri_donuyor' ? d.kurulum : 0;
       for (const [y, c, v, don] of [['gnIy', 'gnIc', i, bek], ['gnKy', 'gnKc', k, d.durum === 'geri_donuyor']]) { yaz(y, `%${v || 0}`); el(c).classList.toggle('gnDn', !!don); el(c).firstElementChild.style.width = (v || 0) + '%'; el(c).setAttribute('aria-valuenow', v || 0); }
       yaz('gnAs', bek ? (d.acik ? 'Bilgisayarına haber verildi, başlıyor' : 'Bilgisayar bağlanınca başlayacak') : !d.acik ? 'Bilgisayarla bağlantı koptu; açılınca kaldığı yerden sürer' : d.asama || (d.durum === 'indiriyor' ? 'İndiriliyor' : 'Kuruluyor')); }
-    const kutu = el('gnHata'); kutu.hidden = !(hata || kapali || P.uyari) || git || !!P.bitti;
-    if (!kutu.hidden) { kutu.classList.toggle('sari', !hata && !P.uyari); const [b, s] = P.uyari ? ['İstek gönderilemedi', P.uyari] : hata ? ['Güncelleme tamamlanamadı', `${d.hata || 'Bilinmeyen hata.'} Yöneticine bildirildi.`] : ['Bilgisayarın kapalı görünüyor', 'Güncelleme bilgisayar açıkken kurulur. Açıldığında düğme burada çıkar.']; if (kutu.children[0].textContent !== b) kutu.children[0].textContent = b; if (kutu.children[1].textContent !== s) kutu.children[1].textContent = s; }
+    const kutu = el('gnHata'); kutu.hidden = !(hata || kapali || P.uyari || P.telefon) || git || !!P.bitti;
+    if (!kutu.hidden) { kutu.classList.toggle('sari', P.telefon || !hata && !P.uyari); const [b, s] = P.telefon ? TELYAZI : P.uyari ? ['İstek gönderilemedi', P.uyari] : hata ? ['Güncelleme tamamlanamadı', `${d.hata || 'Bilinmeyen hata.'} Yöneticine bildirildi.`] : ['Bilgisayarın kapalı görünüyor', 'Güncelleme bilgisayar açıkken kurulur. Açıldığında düğme burada çıkar.']; if (kutu.children[0].textContent !== b) kutu.children[0].textContent = b; if (kutu.children[1].textContent !== s) kutu.children[1].textContent = s; }
     const b = el('gnBtn'), b2 = kapali ? (P.acildi ? '' : 'ac') : hata ? 'yeniden' : 'kur', yazi = { ac: 'Bilgisayarı aç', yeniden: 'Yeniden dene', kur: geri ? 'İndir ve bu sürüme dön' : 'Güncellemeyi indir ve kur' }[b2] || 'Bilgisayar açılıyor…';
-    b.hidden = git || !!P.bitti; b.disabled = !b2; b.dataset.ne = b2; if (b.textContent !== yazi) b.textContent = yazi;
+    b.hidden = git || !!P.bitti; b.disabled = !b2; b.dataset.ne = b2; { const t = TELEFON && !!b2 && b2 !== 'ac'; b.style.opacity = t ? '.5' : ''; b.setAttribute('aria-disabled', t); } if (b.textContent !== yazi) b.textContent = yazi;
     yaz('gnAcik', git ? (tip === 'zorunlu' ? 'Bu pencere kurulum bitince kendiliğinden kapanır. Sayfayı kapatsan da kurulum sürer.' : 'Pencereyi kapatsan da kurulum arka planda sürer.') : 'Devam eden montaj varsa bitmesi beklenir. Ayarlarına, projelerine ve videolarına dokunulmaz.');
     const x = el('gnCik'), xy = P.bitti ? '' : tip === 'zorunlu' ? (document.body.classList.contains('hesapgec') ? 'Kendi hesabıma dön' : 'Çıkış yap') : tip === 'istege' && git ? 'Arka planda sürsün' : 'Pencereyi kapat'; x.hidden = !xy; if (x.textContent !== xy) x.textContent = xy;
   }
   async function cikis() { if (!P) return; if (P.tip !== 'zorunlu') return kapat(); if (document.body.classList.contains('hesapgec') && typeof kendiHesabimaDon === 'function') return kendiHesabimaDon(); el('cikisBtn')?.click(); }
   async function dugme() {
-    if (!P) return; if (P.tip === 'onizleme') return oynat(); const b = el('gnBtn'); P.uyari = '';
+    if (!P) return; const b = el('gnBtn'); if (TELEFON && b.dataset.ne !== 'ac') { P.telefon = true; return ciz(); } if (P.tip === 'onizleme') return oynat(); P.uyari = '';
     if (b.dataset.ne === 'ac') { P.acildi = true; ciz(); const { error } = await sb.from('komut').insert({ tur: 'ac', veri: {}, cihaz: P.d.cihaz }); if (error && P) { P.acildi = false; P.uyari = 'Bilgisayarı açma komutu gitmedi. Bilgisayarı elle açabilirsin.'; ciz(); } return; }
     P.basildi = Date.now(); P.gordu = true; ciz();
     try { await rpc('guncelleme_iste', P.tip === 'test' ? { p_islem: 'kur', p_cihaz: P.d.cihaz } : { p_islem: 'kur' }); planla(900); } catch (h) { if (P) { P.basildi = 0; P.uyari = h.message; ciz(); } }
@@ -117,7 +120,7 @@
   function iskelet() {
     const s = el('p-guncelleme'); if (s.childElementCount > 1) return;
     s.innerHTML = `<button class="geri" type="button" id="gnGeri"><i class="ti ti-arrow-left"></i> Ayarlar</button><div class="hd"><span class="rz"><i class="ti ti-cloud-download"></i></span><div><p class="t1">Güncelleme merkezi</p><p class="t2" id="gnAltB">Yükleniyor…</p></div></div>
-      <div id="gnOzet"></div><div class="gnBs">Bilgisayarlar</div><div id="gnPc"></div><div class="gnBs">Sürümler</div><div id="gnSurum"></div><div id="gnYayin"></div>
+      <div id="gnOzet"></div><div class="gnBs">Bilgisayarlar</div><div id="gnPc"></div><div class="gnBs">Güncel sürüm</div><div id="gnSurum"></div><div id="gnYayin"></div>
       <div class="gnBs">Kayıtlar <button type="button" id="gnKf" aria-pressed="false">Sadece sorunlar</button></div><div class="cd" id="gnKayit"></div>`;
     el('gnGeri').onclick = () => git('ayar');
     el('gnKf').onclick = () => { kayitTur = kayitTur === 'hepsi' ? 'sorun' : 'hepsi'; el('gnKf').setAttribute('aria-pressed', kayitTur !== 'hepsi'); el('gnKf').textContent = kayitTur === 'hepsi' ? 'Sadece sorunlar' : 'Hepsini göster'; cizE(); };
@@ -142,7 +145,7 @@
       ${gun ? `<div class="gnMi">${g.durum === 'paketliyor' ? '' : `<div class="gnC"><span>İndirme</span><b>%${g.durum === 'indiriyor' ? g.indirme : 100}</b></div><div class="gnB"><i style="width:${g.durum === 'indiriyor' ? g.indirme : 100}%"></i></div>`}<div class="gnC"><span>${g.durum === 'paketliyor' ? 'Paket' : 'Kurulum'}</span><b>%${g.kurulum}</b></div><div class="gnB"><i style="width:${g.kurulum}%"></i></div><div class="m">${e(g.asama)}</div></div>` : g?.asama ? `<div class="m" style="margin-top:8px">${e(g.asama)}…</div>` : ''}
       ${g?.hata ? `<div class="gnHt">${e(g.hata)}</div>` : ''}${(d.uyari || []).length ? `<div class="gnHt sari">${d.uyari.map(e).join('<br>')}</div>` : ''}
       ${dg.length ? `<div class="gnBt">${dg.join('')}</div>` : ''}
-      <details class="gnDt" data-k="${k}"${acikD.has(k) ? ' open' : ''}><summary><i class="ti ti-chevron-right"></i> Ayrıntılar</summary>${dl([['Son bağlantı', son ? ne(son) : 'hiç bağlanmadı'], ['Son güncelleme', g ? ne(g.son_guncelleme) : ''], ['Önceki sürüm', e(g?.onceki_surum)], ['İşlemci', d.islemci && `${e(d.islemci)}${d.cekirdek ? ` · ${d.cekirdek} iş parçacığı` : ''}`], ['Bellek', d.ram_gb && `${d.ram_gb} GB`], ['Ekran kartı', d.ekran_karti && `${e(d.ekran_karti)}${d.vram_gb ? ` · ${d.vram_gb} GB` : ''}`], ['Disk', disk], ['Video kodlama', d.kodlayici && (d.kodlayici === 'libx264' ? 'İşlemci (libx264)' : e(d.kodlayici))], ['Hızlı çözme', coz], ['Hız sınıfı', e(d.sinif)], ['Panel ajanı', c.ajan_surum && `sürüm ${e(c.ajan_surum)}`], ['Servis', g?.servis && `sürüm ${e(g.servis)}`], ['Claude ajanları', aj], ['Elle değişen', g?.bozuk ? `${g.bozuk} dosya` : '']])}
+      <details class="gnDt" data-k="${k}"${acikD.has(k) ? ' open' : ''}><summary><i class="ti ti-chevron-right"></i> Ayrıntılar</summary>${dl([['Son bağlantı', son ? ne(son) : 'hiç bağlanmadı'], ['Son güncelleme', g ? ne(g.son_guncelleme) : ''], ['İşlemci', d.islemci && `${e(d.islemci)}${d.cekirdek ? ` · ${d.cekirdek} iş parçacığı` : ''}`], ['Bellek', d.ram_gb && `${d.ram_gb} GB`], ['Ekran kartı', d.ekran_karti && `${e(d.ekran_karti)}${d.vram_gb ? ` · ${d.vram_gb} GB` : ''}`], ['Disk', disk], ['Video kodlama', d.kodlayici && (d.kodlayici === 'libx264' ? 'İşlemci (libx264)' : e(d.kodlayici))], ['Hızlı çözme', coz], ['Hız sınıfı', e(d.sinif)], ['Panel ajanı', c.ajan_surum && `sürüm ${e(c.ajan_surum)}`], ['Servis', g?.servis && `sürüm ${e(g.servis)}`], ['Claude ajanları', aj], ['Elle değişen', g?.bozuk ? `${g.bozuk} dosya` : '']])}
         ${E.sahip && g ? `<div class="gnBt">${btn('test', c.cihaz, g.test ? 'Test bilgisayarı olmasın' : 'Test bilgisayarı yap')}${g.test && c.hedef && c.hedef.surum !== g.surum ? btn('pencere', c.cihaz, 'Personel penceresiyle kur') : ''}</div>` : ''}</details></div>`;
   }
   function surumCiz(s) {
@@ -151,7 +154,7 @@
     if (E.sahip && s.asama !== 'geri_cekildi') {
       if (s.asama === 'test' && !ay.length && !sag) dg.push(btn('testyay', s.surum, '<i class="ti ti-flask"></i> Testte dene'));
       if (s.asama === 'test') dg.push(`<button type="button" data-is="yayinla" data-v="${e(s.surum)}" class="bg"${sag ? '' : ' disabled title="Önce test bilgisayarında kurulup doğrulanmalı"'}><i class="ti ti-send"></i> Personele yayınla</button>`);
-      else dg.push(btn(s.surum === y || (s.sira > (siraOf(y) || 0)) ? 'yayinla' : 'don', s.surum, s.surum === y ? '<i class="ti ti-send"></i> Yeniden yayınla' : s.sira > (siraOf(y) || 0) ? '<i class="ti ti-send"></i> Yayınla' : '<i class="ti ti-arrow-back-up"></i> Bu sürüme dön'));
+      else dg.push(btn('yayinla', s.surum, `<i class="ti ti-send"></i> ${s.surum === y ? 'Yeniden yayınla' : 'Yayınla'}`));
       dg.push(btn('not', s.surum, '<i class="ti ti-pencil"></i> Notu düzenle'));
     }
     return `<div class="cd"><div class="gnSr"><span class="gnSv">${e(s.surum)}</span><span class="gnR ${r}">${t}</span><span class="m" style="text-align:right">${ne(s.hazirlama)} · ${boyut(s.boyut)} · ${s.dosya_sayisi} dosya</span></div>${s.notlar ? `<div class="gnNo">${notHtml(s.notlar)}</div>` : ''}${dg.length ? `<div class="gnBt">${dg.join('')}</div>` : ''}</div>`;
@@ -164,8 +167,8 @@
     koy('gnAltB', y ? `Personelde yayındaki sürüm: ${e(y)}` : 'Henüz yayınlanmış sürüm yok');
     koy('gnOzet', `<div class="cd">${dl([['Yayındaki sürüm', y ? `<b>${e(y)}</b>` : 'henüz yok'], ['Kurulu olan', `${kurulu.length} bilgisayarda servis var, ${gun.length} tanesi yayındaki sürümde`], ['Test', testS ? `<b>${e(testS.surum)}</b> ${sag ? 'test bilgisayarında kurulu ve sağlıklı, yayına hazır' : 'test bekliyor'}` : 'bekleyen test sürümü yok'], ['Sorunlu', sorun.length ? `<span style="color:#f09595">${sorun.map(c => e(c.pc)).join(', ')}</span>` : 'yok']])}
       ${E.sahip ? `<div class="gnBt">${hazir ? btn('hazirla', '', '<i class="ti ti-package"></i> Yeni sürüm hazırla') : ''}${btn('onizle', '', '<i class="ti ti-eye"></i> Personel penceresini önizle')}</div>` : '<div class="m" style="margin-top:10px">Yayınlama ve geri alma sistem sahibindedir.</div>'}</div>`);
-    const sr = c => c.g?.test ? 0 : c.g ? 1 : c.ajan_son ? 2 : 3; koy('gnPc', [...E.cihazlar].sort((a, b) => sr(a) - sr(b)).map(pcCiz).join('')); koy('gnSurum', E.surumler.map(surumCiz).join('') || '<div class="cd gnBos">Henüz hazırlanmış sürüm yok.</div>');
-    const ay = E.yayinlar.filter(x => x.durum === 'yayinda'); koy('gnYayin', ay.length ? `<div class="gnBs">Süren yayınlar</div>${ay.map(yayinCiz).join('')}` : '');
+    const sr = c => c.g?.test ? 0 : c.g ? 1 : c.ajan_son ? 2 : 3; koy('gnPc', [...E.cihazlar].sort((a, b) => sr(a) - sr(b)).map(pcCiz).join('')); koy('gnSurum', E.surumler.slice(0, 1).map(surumCiz).join('') || '<div class="cd gnBos">Henüz hazırlanmış sürüm yok.</div>');
+    const sy = E.yayinlar.filter(x => x.durum === 'yayinda'), ay = sy.filter(x => x.surum === sy.find(z => (z.tur === 'test') === (x.tur === 'test')).surum); koy('gnYayin', ay.length ? `<div class="gnBs">Süren yayınlar</div>${ay.map(yayinCiz).join('')}` : '');
     const kl = E.kayitlar.filter(k => kayitTur === 'hepsi' || ['hata', 'geri', 'kod_hatasi'].includes(k.tur)).slice(0, 60);
     koy('gnKayit', kl.map(k => `<div class="gnLg ${k.tur}"><i class="ti ti-${{ basari: 'circle-check', hata: 'alert-circle', geri: 'arrow-back-up', kod_hatasi: 'key-off' }[k.tur] || 'info-circle'}"></i><div>${e(k.metin)}<div class="m">${[k.cihaz && (E.cihazlar.find(c => c.cihaz === k.cihaz)?.pc || k.cihaz), k.surum, ne(k.zaman)].filter(Boolean).map(e).join(' · ')}</div></div></div>`).join('') || `<div class="gnBos">${kayitTur === 'hepsi' ? 'Henüz kayıt yok.' : 'Sorun kaydı yok.'}</div>`);
   }
@@ -191,28 +194,28 @@
     k.classList.add('acik'); bak(); (k.querySelector('textarea,input:not([type=radio]):not([type=checkbox])') || k.querySelector('button')).focus({ preventScroll: true }); return { k, kapa };
   }
   const sec = (ad, v, bas, alt, isaretli, tip = 'radio') => `<label class="gnSec"><input type="${tip}" name="${ad}" value="${e(v)}"${isaretli ? ' checked' : ''}><span>${e(bas)}${alt ? `<small>${e(alt)}</small>` : ''}</span></label>`;
-  function yayinPenceresi(v, tur) {
-    const don = tur === 'geri_donus', L = E.cihazlar.filter(c => c.g && !c.g.test), yok = E.cihazlar.filter(c => !c.g).map(c => c.pc);
-    pencere({ baslik: don ? `${v} sürümüne dön` : `${v} sürümünü yayınla`, dugme: don ? 'Bu sürüme dön' : 'Personele yayınla', bittiMesaj: don ? 'Geri dönüş yayınlandı' : `${v} yayınlandı`,
-      govde: `<div class="m">${don ? 'Seçtiğin bilgisayarlar bu sürüme geri döner.' : 'Bu adımdan sonra sürüm personel bilgisayarlarına gider.'}</div>
+  function yayinPenceresi(v) {
+    const L = E.cihazlar.filter(c => c.g && !c.g.test), yok = E.cihazlar.filter(c => !c.g).map(c => c.pc);
+    pencere({ baslik: `${v} sürümünü yayınla`, dugme: 'Personele yayınla', bittiMesaj: `${v} yayınlandı`,
+      govde: `<div class="m">Bu adımdan sonra sürüm personel bilgisayarlarına gider.</div>
         ${sec('gnK', 'hepsi', 'Bütün bilgisayarlar', yok.length ? `Servisi henüz kurulmamış olanlar bağlanınca alır: ${yok.join(', ')}` : '', true)}${sec('gnK', 'secili', 'Sadece seçtiklerim', '')}
         <div data-l hidden style="padding-left:14px">${L.map(c => sec('gnC', c.cihaz, c.pc, `${c.kisi || ''} ${c.g.surum || ''}`.trim(), false, 'checkbox')).join('') || '<div class="gnBos" style="margin-top:8px">Servisi kurulu başka bilgisayar yok.</div>'}</div>
-        <div style="height:10px"></div>${sec('gnZ', '1', 'Zorunlu', 'Personel kurmadan paneli kullanamaz', true)}${sec('gnZ', '0', 'İsteğe bağlı', 'Personel uygun olduğunda kurar', false)}
+        <div style="height:10px"></div><div class="m"><b>Zorunlu güncelleme.</b> Personel kurmadan paneli kullanamaz.</div>
         <div style="height:10px"></div>${sec('gnO', '1', 'Bilgisayar boştayken kendiliğinden kurulsun', '10 dakika montaj yapılmadıysa sormadan kurar', false, 'checkbox')}
         <div class="gnOy"><label for="gnOyI">Onay için sürüm adını yaz: <b>${e(v)}</b></label><input id="gnOyI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${e(v)}"></div>`,
       hazir: k => { const s = k.querySelector('[name=gnK]:checked').value === 'secili'; k.querySelector('[data-l]').hidden = !s; return k.querySelector('#gnOyI').value.trim() === v && (!s || k.querySelectorAll('[name=gnC]:checked').length > 0); },
-      yap: k => rpc('guncelleme_yayinla', { p_surum: v, p_tur: tur, p_hedef: k.querySelector('[name=gnK]:checked').value === 'secili' ? [...k.querySelectorAll('[name=gnC]:checked')].map(x => x.value) : null, p_zorunlu: k.querySelector('[name=gnZ]:checked').value === '1', p_kendiliginden: k.querySelector('[name=gnO]').checked, p_onay: k.querySelector('#gnOyI').value.trim() }) });
+      yap: k => rpc('guncelleme_yayinla', { p_surum: v, p_tur: 'kararli', p_hedef: k.querySelector('[name=gnK]:checked').value === 'secili' ? [...k.querySelectorAll('[name=gnC]:checked')].map(x => x.value) : null, p_zorunlu: true, p_kendiliginden: k.querySelector('[name=gnO]').checked, p_onay: k.querySelector('#gnOyI').value.trim() }) });
   }
   async function islem(is, v, b) {
     const c = E.cihazlar.find(x => x.cihaz === v), s = E.surumler.find(x => x.surum === v), y = E.yayinlar.find(x => String(x.id) === v), pcAd = c?.pc || v;
+    if (is === 'kur' && TELEFON) return pencere({ baslik: TELYAZI[0], govde: `<div class="m">${TELYAZI[1]}</div>`, kapatYazi: 'Tamam' });
     if (is === 'kur' || is === 'denetle') { b.disabled = true; try { await rpc('guncelleme_iste', { p_islem: is, p_cihaz: v }); bildir(is === 'kur' ? `${pcAd}: kurulum başlıyor` : `${pcAd} denetleniyor`); } catch (h) { bildir(h.message); } return ekran(); }
     if (is === 'pencere') { try { ac('test', await rpc('guncelleme_durumum', { p_cihaz: v })); planla(2000); } catch (h) { bildir(h.message); } return; }
     if (is === 'onizle') { const t = E.surumler.find(x => x.asama !== 'geri_cekildi') || {}; return ac('onizleme', { cihaz: 'ornek', ad: 'Örnek PC', servis: true, acik: true, durum: 'bekliyor', surum: yayindaki() && yayindaki() !== t.surum ? yayindaki() : 'v45', gerekli: true, zorunlu: true, indirme: 0, kurulum: 0, hedef: { surum: t.surum && t.surum !== 'v45' ? t.surum : 'v46', notlar: t.notlar || '- Daha hızlı montaj\n- Küçük düzeltmelerde sadece değişen yer yenilenir', boyut: t.boyut || 300000, tur: 'kararli' } }); }
-    if (is === 'yayinla') return yayinPenceresi(v, 'kararli');
-    if (is === 'don') return yayinPenceresi(v, 'geri_donus');
+    if (is === 'yayinla') return yayinPenceresi(v);
     if (is === 'testyay') return pencere({ baslik: `${v} testte denensin mi?`, govde: '<div class="m">Sadece test bilgisayarına gider. Personel bilgisayarlarına hiçbir şey gönderilmez.</div>', dugme: 'Teste gönder', bittiMesaj: `${v} test bilgisayarına gönderildi`, yap: () => rpc('guncelleme_yayinla', { p_surum: v, p_tur: 'test', p_zorunlu: false, p_kendiliginden: false }) });
     if (is === 'durdur') return pencere({ baslik: `${y.surum} yayını durdurulsun mu?`, govde: '<div class="m">Henüz kurmamış bilgisayarlara gitmez, açık pencereler kapanır. Kurmuş olanlarda bir şey değişmez.</div>', dugme: 'Yayını durdur', bittiMesaj: 'Yayın durduruldu', yap: () => rpc('guncelleme_durdur', { p_yayin: y.id, p_geri_cek: false }) });
-    if (is === 'cek') return pencere({ baslik: `${y.surum} geri çekilsin mi?`, govde: '<div class="m">Bu sürümün bütün yayınları kapanır ve sürüm bir daha yayınlanamaz. Kurmuş olan bilgisayarları eski haline döndürmek için ayrıca önceki sürümde “Bu sürüme dön”ü kullan.</div>', dugme: 'Sürümü geri çek', sinif: 'br', bittiMesaj: `${y.surum} geri çekildi`, yap: () => rpc('guncelleme_durdur', { p_yayin: y.id, p_geri_cek: true }) });
+    if (is === 'cek') return pencere({ baslik: `${y.surum} geri çekilsin mi?`, govde: '<div class="m">Bu sürümün bütün yayınları kapanır ve sürüm bir daha yayınlanamaz. Kurmuş olan bilgisayarlarda bir şey değişmez; düzeltmesi yeni sürümle gönderilir.</div>', dugme: 'Sürümü geri çek', sinif: 'br', bittiMesaj: `${y.surum} geri çekildi`, yap: () => rpc('guncelleme_durdur', { p_yayin: y.id, p_geri_cek: true }) });
     if (is === 'not') { const w = pencere({ baslik: `${v} güncelleme notu`, govde: '<div class="m">Personel bu notu güncelleme penceresinde görür. Her satır bir madde olsun, başına “-” koy.</div><textarea id="gnNt" maxlength="4000"></textarea>', dugme: 'Notu kaydet', bittiMesaj: 'Not kaydedildi', yap: k => rpc('guncelleme_not', { p_surum: v, p_not: k.querySelector('#gnNt').value.trim() }) }); w.k.querySelector('#gnNt').value = s?.notlar || ''; return; }
     if (is === 'test') return pencere({ baslik: c.g.test ? `${pcAd} test bilgisayarı olmasın mı?` : `${pcAd} test bilgisayarı olsun mu?`, govde: `<div class="m">${c.g.test ? 'Test sürümleri artık bu bilgisayara gitmez.' : 'Test sürümleri personelden önce bu bilgisayara da gider.'}</div>`, dugme: c.g.test ? 'Testten çıkar' : 'Test bilgisayarı yap', yap: () => rpc('guncelleme_test_pc', { p_cihaz: v, p_acik: !c.g.test }) });
     if (is === 'hazirla') { const t = E.cihazlar.find(x => x.g?.test); return pencere({ baslik: 'Yeni sürüm hazırla', govde: `<div class="m">Geliştirme klasöründeki hali ${e(t.pc)} paketler, imzalar ve depoya yükler. Personele gitmez; önce testte denenir.</div><textarea id="gnNt" maxlength="4000" placeholder="- Bu sürümde ne değişti?"></textarea><div class="gnOy"><label for="gnSa2">Sürüm adı (boş bırakırsan sıradaki ad verilir)</label><input id="gnSa2" autocomplete="off" placeholder="v46.1"></div>`, dugme: 'Hazırla', bittiMesaj: 'Paket hazırlanıyor',
