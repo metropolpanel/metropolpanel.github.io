@@ -12,7 +12,9 @@
     const a = uzantisiz(s).replace(/[()_\-]+/g, ' ').toLocaleUpperCase('tr').split(/\s+/).filter(k => k && !/^\d+$/.test(k) && !['REKLAM', 'SM', 'R', 'YILBAŞI'].includes(k)).join(' ');
     return a || uzantisiz(s).toLocaleUpperCase('tr');
   }
-  const anahtar = s => firmaAd(s).replace(/\s+/g, '');
+  // Farklı adla yüklenen ama aynı firma olanlar tek raporda birleşir (boşluksuz ad → ana ad)
+  const AYNI = { 'BEĞENAL': 'BEĞENALTEKSTİL' };
+  const anahtar = s => { const a = firmaAd(s).replace(/\s+/g, ''); return AYNI[a] || a; };
   const sureYaz = s => { s = Math.round(s); const d = Math.floor(s / 60); return d ? `${d} dk ${s % 60} sn` : `${s} sn`; };
 
   function hazirla(kayit, depo, ay, bugun) {
