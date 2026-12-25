@@ -78,7 +78,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <div id="sure" role="status"></div>
   <label><span>Hız</span><input type="range" id="hiz" min="2" max="400" step="1"><b id="hizB"></b></label>
   <label><span>Yazı boyu</span><input type="range" id="punto" min="20" max="300" step="1"><b id="puntoB"></b></label>
-  <label><input type="checkbox" id="ayna"> Ters yazı (sadece bu cihazda)</label>
+  <label><input type="checkbox" id="ayna"> Ters yazı (camlı prompter için)</label>
   <button id="basla">Başlat</button>
 </div>
 <div id="bag" role="dialog" aria-modal="true" aria-labelledby="bagB"><div id="bagK">
@@ -125,8 +125,9 @@ function yazCiz() {
   $('sure').className = ''; $('sure').textContent = k ? k + ' kelime · yaklaşık ' + (sn >= 60 ? Math.floor(sn / 60) + ' dk ' : '') + sn % 60 + ' sn' : 'Yazdığın metin bu telefonda saklanır.';
   $('hizB').textContent = $('hizY').textContent = a.hiz; $('puntoB').textContent = a.punto;
 }
+if (a.ayna && !a.az) a.az = 1; // eski kayıttaki ters ayarı da bağlanınca geçsin
 $('metin').value = a.metin; $('hiz').value = a.hiz; $('punto').value = a.punto; $('ayna').checked = a.ayna; yazCiz();
-$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz, az: a.az }; sakla(); yazCiz(); yay(yeni); };
+$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz, az: $('ayna').checked !== a.ayna ? sonra(a.az) : a.az }; sakla(); yazCiz(); yay(yeni); };
 $('sil').onclick = () => { if (!a.metin || confirm('Metin silinsin mi?')) { $('metin').value = ''; $('metin').oninput(); $('metin').focus(); } };
 
 // ---- Okuma ekranı ----
@@ -191,7 +192,7 @@ document.addEventListener('visibilitychange', () => {
   uyanik(); if (kanal) iste();
 });
 
-// ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. Okuma ekranındaki "Ters" hepsini çevirir; yazma ekranındaki kutu sadece o cihazı. ----
+// ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. "Ters" dahil her komut bütün cihazlarda birden çalışır. ----
 // v = son hareketin zamanı (eski haber yenisini ezmez), a.z = metnin son yazıldığı zaman.
 function yay(metinle) { if (!kanal) return; v = Math.max(Date.now(), v + 1); surucu = true; bayat = false; if (metinle) metinGit = true; if (!gonT) gonT = setTimeout(gonder, Math.max(0, 90 - (Date.now() - gonZ))); }
 function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)) }; }
