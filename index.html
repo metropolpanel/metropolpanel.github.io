@@ -425,7 +425,6 @@ body.acik .rsP{background:#fff;color:#111;border-color:#dedede}
 .rsT{display:flex;gap:6px;margin:10px 0}.rsD{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rsD button{width:44px}.rsD b{flex:1;text-align:center;font-size:14px}
 .rsZ{display:flex;gap:8px;margin-top:12px}.rsZ div{flex:1;border:1px solid rgba(127,127,127,.25);border-radius:11px;padding:9px;text-align:center}.rsZ b{display:block;font-size:18px}
 .rsS.az{color:#e5484d;font-weight:600}
-.ledS{margin-top:6px;font-size:11px;line-height:1.45;font-weight:400;color:#7d877f;font-variant-numeric:tabular-nums}.ledS b{display:block;font-size:11px;font-weight:600}.ledS span{display:block}
 .rsG{display:flex;align-items:center;gap:12px;min-height:56px;margin:14px 0 6px;padding:10px 14px;border:1px solid rgba(128,140,133,.3);border-radius:12px;color:inherit;text-decoration:none}.rsG span{flex:1}.rsG b{display:block;font-size:14px;font-weight:600}.rsG small{font-size:12px;opacity:.65}.rsG i:first-child{font-size:20px;color:#22a447}
 .rsU{border:1px solid rgba(229,72,77,.45);background:rgba(229,72,77,.07);border-radius:12px;padding:12px 14px;margin:14px 0 6px;font-size:13px}
 .rsU b{color:#e5484d;display:block;font-size:13.5px;margin-bottom:6px}.rsU span{display:inline-block;margin:2px 10px 2px 0;cursor:pointer}
@@ -1621,7 +1620,6 @@ function rsCiz() {
   o.onclick = e => { if (e.target === o) rsKapat(); };
   o.innerHTML = `<div class="rsP"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:15px">${esc(rsBas())}</b><button class="rsK" onclick="rsKapat()">Kapat</button></div>
   <div class="rsZ"><div><b>${rsSay(f, rsHb(g), rsEk(rsHb(g), 6))}</b><span class="m">Bu hafta</span></div><div><b>${rsSay(f, rsAb(g), rsAs(g))}</b><span class="m">Bu ay</span></div><div><b>${rsKayit.filter(f).length}</b><span class="m">Toplam</span></div></div>
-  ${ledSure}
   <div class="rsT"><button class="${A.kap === 'reklam' ? 'on' : ''}" onclick="rsSet('kap','reklam')">Bu reklam</button><button class="${A.kap === 'firma' ? 'on' : ''}" onclick="rsSet('kap','firma')">Firmanın tümü</button></div>
   <div class="rsT"><button class="${A.kip === 'hafta' ? 'on' : ''}" onclick="rsSet('kip','hafta')">Haftalık</button><button class="${A.kip === 'ay' ? 'on' : ''}" onclick="rsSet('kip','ay')">Aylık</button></div>
   <div class="rsD"><button onclick="rsKay(-1)">‹</button><b>${rsEt()} · ${l.length} video</b><button onclick="rsKay(1)">›</button></div>
@@ -1632,13 +1630,15 @@ function rsCiz() {
 window.rsKapat = () => { const o = document.getElementById('rsO'); if (o) o.remove(); rsAcik = null; };
 window.rsSet = (k, v) => { rsAcik[k] = v; rsCiz(); };
 window.rsKay = n => { if (rsAcik.kip === 'ay') { const d = rsD(rsAb(rsAcik.ref)); d.setUTCMonth(d.getUTCMonth() + n); rsAcik.ref = rsS(d); } else rsAcik.ref = rsEk(rsAcik.ref, 7 * n); rsCiz(); };
+// OSB LED ekran oynatma süresi — sadece PDF raporlarda; bütün firmalarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
+const ledPdf = '<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">Denizli Organize Sanayi Bölgesi</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr><tr><td>Günlük</td><td>125</td><td>17 dk</td></tr><tr><td>Aylık (30 gün)</td><td>3.750</td><td>8 saat 20 dk</td></tr></table>';
 window.rsRapor = () => {
   const l = rsL().reverse(), fr = rsAcik.kap === 'firma', w = window.open('', '_blank'); if (!w) { alert('Açılır pencere engellendi.'); return; }
   w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Reklam raporu · ${esc(rsBas())}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;padding:32px;max-width:760px;margin:auto}h1{font-size:20px;margin:0 0 4px}.m{color:#555;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}th{background:#f2f5f3}.ust{display:flex;align-items:center;gap:12px;margin-bottom:20px;border-bottom:3px solid #22a447;padding-bottom:12px}.ust img{width:44px;height:44px}@media print{button{display:none}}</style></head><body>
   <div class="ust"><img src="${location.origin}/ikon192.png"><div><b>Metropol TV</b><div class="m">Reklam yayın raporu</div></div></div>
   <h1>${esc(rsBas())}</h1><div class="m">Dönem: ${rsEt()} · Rapor tarihi: ${rsTr(rsIst(Date.now()))}</div>
   <p style="font-size:15px">Bu dönemde reklamın yer aldığı video sayısı: <b>${l.length}</b></p>
-  <table><tr><th>#</th><th>Tarih</th><th>Video</th>${fr ? '<th>Reklam</th>' : ''}</tr>${l.map((k, i) => `<tr><td>${i + 1}</td><td>${rsTr(k.gun)}</td><td>${esc(k.video.replace(/\.[^.]+$/, ''))}</td>${fr ? `<td>${esc(k.firma)}</td>` : ''}</tr>`).join('')}</table>
+  <table><tr><th>#</th><th>Tarih</th><th>Video</th>${fr ? '<th>Reklam</th>' : ''}</tr>${l.map((k, i) => `<tr><td>${i + 1}</td><td>${rsTr(k.gun)}</td><td>${esc(k.video.replace(/\.[^.]+$/, ''))}</td>${fr ? `<td>${esc(k.firma)}</td>` : ''}</tr>`).join('')}</table>${ledPdf}
   <p style="margin-top:24px"><button onclick="print()" style="padding:10px 18px;font-size:14px">Yazdır / PDF kaydet</button></p></body></html>`);
   w.document.close();
 };
@@ -1650,8 +1650,6 @@ function rsAzlar(list) {
   const ort = say.reduce((t, x) => t + x.n, 0) / say.length, esik = Math.max(1, Math.round(ort * 0.6));
   return { kalan, az: new Set(say.filter(x => x.n < esik).map(x => x.a.id)), say };
 }
-// OSB LED ekran oynatma süresi — bütün reklamlarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
-const ledSure = '<div class="ledS"><b>Organize Sanayi Bölgesi LED ekran oynatma süresi</b><span>Günlük 125 gösterim · 17 dk</span><span>Aylık 3.750 gösterim · 8&nbsp;saat&nbsp;20&nbsp;dk</span></div>';
 // Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
 async function reklamYonetimiCiz() {
   if (!document.getElementById('rTablo')) return;
@@ -1668,7 +1666,7 @@ async function reklamYonetimiCiz() {
   $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
   $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
-    const gm = girmedi(a); return `<tr${gm ? ' class="gir"' : y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}${ledSure}</td><td><span class="nk${gm ? ' g' : y ? ' y' : ''}"></span>${gm ? 'Girmedi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+    const gm = girmedi(a); return `<tr${gm ? ' class="gir"' : y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${gm ? ' g' : y ? ' y' : ''}"></span>${gm ? 'Girmedi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   if (rsAcik) { const a = list.find(x => x.id === rsAcik.a.id); if (a) { rsAcik.a = a; rsCiz(); } }
   reklamKayitCiz();
 }

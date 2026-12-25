@@ -17,6 +17,9 @@
   const anahtar = s => { const a = firmaAd(s).replace(/\s+/g, ''); return AYNI[a] || a; };
   const sureYaz = s => { s = Math.round(s); const d = Math.floor(s / 60); return d ? `${d} dk ${s % 60} sn` : `${s} sn`; };
 
+  // OSB LED ekran oynatma süresi — sadece PDF raporlarda; bütün firmalarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
+  const LED = [['Günlük', '125', '17 dk'], ['Aylık (30 gün)', '3.750', '8 saat 20 dk']];
+
   function hazirla(kayit, depo, ay, bugun) {
     const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
     let ilk = null;
@@ -76,6 +79,11 @@
     if (r.suruyor) not.push('Ay henüz tamamlanmadığı için ara rapordur.');
     if (y + not.length * 4.5 > 274) { d.addPage(); y = 24; }
     yaz(not, L, y + 3, 8.5, 0, GRI);
+    y += 3 + not.length * 4.5 + 12;
+    if (y + 34 > 274) { d.addPage(); y = 24; }
+    yaz('LED ekran oynatma süresi', L, y, 13, 1); yaz('Denizli Organize Sanayi Bölgesi', L, y + 5.5, 10, 0, GRI); y += 15;
+    yaz('Dönem', L, y, 9, 1, GRI); yaz('Gösterim', 120, y, 9, 1, GRI, sag); yaz('Süre', R, y, 9, 1, GRI, sag); d.setDrawColor('#9aa49e'); d.setLineWidth(.3); d.line(L, y + 2.5, R, y + 2.5); y += 8.5;
+    LED.forEach(([a, g, s]) => { yaz(a, L, y, 10); yaz(g, 120, y, 10, 1, null, sag); yaz(s, R, y, 10, 1, null, sag); d.setDrawColor('#e1e6e3'); d.setLineWidth(.2); d.line(L, y + 3.6, R, y + 3.6); y += 8.8; });
     const n = d.getNumberOfPages();
     for (let i = 1; i <= n; i++) { d.setPage(i); yaz(`Metropol TV · Rapor tarihi ${trGun(bugun)}`, L, 286, 8.5, 0, GRI); yaz(`${i} / ${n}`, R, 286, 8.5, 0, GRI, sag); }
     return d;

@@ -42,7 +42,6 @@ button{font-family:inherit;cursor:pointer;border:1px solid var(--ciz);background
 .donem{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .donem button{width:44px;padding:8px}.donem b{font-size:14px;text-align:center;flex:1}
 .vsat{padding:9px 0;border-bottom:1px solid var(--ciz);font-size:13.5px}.vsat .m{font-size:12px}
-.ledS{margin-top:6px;font-size:11px;line-height:1.45;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}.ledS b{display:block;font-size:11px;font-weight:600}.ledS span{display:block}
 .ozet{display:flex;gap:8px;margin-bottom:10px}.ozet div{flex:1;border:1px solid var(--ciz);border-radius:11px;padding:9px;text-align:center}.ozet b{display:block;font-size:18px}
 </style>
 </head>
@@ -138,8 +137,6 @@ function sayacMetni(a) {
   return `(H: ${aralikSay(f, haftaBas(bugun), gunEkle(haftaBas(bugun), 6))} · A: ${aralikSay(f, ayBas(bugun), aySon(bugun))})`;
 }
 
-// OSB LED ekran oynatma süresi — bütün reklamlarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
-const ledSure = '<div class="ledS"><b>Organize Sanayi Bölgesi LED ekran oynatma süresi</b><span>Günlük 125 gösterim · 17 dk</span><span>Aylık 3.750 gösterim · 8&nbsp;saat&nbsp;20&nbsp;dk</span></div>';
 let sy = null; // açık sayaç sayfası durumu
 window.sayacAc = id => { const a = depo.find(x => x.id === id); if (!a) return; sy = { a, kip: 'ay', ref: istGun(Date.now()), kapsam: 'reklam' }; sayacCiz(); };
 function syAralik() { return sy.kip === 'ay' ? [ayBas(sy.ref), aySon(sy.ref)] : [haftaBas(sy.ref), gunEkle(haftaBas(sy.ref), 6)]; }
@@ -156,7 +153,6 @@ function sayacCiz() {
   kutu.innerHTML = `<div class="sayfa">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:15px">${esc(syBaslik())}</b><button class="cik" onclick="sayacKapat()">Kapat</button></div>
     <div class="ozet" style="margin-top:12px"><div><b>${h}</b><span class="m">Bu hafta</span></div><div><b>${ay}</b><span class="m">Bu ay</span></div><div><b>${top}</b><span class="m">Toplam</span></div></div>
-    ${ledSure}
     <div class="sekme"><button class="${sy.kapsam === 'reklam' ? 'on' : ''}" onclick="syAyar('kapsam','reklam')">Bu reklam</button><button class="${sy.kapsam === 'firma' ? 'on' : ''}" onclick="syAyar('kapsam','firma')">Firmanın tümü</button></div>
     <div class="sekme"><button class="${sy.kip === 'hafta' ? 'on' : ''}" onclick="syAyar('kip','hafta')">Haftalık</button><button class="${sy.kip === 'ay' ? 'on' : ''}" onclick="syAyar('kip','ay')">Aylık</button></div>
     <div class="donem"><button onclick="syKay(-1)">‹</button><b>${syEtiket()} · ${l.length} video</b><button onclick="syKay(1)">›</button></div>
@@ -168,13 +164,15 @@ function sayacCiz() {
 window.sayacKapat = () => { const k = document.getElementById('sayacSayfa'); if (k) k.remove(); sy = null; };
 window.syAyar = (k, v) => { sy[k] = v; sayacCiz(); };
 window.syKay = n => { sy.ref = sy.kip === 'ay' ? (() => { const d = gunDate(ayBas(sy.ref)); d.setUTCMonth(d.getUTCMonth() + n); return gunStr(d); })() : gunEkle(sy.ref, 7 * n); sayacCiz(); };
+// OSB LED ekran oynatma süresi — sadece PDF raporlarda; bütün firmalarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
+const ledPdf = '<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">Denizli Organize Sanayi Bölgesi</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr><tr><td>Günlük</td><td>125</td><td>17 dk</td></tr><tr><td>Aylık (30 gün)</td><td>3.750</td><td>8 saat 20 dk</td></tr></table>';
 window.raporAl = () => {
   const l = syListe(), w = window.open('', '_blank'); if (!w) { alert('Açılır pencere engellendi.'); return; }
   w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Reklam raporu · ${esc(syBaslik())}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;padding:32px;max-width:760px;margin:auto}h1{font-size:20px;margin:0 0 4px}.m{color:#555;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}th{background:#f2f5f3}.top{margin-top:16px;font-size:15px}.ust{display:flex;align-items:center;gap:12px;margin-bottom:20px;border-bottom:3px solid #22a447;padding-bottom:12px}.ust img{width:44px;height:44px}@media print{button{display:none}}</style></head><body>
   <div class="ust"><img src="${location.origin}/ikon192.png"><div><b>Metropol TV</b><div class="m">Reklam yayın raporu</div></div></div>
   <h1>${esc(syBaslik())}</h1><div class="m">Dönem: ${syEtiket()} · Rapor tarihi: ${trGun(istGun(Date.now()))}</div>
   <div class="top">Bu dönemde reklamın yer aldığı video sayısı: <b>${l.length}</b></div>
-  <table><tr><th>#</th><th>Tarih</th><th>Video</th>${sy.kapsam === 'firma' ? '<th>Reklam</th>' : ''}</tr>${l.slice().reverse().map((k, i) => `<tr><td>${i + 1}</td><td>${trGun(k.gun)}</td><td>${esc(k.video.replace(/\.[^.]+$/, ''))}</td>${sy.kapsam === 'firma' ? `<td>${esc(k.firma || k.dosya)}</td>` : ''}</tr>`).join('')}</table>
+  <table><tr><th>#</th><th>Tarih</th><th>Video</th>${sy.kapsam === 'firma' ? '<th>Reklam</th>' : ''}</tr>${l.slice().reverse().map((k, i) => `<tr><td>${i + 1}</td><td>${trGun(k.gun)}</td><td>${esc(k.video.replace(/\.[^.]+$/, ''))}</td>${sy.kapsam === 'firma' ? `<td>${esc(k.firma || k.dosya)}</td>` : ''}</tr>`).join('')}</table>${ledPdf}
   <p style="margin-top:24px"><button onclick="print()" style="padding:10px 18px;font-size:14px">Yazdır / PDF kaydet</button></p></body></html>`);
   w.document.close();
 };
@@ -185,7 +183,7 @@ async function listele() {
   const list = data || []; depo = list; yerineDoldur();
   const kull = list.filter(a => a.kullanildi).length;
   $('adet').textContent = list.length + ' reklam · ' + kull + ' kullanıldı';
-  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b><span class="sayac" onclick="sayacAc(${a.id})">${sayacMetni(a)}</span>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div>${ledSure}</div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b><span class="sayac" onclick="sayacAc(${a.id})">${sayacMetni(a)}</span>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
   if (sy) { const a = depo.find(x => x.id === sy.a.id); if (a) { sy.a = a; sayacCiz(); } }
 }
 window.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('sifirla'); if (b) b.onclick = async () => { if (!confirm('Tüm reklamlar yeniden kullanılabilir olsun mu?')) return; await sb.from('reklam_bulut').update({ kullanildi: false }).eq('aktif', true); listele(); }; });
