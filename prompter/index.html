@@ -28,7 +28,7 @@ input[type=range]{flex:1;min-width:0;height:30px;accent-color:var(--g)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #basla{height:54px;background:var(--g);border-color:var(--g);color:#fff;font-size:17px;font-weight:700}
 /* Okuma ekranı */
-#oku{position:fixed;inset:0;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#oku{position:fixed;inset:0;background:var(--z,#000);display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #oku.acik{display:block}
 #pencere{position:absolute;inset:0;overflow:hidden}
 #pencere.ayna{transform:scaleX(-1)}
@@ -36,7 +36,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #ok{position:absolute;top:26vh;left:calc(env(safe-area-inset-left) + 10px);line-height:1.35;color:#39d463;pointer-events:none}
 #ok i{font-style:normal;font-size:17px;vertical-align:middle}
 #say{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:130px;font-weight:800;color:#39d463;background:rgba(0,0,0,.6);pointer-events:none}
-#cubuk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:26px 10px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,#000 45%);pointer-events:none}
+#cubuk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:26px 10px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--z,#000) 45%);pointer-events:none}
 .sira{display:flex;justify-content:center;align-items:center;gap:8px}
 .sira button{height:50px;min-width:52px;padding:0 10px;background:#1c2622;color:#fff;border-color:#4d5f57;pointer-events:auto}
 .sira .ara{width:4px}
@@ -50,7 +50,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #not.gor{opacity:1;transition:none}
 #ters.on{background:rgba(34,164,71,.25);border-color:var(--g);color:#7bd88f}
 /* Akarken sadece ayar satırı kalır */
-#oku.akiyor #cubuk{background:linear-gradient(transparent 45%,#000 70%)}
+#oku.akiyor #cubuk{background:linear-gradient(transparent 45%,var(--z,#000) 70%)}
 #kapat{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:48px;height:48px;border-radius:50%;border-color:#4a5a52;font-size:20px}
 #oku.akiyor #kumanda{visibility:hidden}
 #oku.akiyor #kumanda button{pointer-events:none}
@@ -68,18 +68,85 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #bagK button{height:48px;padding:0 16px}
 #kodBag{background:var(--g);border-color:var(--g);color:#fff}
 #bagD{color:var(--dim);font-size:13px;min-height:18px}
+/* Bölümler */
+[hidden]{display:none!important}
+.bolumler{display:flex;gap:4px;padding:4px;border-radius:13px;background:#121a16;border:1px solid var(--ciz)}
+.bolumler button{flex:1;height:40px;border:0;border-radius:10px;background:none;color:#a9b5ae;font-size:14px}
+.bolumler button.on{background:#24332b;color:#fff}
+.bolum{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.bolum .sat{display:flex;gap:8px}
+.bolum .sat button{flex:1}
+.bolum button{min-height:52px;padding:8px 12px;flex:none}
+.bolum .bilgi{font-size:13px;color:#a9b5ae;line-height:1.45}
+#yDur{border-radius:16px;padding:18px 14px;text-align:center;font-size:24px;font-weight:800;background:#121a16;border:1px solid var(--ciz);color:#a9b5ae}
+#y10{flex:2!important;background:#fff;border-color:#fff;color:#0b0f0d;font-weight:700}
+[data-y=canli],[data-r=canli]{background:#d81f26!important;border-color:#d81f26!important;color:#fff!important}
+[data-y=reklam],[data-r=reklam]{background:#178a3a!important;border-color:#178a3a!important;color:#fff!important}
+[data-y=bitti],[data-r=bitti]{background:#ffd21f!important;border-color:#ffd21f!important;color:#1a1500!important}
+[data-y].on{outline:3px solid #fff;outline-offset:-6px}
+#hazir{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#notGir{min-height:78px;resize:none;border:1px solid var(--ciz);border-radius:14px;background:#121a16;color:#fff;padding:12px 14px;font-size:18px;line-height:1.4;outline:none;flex:none}
+#notGir:focus{border-color:var(--g)}
+#notAt{background:var(--g);border-color:var(--g);color:#fff}
+#notD{min-height:20px;font-size:14px;color:#a9b5ae}
+#notD.tamam{color:#7bd88f}#notD.uyari{color:#ff9b8f}
+/* Okuma ekranından açılan yayın / not penceresi: klavye kapatmasın diye üstte */
+#menu{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);height:48px;padding:0 14px;border-radius:24px;border-color:#4a5a52;font-size:14px}
+#sayfa{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.6);display:none}
+#sayfa.acik{display:block}
+#sayfaK{max-width:560px;max-height:100%;margin:0 auto;overflow-y:auto;background:#0b0f0d;border:1px solid var(--ciz);border-top:0;border-radius:0 0 20px 20px;padding:calc(env(safe-area-inset-top) + 12px) 14px 16px;display:flex;flex-direction:column;gap:12px}
+#sayfaU{display:flex;gap:8px;align-items:center}#sayfaU .bolumler{flex:1}
+#sayfaX{width:48px;height:48px;flex:none;border-radius:50%;font-size:20px}
+/* Yayın durumu: okurken renkli çerçeve ve zemin, okumuyorken tam ekran renk */
+#cerceve{position:fixed;inset:0;z-index:2;border:8px solid transparent;pointer-events:none;display:none}
+#cerceve[data-r]{display:block;background:none!important}
+#cerceve b{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:10px;font-size:18px;white-space:nowrap}
+@media (max-width:480px){#cerceve b{font-size:14px;padding:6px 11px;top:calc(env(safe-area-inset-top) + 14px)}}
+#oku[data-z=canli]{--z:#2b0406}#oku[data-z=reklam]{--z:#03240d}#oku[data-z=bitti]{--z:#262003}
+#tam{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;gap:2vh;user-select:none;-webkit-user-select:none}
+#tam.acik{display:flex}
+#tamY{font-size:min(17vw,34vh);line-height:1.05;padding:0 12px}
+#tam.sayac{background:rgba(0,0,0,.86);color:#fff}
+#tam.sayac #tamY{font-size:min(52vw,58vh);font-variant-numeric:tabular-nums}
+#tam.sayac.az #tamY{color:#ff4a50}
+#tamU{font-size:min(9vw,8vh);letter-spacing:.04em}
+#tamA{font-size:15px;font-weight:600;opacity:.8}
+#sayIptal{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 84px);height:50px;padding:0 24px}
+#sNot{position:fixed;z-index:7;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 66px);display:none;background:#fff;color:#0b0f0d;border-radius:16px;padding:14px 18px;text-align:center;font-weight:800;font-size:clamp(28px,6vw,60px);line-height:1.15;overflow-wrap:anywhere;box-shadow:0 10px 40px #000}
+#sNot.acik{display:block}
+.tersY{transform:scaleX(-1)!important}
+#cerceve b.tersY{transform:translateX(-50%) scaleX(-1)!important}
 </style>
 </head>
 <body>
 <div id="yaz">
   <div id="ust"><a class="d" href="../" aria-label="Panele dön">‹ Panel</a><b>Prompter</b><button id="sil">Temizle</button></div>
   <button id="bagBtn">Tablet / telefon bağla</button>
+  <div class="bolumler" role="tablist"><button data-b="Metin" role="tab">Metin</button><button data-b="Yayin" role="tab">Yayın</button><button data-b="Not" role="tab">Sunucuya not</button></div>
+  <div class="bolum" id="bMetin" role="tabpanel">
   <textarea id="metin" aria-label="Okunacak metin" placeholder="Okunacak metni buraya yaz ya da yapıştır"></textarea>
   <div id="sure" role="status"></div>
   <label><span>Hız</span><input type="range" id="hiz" min="2" max="400" step="1"><b id="hizB"></b></label>
   <label><span>Yazı boyu</span><input type="range" id="punto" min="20" max="300" step="1"><b id="puntoB"></b></label>
   <label><input type="checkbox" id="ayna"> Ters yazı (camlı prompter için)</label>
   <button id="basla">Başlat</button>
+  </div>
+  <div class="bolum" id="bYayin" role="tabpanel" hidden>
+    <div id="yDur" role="status"></div>
+    <div class="sat"><button id="y10" data-s="10">10'dan geri say</button><button data-s="5">5'ten</button><button data-s="30">30'dan</button></div>
+    <button data-y="canli">Yayındayız</button>
+    <button data-y="reklam">Reklam</button>
+    <button data-y="bitti">Yayın bitti</button>
+    <button data-y="">Rengi kapat</button>
+    <div class="bilgi">Bağlı bütün telefon ve tabletlerde aynı anda çıkar. Sayaç bitince ekran kendiliğinden kırmızı olur.</div>
+  </div>
+  <div class="bolum" id="bNot" role="tabpanel" hidden>
+    <div class="bilgi">Not bu cihazda çıkmaz, bağlı öteki ekranda 20 saniye görünür.</div>
+    <div id="hazir"></div>
+    <textarea id="notGir" maxlength="120" aria-label="Sunucuya not" placeholder="Kendi notunu yaz"></textarea>
+    <div class="sat"><button id="notAt">Gönder</button><button id="notSil">Ekrandan kaldır</button></div>
+    <div id="notD" role="status"></div>
+  </div>
 </div>
 <div id="bag" role="dialog" aria-modal="true" aria-labelledby="bagB"><div id="bagK">
   <h2 id="bagB">Tablet / telefon bağla</h2>
@@ -93,6 +160,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <div id="pencere"><div id="ok"><i>▶</i></div><div id="yazi"></div></div>
   <div id="say"></div>
   <div id="not" role="status"></div>
+  <button id="menu">Yayın · Not</button>
   <button id="kapat" aria-label="Çık, metne dön">✕</button>
   <div id="cubuk">
     <div class="sira" id="kumanda">
@@ -108,6 +176,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
     </div>
   </div>
 </div>
+<div id="cerceve"><b></b></div>
+<div id="sayfa" role="dialog" aria-modal="true" aria-label="Yayın ve not"><div id="sayfaK">
+  <div id="sayfaU"><div class="bolumler" role="tablist"><button data-b="Yayin" role="tab">Yayın</button><button data-b="Not" role="tab">Sunucuya not</button></div><button id="sayfaX" aria-label="Kapat">✕</button></div>
+  <div id="sayfaIc"></div>
+</div></div>
+<div id="tam" role="status"><div id="tamU"></div><div id="tamY"></div><div id="tamA"></div><button id="sayIptal">Sayacı durdur</button></div>
+<div id="sNot" role="alert"></div>
 <script>
 const $ = i => document.getElementById(i), K = 'metropol_prompter';
 let a = { metin: '', hiz: 130, punto: 44, ayna: false, z: 0, pz: 0, az: 0 }; // hız = dakikada kelime
@@ -123,15 +198,67 @@ const KIM = Math.random().toString(36).slice(2, 10);
 function yazCiz() {
   const k = kelime(), sn = Math.round(k / a.hiz * 60);
   $('sure').className = ''; $('sure').textContent = k ? k + ' kelime · yaklaşık ' + (sn >= 60 ? Math.floor(sn / 60) + ' dk ' : '') + sn % 60 + ' sn' : 'Yazdığın metin bu telefonda saklanır.';
-  $('hizB').textContent = $('hizY').textContent = a.hiz; $('puntoB').textContent = a.punto;
+  $('hizB').textContent = $('hizY').textContent = a.hiz; $('puntoB').textContent = a.punto; yCiz();
 }
+// ---- Bölümler: Metin · Yayın · Sunucuya not ----
+function bolumSec(b) { for (const x of ['Metin', 'Yayin', 'Not']) $('b' + x).hidden = x !== b; document.querySelectorAll('[data-b]').forEach(d => { d.classList.toggle('on', d.dataset.b === b); d.setAttribute('aria-selected', d.dataset.b === b); }); $('sil').style.visibility = b === 'Metin' ? '' : 'hidden'; }
+document.querySelectorAll('[data-b]').forEach(d => { d.onclick = () => bolumSec(d.dataset.b); });
+const sayfaAc = () => { $('sayfaIc').append($('bYayin'), $('bNot')); bolumSec('Yayin'); $('sayfa').classList.add('acik'); };
+const sayfaKapat = () => { if (!$('sayfa').classList.contains('acik')) return; $('notGir').blur(); $('sayfa').classList.remove('acik'); $('yaz').append($('bYayin'), $('bNot')); bolumSec('Metin'); };
+$('menu').onclick = sayfaAc; $('sayfaX').onclick = sayfaKapat; $('sayfa').onclick = e => { if (e.target === $('sayfa')) sayfaKapat(); };
+
+// ---- Yayın durumu: say (geri sayım) → canli (kırmızı) · reklam (yeşil) · bitti (sarı) ----
+const YAZI = { canli: 'YAYINDA', reklam: 'REKLAM', bitti: 'YAYIN BİTTİ' };
+var yy = { d: '', z: 0, bitis: 0 }, yBen = false, yGizli = false, yT = null; // yBen: son komutu bu cihaz verdi
+function yayinYap(d, sn) { yy = { d, z: sonra(yy.z), bitis: Date.now() + (sn || 0) * 1000 }; yBen = true; yGizli = false; yCiz(); yay(); }
+function yayinAl(m) { if (!m || !(m.yz > yy.z) || !['', 'say', 'canli', 'reklam', 'bitti'].includes(m.yd)) return; yy = { d: m.yd, z: m.yz, bitis: Date.now() + sayi(m.yk, -1, 60000, -1) }; yBen = yGizli = false; yCiz(); }
+function yCiz() {
+  if (!yy) return; clearTimeout(yT); const kalan = yy.bitis - Date.now(), say = yy.d === 'say' && kalan > 0, d = say ? '' : yy.d === 'say' ? 'canli' : yy.d, n = Math.ceil(kalan / 1000);
+  if (say) yT = setTimeout(yCiz, kalan - (n - 1) * 1000 + 4);
+  const renk = (e, ad) => d ? e.setAttribute(ad, d) : e.removeAttribute(ad);
+  renk($('yDur'), 'data-r'); $('yDur').textContent = say ? 'Yayına ' + n : YAZI[d] || 'Yayın kapalı';
+  document.querySelectorAll('[data-y]').forEach(b => b.classList.toggle('on', !!d && b.dataset.y === d));
+  const tam = say || (!!d && !acik && !yBen && !yGizli), c = $('cerceve'), b = c.firstElementChild;
+  renk(c, 'data-r'); renk(b, 'data-r'); renk($('oku'), 'data-z'); b.textContent = YAZI[d] || ''; b.hidden = !acik;
+  const t = $('tam'); t.className = tam ? 'acik' + (say ? ' sayac' + (n <= 3 ? ' az' : '') : '') : ''; if (tam && d) t.setAttribute('data-r', d); else t.removeAttribute('data-r');
+  $('tamU').textContent = say ? 'YAYINA' : ''; $('tamY').textContent = say ? n : YAZI[d] || ''; $('tamA').textContent = say ? '' : 'Kapatmak için dokun'; $('sayIptal').hidden = !say;
+  for (const e of [b, $('tamU'), $('tamY'), $('sNot')]) e.classList.toggle('tersY', a.ayna); // camda düz okunsun
+}
+document.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { sayfaKapat(); yayinYap('say', +b.dataset.s); }; });
+document.querySelectorAll('button[data-y]').forEach(b => { b.onclick = () => yayinYap(b.dataset.y); });
+$('sayIptal').onclick = e => { e.stopPropagation(); yayinYap(''); };
+$('tam').onclick = () => { if (!$('tam').classList.contains('sayac')) { yGizli = true; yCiz(); } };
+
+// ---- Sunucuya gizli not: gönderen cihazda çıkmaz ----
+let notNo = 0, notB = null, notG = null;
+const notDe = (t, c) => { $('notD').textContent = t; $('notD').className = c || ''; };
+function notYolla(t) {
+  t = t.trim().slice(0, 120); if (!t) { $('notGir').focus(); return; }
+  if (!kanal || !bagli || !eskiBagli) { notDe('Önce sunucunun ekranını bağla.', 'uyari'); return; }
+  const no = notNo = sonra(notNo); kanal.send({ type: 'broadcast', event: 'not', payload: { kim: KIM, no, metin: t } }); notDe('Gönderiliyor…');
+  clearTimeout(notB); notB = setTimeout(() => { if (no === notNo) notDe('Ulaşmadı. Öteki ekran açık mı bak.', 'uyari'); }, 4000);
+}
+function notKapat() { clearTimeout(notG); $('sNot').classList.remove('acik'); }
+function notAl(m) {
+  if (!m || m.kim === KIM || typeof m.metin !== 'string') return; notKapat(); if (!m.metin || document.hidden) return;
+  $('sNot').textContent = m.metin.slice(0, 120); $('sNot').classList.add('acik'); notG = setTimeout(notKapat, 20000);
+  kanal.send({ type: 'broadcast', event: 'gordu', payload: { no: m.no } });
+}
+function notGordu(m) { if (!m || m.no !== notNo) return; clearTimeout(notB); notDe('✓ Sunucunun ekranında', 'tamam'); notB = setTimeout(() => notDe('Süresi doldu, ekrandan kalktı.'), 20000); }
+for (const t of ['30 saniye kaldı', '1 dakika kaldı', 'Toparla', 'Yavaş oku', 'Reklama gir', 'Kameraya bak']) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => notYolla(t); $('hazir').append(b); }
+$('notAt').onclick = () => { const t = $('notGir').value; notYolla(t); if (t.trim() && eskiBagli) $('notGir').value = ''; };
+$('notGir').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('notAt').onclick(); } };
+$('notSil').onclick = () => { clearTimeout(notB); notNo = sonra(notNo); if (kanal && bagli) kanal.send({ type: 'broadcast', event: 'not', payload: { kim: KIM, no: notNo, metin: '' } }); notDe('Ekrandan kaldırıldı.'); };
+$('sNot').onclick = notKapat;
+bolumSec('Metin');
+
 if (a.ayna && !a.az) a.az = 1; // eski kayıttaki ters ayarı da bağlanınca geçsin
 $('metin').value = a.metin; $('hiz').value = a.hiz; $('punto').value = a.punto; $('ayna').checked = a.ayna; yazCiz();
 $('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz, az: $('ayna').checked !== a.ayna ? sonra(a.az) : a.az }; sakla(); yazCiz(); yay(yeni); };
 $('sil').onclick = () => { if (!a.metin || confirm('Metin silinsin mi?')) { $('metin').value = ''; $('metin').oninput(); $('metin').focus(); } };
 
 // ---- Okuma ekranı ----
-function olc() { const oran = pos / boy; $('yazi').textContent = a.metin.trim(); $('yazi').style.fontSize = $('ok').style.fontSize = a.punto + 'px'; $('pencere').classList.toggle('ayna', a.ayna); $('ters').classList.toggle('on', a.ayna); $('ters').setAttribute('aria-pressed', a.ayna); boy = Math.max(1, $('yazi').offsetHeight); pos = oran * boy; }
+function olc() { const oran = pos / boy; $('yazi').textContent = a.metin.trim(); $('yazi').style.fontSize = $('ok').style.fontSize = a.punto + 'px'; $('pencere').classList.toggle('ayna', a.ayna); $('ters').classList.toggle('on', a.ayna); $('ters').setAttribute('aria-pressed', a.ayna); yCiz(); boy = Math.max(1, $('yazi').offsetHeight); pos = oran * boy; }
 function ak(d) { akiyor = d; $('oku').classList.toggle('akiyor', d); $('dur').textContent = pos >= boy ? 'Baştan' : 'Devam'; }
 function tik(t) {
   if (!acik) return; requestAnimationFrame(tik);
@@ -154,7 +281,7 @@ function ac() {
   $('oku').classList.add('acik'); acik = true; pos = fark = 0; uzakTut = false; parmak.clear(); zum = tut = null; olc(); son = performance.now(); requestAnimationFrame(tik); uyanik(); history.pushState({ p: 1 }, '');
   try { const f = document.documentElement.requestFullscreen; if (f) f.call(document.documentElement).catch(() => {}); } catch (e) {}
 }
-function kapat() { if (!acik) return; acik = false; sayDur(); ak(false); $('oku').classList.remove('acik'); try { if (kilit && !kanal) kilit.release(); } catch (e) {} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function kapat() { if (!acik) return; acik = false; sayDur(); ak(false); sayfaKapat(); $('oku').classList.remove('acik'); yCiz(); try { if (kilit && !kanal) kilit.release(); } catch (e) {} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 $('kapat').onclick = () => { kapat(); history.back(); yay(); };
 addEventListener('popstate', () => { if (acik) { kapat(); yay(); } }); // telefonun geri tuşu metne döndürür
 $('bas').onclick = () => { geriSay(); yay(); };
@@ -186,16 +313,16 @@ p.onpointerup = e => { if (kalk(e)) return; const t = tut; tut = null; if (!t) r
 p.onpointercancel = e => { kalk(e); tut = null; yay(); };
 $('oku').addEventListener('gesturestart', e => e.preventDefault()); // iPhone sayfayı değil yazıyı büyütsün
 addEventListener('resize', () => { if (acik) olc(); });
-addEventListener('keydown', e => { if (!acik) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (sayT) return; if (akiyor) { ak(false); yay(); } else $('dur').onclick(); } else if (e.key === 'ArrowUp') { e.preventDefault(); hizDegis(5); } else if (e.key === 'ArrowDown') { e.preventDefault(); hizDegis(-5); } });
+addEventListener('keydown', e => { if (!acik || $('sayfa').classList.contains('acik')) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (sayT) return; if (akiyor) { ak(false); yay(); } else $('dur').onclick(); } else if (e.key === 'ArrowUp') { e.preventDefault(); hizDegis(5); } else if (e.key === 'ArrowDown') { e.preventDefault(); hizDegis(-5); } });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (acik) { if (sayT) sayDur(); if (akiyor) bayat = true; ak(false); } return; } // öteki cihaz akmaya devam eder
-  uyanik(); if (kanal) iste();
+  uyanik(); yCiz(); if (kanal) iste();
 });
 
 // ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. "Ters" dahil her komut bütün cihazlarda birden çalışır. ----
 // v = son hareketin zamanı (eski haber yenisini ezmez), a.z = metnin son yazıldığı zaman.
 function yay(metinle) { if (!kanal) return; v = Math.max(Date.now(), v + 1); surucu = true; bayat = false; if (metinle) metinGit = true; if (!gonT) gonT = setTimeout(gonder, Math.max(0, 90 - (Date.now() - gonZ))); }
-function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)) }; }
+function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)), yd: yy.d, yz: yy.z, yk: yy.bitis - Date.now() }; }
 function gonder(olay) { clearTimeout(gonT); gonT = null; gonZ = Date.now(); if (!kanal || !bagli) return; const m = metinGit || olay === 'tam' || olay === 'iste'; metinGit = false; kanal.send({ type: 'broadcast', event: olay === 'iste' ? 'iste' : 'durum', payload: durum(m) }); }
 const iste = () => gonder('iste');
 setInterval(() => { if (surucu && acik && akiyor && !document.hidden) gonder(); }, 2000); // akarken arada bir hizala
@@ -206,7 +333,7 @@ function metinAl(m) {
   sakla(); yazCiz(); if (acik) { const p0 = pos; olc(); pos = Math.min(boy, p0); }
 }
 function durumAl(m) {
-  if (!m || m.kim === KIM) return; metinAl(m); if (m.z > a.z) iste();
+  if (!m || m.kim === KIM) return; metinAl(m); yayinAl(m); if (m.z > a.z) iste();
   if (!(m.v >= v)) return; if (m.v > v) surucu = false; v = m.v; bayat = false;
   a.hiz = Math.round(sayi(m.hiz, 2, 400, a.hiz)); $('hiz').value = a.hiz;
   // yazı boyu sadece bilerek değiştirilince geçer, ekran genişliğine göre oranlanır
@@ -236,7 +363,9 @@ async function baglan(kod) {
   sb = sb || supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'prompter' }, realtime: { params: { eventsPerSecond: 20 } } });
   const c = kanal = sb.channel('prompter-' + kod, { config: { broadcast: { self: false }, presence: { key: KIM } } });
   c.on('broadcast', { event: 'durum' }, e => { if (c === kanal) durumAl(e.payload); })
-    .on('broadcast', { event: 'iste' }, e => { if (c !== kanal) return; metinAl(e.payload || {}); if (Number.isFinite(e.payload && e.payload.v)) v = Math.max(v, e.payload.v); if (!bayat) gonder('tam'); })
+    .on('broadcast', { event: 'iste' }, e => { if (c !== kanal) return; metinAl(e.payload || {}); yayinAl(e.payload); if (Number.isFinite(e.payload && e.payload.v)) v = Math.max(v, e.payload.v); if (!bayat) gonder('tam'); })
+    .on('broadcast', { event: 'not' }, e => { if (c === kanal) notAl(e.payload); })
+    .on('broadcast', { event: 'gordu' }, e => { if (c === kanal) notGordu(e.payload); })
     .on('presence', { event: 'sync' }, () => { if (c === kanal) bagCiz(); })
     .subscribe(d => { if (c !== kanal) return; bagli = d === 'SUBSCRIBED'; if (bagli) { c.track({ z: Date.now() }); iste(); } bagCiz(d === 'CHANNEL_ERROR' || d === 'TIMED_OUT' ? 'Bağlantı koptu, yeniden deneniyor…' : ''); });
   try { localStorage.setItem(K + '_oda', JSON.stringify({ kod, z: Date.now() })); } catch (e) {}
