@@ -124,8 +124,10 @@ const aySon = g => { const d = gunDate(ayBas(g)); d.setUTCMonth(d.getUTCMonth() 
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const firmaKok = s => duz((s || '').replace(/\d+/g, ' ')); // ATASAY 2026-1 / 2026-2 → atasay
 
+// Supabase tek istekte en çok 1000 satır verir; sayaç eksik kalmasın diye hepsi parça parça alınır
+async function kayitHepsi() { const l = []; for (;;) { const { data, error } = await sb.from('reklam_kayit').select('video,kaynak,durum,reklamlar,zaman,bitis').eq('durum', 'kullanildi').order('zaman').order('video').range(l.length, l.length + 499); if (error) throw error; l.push(...(data || [])); if (!data || data.length < 500) return l; } }
 async function kayitYukle() {
-  const { data } = await sb.from('reklam_kayit').select('video,kaynak,durum,reklamlar,zaman,bitis').eq('durum', 'kullanildi');
+  const data = await kayitHepsi().catch(() => null); if (!data) return;
   const gor = new Set(); kayitlar = [];
   (data || []).forEach(k => (k.reklamlar || []).forEach(r => {
     const anah = k.video + '|' + r.id; if (gor.has(anah)) return; gor.add(anah); // aynı video tekrar kaydedilse de bir kez say

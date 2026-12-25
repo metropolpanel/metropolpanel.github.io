@@ -1599,8 +1599,11 @@ const rsAs = g => { const d = rsD(rsAb(g)); d.setUTCMonth(d.getUTCMonth() + 1); 
 const rsTr = g => g.split('-').reverse().join('.');
 const rsAy = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const rsKok = x => (x || '').toLocaleLowerCase('tr').replace(/\.[^.]+$/, '').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z]/g, '');
+// Supabase tek istekte en çok 1000 satır verir; sayaç eksik kalmasın diye hepsi parça parça alınır
+async function kayitHepsi() { const l = []; for (;;) { const { data, error } = await sb.from('reklam_kayit').select('video,kaynak,durum,reklamlar,zaman,bitis').eq('durum', 'kullanildi').order('zaman').order('video').range(l.length, l.length + 499); if (error) throw error; l.push(...(data || [])); if (!data || data.length < 500) return l; } }
 async function rsYukle() {
-  const [{ data }, { data: rt }] = await Promise.all([sb.from('reklam_kayit').select('video,kaynak,reklamlar,zaman,bitis').eq('durum', 'kullanildi'), sb.from('reklam_bulut').select('firma,dosya,olusturma,bitis')]); if (rt) rsTarih = rt;
+  const [data, { data: rt }] = await Promise.all([kayitHepsi().catch(() => null), sb.from('reklam_bulut').select('firma,dosya,olusturma,bitis')]);
+  if (rt) rsTarih = rt; if (!data) return;
   const gor = new Set(); rsKayit = [];
   (data || []).forEach(k => (k.reklamlar || []).forEach(r => { const a = k.video + '|' + r.id; if (gor.has(a)) return; gor.add(a);
     rsKayit.push({ id: r.id, firma: r.firma || r.dosya, video: k.video, kaynak: k.kaynak, gun: rsIst(k.bitis || k.zaman), t: k.bitis || k.zaman }); }));

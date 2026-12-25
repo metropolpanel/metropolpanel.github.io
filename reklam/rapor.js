@@ -25,12 +25,17 @@
   // depo: firmanın depodaki kayıtları (olusturma, bitis); kayit: { firma, gun } yayınlar (reklam dosyası yenilense de ilk giriş korunur)
   function led(firma, depo, kayit, bas, son, bugun) {
     const k = anahtar(firma), d = depo.filter(a => a.olusturma && anahtar(a.firma || a.dosya) === k); if (!d.length) return null;
-    const ilk = d.map(a => istGun(a.olusturma)).concat(kayit.filter(x => anahtar(x.firma) === k).map(x => x.gun)).sort()[0], giris = ilk > LED_BAS ? ilk : LED_BAS;
-    const cikis = d.every(a => a.bitis) ? d.map(a => a.bitis).sort().pop() : null;
-    let bit = son; if (bugun < bit) bit = bugun; if (cikis && cikis < bit) bit = cikis;
-    const icinde = giris > bas, gun = Math.min(30, icinde ? gunFark(giris, bit) : gunFark(bas, bit) + 1);
+    // Firmanın LED'de olduğu aralıklar; arada boşluk varsa (süresi bitip sonra yeniden giren) o günler sayılmaz
+    const ar = d.map(a => ({ b: istGun(a.olusturma), s: a.bitis || '9999-12-31' })).sort((x, y) => x.b.localeCompare(y.b));
+    // Dosya silinip yenisi yüklendiyse: ara vermeden (en çok 31 gün) süren eski yayınlar ilk girişi geriye taşır
+    kayit.filter(x => anahtar(x.firma) === k).map(x => x.gun).sort().reverse().forEach(g => { if (g < ar[0].b && gunFark(g, ar[0].b) <= 31) ar[0].b = g; });
+    const bl = [];
+    ar.forEach(x => { const b = x.b > LED_BAS ? x.b : LED_BAS, p = bl[bl.length - 1]; if (x.s < b) return; if (p && (p.s >= b || gunFark(p.s, b) <= 1)) { if (x.s > p.s) p.s = x.s; } else bl.push({ b, s: x.s }); });
+    const sinir = bugun < son ? bugun : son, ic = bl.filter(x => x.b <= sinir && x.s >= bas); if (!ic.length) return null;
+    const gun = Math.min(30, ic.reduce((t, x) => { const bit = x.s < sinir ? x.s : sinir; return t + (x.b > bas ? gunFark(x.b, bit) : gunFark(bas, bit) + 1); }, 0));
+    const giris = ic[0].b, icinde = giris > bas, cikis = ic[ic.length - 1].s;
     if (gun < 1) return null;
-    return { gun, giris: icinde ? giris : null, cikis: cikis && cikis < son && cikis <= bugun ? cikis : null, bit, satir: [['Günlük', String(LED_GUN), ledSure(LED_GUN)], [`Bu dönemde (${gun} gün)`, (gun * LED_GUN).toLocaleString('tr-TR'), ledSure(gun * LED_GUN)]] };
+    return { gun, giris: icinde ? giris : null, cikis: cikis < son && cikis <= bugun ? cikis : null, satir: [['Günlük', String(LED_GUN), ledSure(LED_GUN)], [`Bu dönemde (${gun} gün)`, (gun * LED_GUN).toLocaleString('tr-TR'), ledSure(gun * LED_GUN)]] };
   }
   const ledNot = l => 'Denizli Organize Sanayi Bölgesi' + (l.giris ? ` · Giriş: ${trGun(l.giris)}` : '') + (l.cikis ? ` · Bitiş: ${trGun(l.cikis)}` : '');
   const ledHtml = l => l ? `<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">${ledNot(l)}</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr>${l.satir.map(x => `<tr><td>${x.join('</td><td>')}</td></tr>`).join('')}</table>` : '';
