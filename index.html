@@ -2909,7 +2909,7 @@ function msCiz() {
 // şu an çıkan videolar (PC sinyalinden, yüzdesiyle)
 function msCanliCiz() {
   const k = $('msCn'); if (!k) return;
-  k.innerHTML = Object.values(cihazlar).filter(c => acikMi(c) && ((c.bilgi || {}).montaj || {}).video && !/^(bitti|taslak|hata|boşta)/.test(c.bilgi.montaj.durum || '')).map(c => `<div class="msC"><i></i><span><b>${esc(String(c.ad || '').replace(/\s+PC.*$/, ''))}</b> şu an çıkarıyor: ${esc(c.bilgi.montaj.video)}${c.bilgi.montaj.yuzde != null ? ` · %${Number(c.bilgi.montaj.yuzde)}` : ''}</span></div>`).join('');
+  k.innerHTML = Object.values(cihazlar).filter(c => c.id !== 'ofis' && acikMi(c) && ((c.bilgi || {}).montaj || {}).video && !/^(bitti|taslak|hata|boşta)/.test(c.bilgi.montaj.durum || '')).map(c => `<div class="msC"><i></i><span><b>${esc(String(c.ad || '').replace(/\s+PC.*$/, ''))}</b> şu an çıkarıyor: ${esc(c.bilgi.montaj.video)}${c.bilgi.montaj.yuzde != null ? ` · %${Number(c.bilgi.montaj.yuzde)}` : ''}</span></div>`).join('');
 }
 const msTazele = () => { if (rol !== 'yonetici') return; clearTimeout(msBek); msBek = setTimeout(msYukle, 1500); };
 function msSinyal(e, y) { const a = JSON.stringify(((e || {}).bilgi || {}).montaj || null), b = JSON.stringify(((y || {}).bilgi || {}).montaj || null); if (a === b || rol !== 'yonetici') return; msCanliCiz(); if (/^(bitti|taslak|hata)/.test((JSON.parse(b) || {}).durum || '')) msTazele(); }
