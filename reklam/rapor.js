@@ -17,8 +17,22 @@
   const anahtar = s => { const a = firmaAd(s).replace(/\s+/g, ''); return AYNI[a] || a; };
   const sureYaz = s => { s = Math.round(s); const d = Math.floor(s / 60); return d ? `${d} dk ${s % 60} sn` : `${s} sn`; };
 
-  // OSB LED ekran oynatma süresi — sadece PDF raporlarda; bütün firmalarda aynı, sabit değer (49 firma × 8 sn + 5 dk diğer reklam, 7/24)
-  const LED = [['Günlük', '125', '17 dk'], ['Aylık (30 gün)', '3.750', '8 saat 20 dk']];
+  // OSB LED ekran oynatma süresi (sadece raporlarda): günde 125 gösterim × 8 sn; 49 firma × 8 sn + 5 dk diğer reklam, 7/24.
+  // Firma ay içinde eklendiyse yalnız kalan günler sayılır (12'sinde giren, 30 çeken ayda 18 gün). Tam ay en çok 30 gün = 3.750 gösterim.
+  const LED_GUN = 125, LED_SN = 8, gunFark = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+  const ledSure = n => { const dk = Math.round(n * LED_SN / 60), sa = Math.floor(dk / 60); return [sa && sa + ' saat', (dk % 60 || !sa) && dk % 60 + ' dk'].filter(Boolean).join(' '); };
+  // depo: firmanın depodaki kayıtları (olusturma, bitis); kayit: { firma, gun } yayınlar (reklam dosyası yenilense de ilk giriş korunur)
+  function led(firma, depo, kayit, bas, son, bugun) {
+    const k = anahtar(firma), d = depo.filter(a => a.olusturma && anahtar(a.firma || a.dosya) === k); if (!d.length) return null;
+    const giris = d.map(a => istGun(a.olusturma)).concat(kayit.filter(x => anahtar(x.firma) === k).map(x => x.gun)).sort()[0];
+    const cikis = d.every(a => a.bitis) ? d.map(a => a.bitis).sort().pop() : null;
+    let bit = son; if (bugun < bit) bit = bugun; if (cikis && cikis < bit) bit = cikis;
+    const icinde = giris > bas, gun = Math.min(30, icinde ? gunFark(giris, bit) : gunFark(bas, bit) + 1);
+    if (gun < 1) return null;
+    return { gun, giris: icinde ? giris : null, cikis: cikis && cikis < son && cikis <= bugun ? cikis : null, bit, satir: [['Günlük', String(LED_GUN), ledSure(LED_GUN)], [`Bu dönemde (${gun} gün)`, (gun * LED_GUN).toLocaleString('tr-TR'), ledSure(gun * LED_GUN)]] };
+  }
+  const ledNot = l => 'Denizli Organize Sanayi Bölgesi' + (l.giris ? ` · Giriş: ${trGun(l.giris)}` : '') + (l.cikis ? ` · Bitiş: ${trGun(l.cikis)}` : '');
+  const ledHtml = l => l ? `<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">${ledNot(l)}</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr>${l.satir.map(x => `<tr><td>${x.join('</td><td>')}</td></tr>`).join('')}</table>` : '';
 
   function hazirla(kayit, depo, ay, bugun) {
     const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
@@ -41,6 +55,8 @@
       return f;
     }).sort((a, b) => b.video - a.video || a.ad.localeCompare(b.ad, 'tr'));
     let bas = ay + '-01', son = aySon(ay);
+    const yayin = kayit.flatMap(k => (k.reklamlar || []).map(r => ({ firma: r.firma || r.dosya, gun: istGun(k.bitis || k.zaman) })));
+    liste.forEach(f => { f.led = led(f.k, depo, yayin, bas, son, bugun); });
     const eksikBas = !!ilk && ilk > bas && ilk <= son, suruyor = bugun < son;
     if (eksikBas) bas = ilk; if (suruyor && bugun >= bas) son = bugun;
     return { ay, ad: ayAd(ay), bas, son, eksikBas, suruyor, liste };
@@ -79,15 +95,17 @@
     if (r.suruyor) not.push('Ay henüz tamamlanmadığı için ara rapordur.');
     if (y + not.length * 4.5 > 274) { d.addPage(); y = 24; }
     yaz(not, L, y + 3, 8.5, 0, GRI);
+    if (f.led) {
     y += 3 + not.length * 4.5 + 12;
     if (y + 34 > 274) { d.addPage(); y = 24; }
-    yaz('LED ekran oynatma süresi', L, y, 13, 1); yaz('Denizli Organize Sanayi Bölgesi', L, y + 5.5, 10, 0, GRI); y += 15;
+    yaz('LED ekran oynatma süresi', L, y, 13, 1); yaz(ledNot(f.led), L, y + 5.5, 10, 0, GRI); y += 15;
     yaz('Dönem', L, y, 9, 1, GRI); yaz('Gösterim', 120, y, 9, 1, GRI, sag); yaz('Süre', R, y, 9, 1, GRI, sag); d.setDrawColor('#9aa49e'); d.setLineWidth(.3); d.line(L, y + 2.5, R, y + 2.5); y += 8.5;
-    LED.forEach(([a, g, s]) => { yaz(a, L, y, 10); yaz(g, 120, y, 10, 1, null, sag); yaz(s, R, y, 10, 1, null, sag); d.setDrawColor('#e1e6e3'); d.setLineWidth(.2); d.line(L, y + 3.6, R, y + 3.6); y += 8.8; });
+    f.led.satir.forEach(([a, g, s]) => { yaz(a, L, y, 10); yaz(g, 120, y, 10, 1, null, sag); yaz(s, R, y, 10, 1, null, sag); d.setDrawColor('#e1e6e3'); d.setLineWidth(.2); d.line(L, y + 3.6, R, y + 3.6); y += 8.8; });
+    }
     const n = d.getNumberOfPages();
     for (let i = 1; i <= n; i++) { d.setPage(i); yaz(`Metropol TV · Rapor tarihi ${trGun(bugun)}`, L, 286, 8.5, 0, GRI); yaz(`${i} / ${n}`, R, 286, 8.5, 0, GRI, sag); }
     return d;
   }
   const dosyaAd = (ad, r) => `${ad.replace(/[^\p{L}\p{N} ._-]/gu, '')} - ${r.ad} Reklam Raporu.pdf`;
-  kok.Rapor = { hazirla, pdf, dosyaAd, istGun, ayKay, ayAd, trGun, sureYaz };
+  kok.Rapor = { hazirla, pdf, dosyaAd, istGun, ayKay, ayAd, trGun, sureYaz, led, ledHtml };
 })(typeof window === 'undefined' ? globalThis : window);

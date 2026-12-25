@@ -99,7 +99,7 @@ if (panelden) geriPanel();
     if (s.error || y.error) throw s.error || y.error;
     if (!s.data) geriPanel();
     if (!s.data && !y.data) { $('ozet').textContent = 'Bu sayfa yalnızca yöneticilere açıktır.'; $('hepsi').hidden = true; return; }
-    const [k, d, n, b, l] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure', 'id'), b64('lib/inter-400Regular.ttf'), b64('lib/inter-700Bold.ttf'), b64('../logo.png')]);
+    const [k, d, n, b, l] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure,olusturma,bitis', 'id'), b64('lib/inter-400Regular.ttf'), b64('lib/inter-700Bold.ttf'), b64('../logo.png')]);
     kayit = k; depo = d; kaynak = { normal: n, kalin: b, logo: 'data:image/png;base64,' + l }; ciz();
   } catch (e) { console.error(e); $('ozet').textContent = ''; $('hata').textContent = 'Kayıtlar yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'; }
 })();
