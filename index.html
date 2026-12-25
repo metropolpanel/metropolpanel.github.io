@@ -522,6 +522,7 @@ body.acik #kilit{background:radial-gradient(ellipse 100% 70% at 50% 0,#fde8e8,#f
 #ogBant{display:none;position:fixed;left:0;right:0;top:0;z-index:312;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;align-items:center;justify-content:center;gap:10px;font-size:12px;background:#1d2a5a;color:#dbe4ff}
 body.olarakgor #ogBant,body.hesapgec #ogBant{display:flex}body.hesapgec .sc{padding-top:calc(76px + env(safe-area-inset-top))}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
+body.pgBek::after{content:'';position:fixed;inset:0;z-index:961;background:#070907 url(logo.png) center/220px auto no-repeat}body.acik.pgBek::after{background-color:#f3f5f3}
 #pg{position:fixed;inset:0;z-index:962;display:none;align-items:center;justify-content:center;padding:24px;background:#070907;text-align:center}#pg.acik{display:flex}#pg>div{width:100%;max-width:320px}#pg img{width:220px;max-width:100%;margin-bottom:30px}#pg b{display:block;font-size:22px;margin-bottom:8px}#pg p{color:#9aa49c;font-size:15px;line-height:1.5;margin:0 0 22px}#pg button{width:100%;min-height:52px;font-size:16px;font-weight:600}
 #pgH{position:relative;width:148px;height:148px;margin:0 auto 24px;display:none;align-items:center;justify-content:center;font-size:68px;font-weight:700;font-variant-numeric:tabular-nums}#pgH svg{position:absolute;inset:0;transform:rotate(-90deg)}#pgH circle{fill:none;stroke:rgba(127,150,135,.2);stroke-width:7}#pgH circle+circle{stroke:#22a447;stroke-linecap:round;stroke-dasharray:427;stroke-dashoffset:427;transition:stroke-dashoffset 1s linear}#pg.say #pgH,#pg.tamam #pgH{display:flex}#pg.say button,#pg.tamam button{display:none}#pg.tamam #pgH{color:#22a447}
 body.acik #pg{background:#f3f5f3}body.acik #pg p{color:#5f6b62}
@@ -1160,6 +1161,7 @@ document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dat
 async function oturum() {
   const { data } = await sb.auth.getSession();
   $('giris').style.display = data.session ? 'none' : 'block';
+  if (data.session && PG_ESKI) { document.body.classList.add('pgBek'); setTimeout(() => document.body.classList.remove('pgBek'), 12000); } // güncelleme var mı belli olana kadar panel görünmez
   $('uyg').style.display = data.session ? 'block' : 'none';
   if (data.session) { if (!yeniGiris) zvKontrol(data.session.user.id); rolBul(data.session.user); }
 }
@@ -1170,9 +1172,9 @@ async function rolBul(u) {
   const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle();
   if (y.data) rol = 'yonetici';
   else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { rol = 'personel'; benimCihaz = p.data.cihaz; } }
-  if (!rol) { if (zvAcik && zvKapatF) zvKapatF(); $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
+  if (!rol) { document.body.classList.remove('pgBek'); if (zvAcik && zvKapatF) zvKapatF(); $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
   if (yeniGiris && rol !== girisTuru) {
-    await sb.auth.signOut(); rol = null; $('uyg').style.display = 'none'; $('giris').style.display = 'block';
+    document.body.classList.remove('pgBek'); await sb.auth.signOut(); rol = null; $('uyg').style.display = 'none'; $('giris').style.display = 'block';
     $('girisHata').textContent = girisTuru === 'yonetici' ? 'Bu hesap yönetici değil. Personel girişini kullan.' : 'Bu hesap yönetici hesabı. Yönetici girişini kullan.';
     return;
   }
@@ -2060,6 +2062,7 @@ let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
 function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
 acilisBagla(); pencereler();
+try { if (sessionStorage.pgGec) { delete sessionStorage.pgGec; acilisBitti = true; clearTimeout(acilisZ); $('acilis').remove(); } } catch {}
 // Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
 function acilisIlk() {
   const p = acilisSesi();
@@ -2941,17 +2944,23 @@ const pgAl = k => { try { return PG.bellek[k] ?? localStorage.getItem('pg_' + k)
 if (!PG_ESKI && pgAl('surum') === null) pgYaz('surum', '0'); // yeni cihaz: ilk sürüm sessizce kaydedilir
 // Kurulum sürerken eski ve yeni sürüm bir arada durur: küçük olan, çalışan sürümdür
 async function pgSurum() { try { const n = (await caches.keys()).map(k => +((/^metropol-v(\d+)$/.exec(k) || [])[1] || 0)).filter(Boolean); return n.length ? Math.min(...n) : 0; } catch { return 0; } }
-function pgKilit(ac) { for (const c of document.body.children) if (!/^(pg|zv|gnc|kilit|bakim)$/.test(c.id) && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) { if (ac) { if (!c.inert) { c.inert = true; c.dataset.pg = 1; } } else if (c.dataset.pg) { c.inert = false; delete c.dataset.pg; } } }
+// Sitedeki en yeni sürüm: panel açılmadan önce bilinsin diye doğrudan siteden sorulur (en çok 3 sn)
+const pgSor = () => { PG.sorma = Date.now(); PG.soz = Promise.race([fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { PG.site = Math.max(PG.site || 0, +((/metropol-v(\d+)/.exec(t) || [])[1] || 0)); }).catch(() => {}), new Promise(r => setTimeout(r, 3000))]); };
+pgSor(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - PG.sorma > 20000) pgSor(); });
+function pgKilit(ac) { for (const c of document.body.children) if (!/^(pg|zv|gnc|kilit|bakim|acilis)$/.test(c.id) && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) { if (ac) { if (!c.inert) { c.inert = true; c.dataset.pg = 1; } } else if (c.dataset.pg) { c.inert = false; delete c.dataset.pg; } } }
 async function pgKontrol(bk) {
-  if (!PG.aktif || PG.acik) return;
-  const v = await pgSurum(), son = bk.acik || !bk.zaman ? '' : String(Date.parse(bk.zaman)), eskiV = pgAl('surum'), eskiB = pgAl('bakim');
+  if (!PG.aktif || PG.acik) return document.body.classList.remove('pgBek');
+  await PG.soz;
+  const v = Math.max(await pgSurum(), PG.site || 0), son = bk.acik || !bk.zaman ? '' : String(Date.parse(bk.zaman)), eskiV = pgAl('surum'), eskiB = pgAl('bakim');
   if (eskiB === null) pgYaz('bakim', son || '0');
   if (eskiV === '0' && v) pgYaz('surum', v);
-  const gerek = (v && eskiV !== '0' && +eskiV !== v) || (son && eskiB !== null && eskiB !== son);
-  if (!gerek || bk.acik || PG.acik || olarakGor || zvAcik || document.hidden || $('acilis') || document.querySelector('.rsO') || $('kilit').classList.contains('acik') || document.body.classList.contains('hesapgec')) return;
+  const gerek = (v && eskiV !== '0' && +eskiV < v) || (son && eskiB !== null && eskiB !== son);
+  if (PG.acik) return;
+  if (!gerek || bk.acik || olarakGor || document.hidden || document.querySelector('.rsO') || $('kilit').classList.contains('acik') || document.body.classList.contains('hesapgec')) { document.body.classList.remove('pgBek'); if (PG.yenile) location.reload(); return; }
+  if (zvAcik) { if (!PG.sira) { PG.sira = true; setTimeout(() => { PG.sira = false; pgKontrol(bk); }, 300); } document.body.classList.add('pgBek'); return; } // önce zorunlu video, hemen ardından bu ekran
   PG.acik = true; PG.son = son; const k = $('pg'); k.classList.remove('say', 'tamam'); $('pgB').textContent = 'Panel güncellendi'; $('pgM').textContent = 'Devam etmek için paneli güncelleyin.'; $('pgC').style.strokeDashoffset = 427;
   if (k.parentElement !== document.body) document.body.appendChild(k); // kapatılan bölümün içinde kalırsa düğmeye basılamaz
-  k.classList.add('acik'); pgKilit(true); $('pgT').focus({ preventScroll: true });
+  k.classList.add('acik'); document.body.classList.remove('pgBek'); pgKilit(true); $('pgT').focus({ preventScroll: true });
 }
 $('pgT').onclick = async () => {
   const k = $('pg'), bekle = ms => new Promise(r => setTimeout(r, ms)); if (k.classList.contains('say')) return;
@@ -2959,15 +2968,15 @@ $('pgT').onclick = async () => {
   let kayit = null; if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => { kayit = r; return r && r.update(); }).catch(() => {});
   for (let n = 5; n > 0; n--) { $('pgS').textContent = n; await bekle(30); $('pgC').style.strokeDashoffset = 427 * (n - 1) / 5; await bekle(970); }
   // O sırada yeni sürüm iniyorsa bitmesini bekle (en çok 8 sn), yoksa ekran ikinci kez çıkar
-  for (let i = 0; i < 40 && !PG.yenile && kayit && (kayit.installing || kayit.waiting || (kayit.active && kayit.active.state === 'activating')); i++) await bekle(200);
-  const v = await pgSurum(); if (v) pgYaz('surum', v); if (PG.son) pgYaz('bakim', PG.son);
+  for (let i = 0; i < 40 && !PG.yenile && kayit && (kayit.installing || kayit.waiting || (kayit.active && kayit.active.state === 'activating') || await pgSurum() < (PG.site || 0)); i++) await bekle(200);
+  const v = Math.max(await pgSurum(), PG.site || 0); if (v) pgYaz('surum', v); if (PG.son) pgYaz('bakim', PG.son);
   k.classList.replace('say', 'tamam'); $('pgS').textContent = '✓'; $('pgB').textContent = 'Paneliniz güncel'; $('pgM').textContent = 'Açılıyor…'; await bekle(1300);
-  if (PG.yenile) { location.reload(); return; }
+  if (PG.yenile) { try { sessionStorage.pgGec = 1; } catch {} location.reload(); return; } // açılış animasyonu ikinci kez oynamaz
   k.classList.remove('acik', 'tamam'); pgKilit(false); PG.acik = false;
 };
 async function ayarKontrol() {
   const { data } = await sb.from('ayar').select('anahtar,deger,guncelleme'); const A = Object.fromEntries((data || []).map(x => [x.anahtar, x.deger || {}]));
-  const bk = A.bakim || {}; if (data) pgKontrol({ acik: !!bk.acik, zaman: (data.find(x => x.anahtar === 'bakim') || {}).guncelleme }).catch(() => {});
+  const bk = A.bakim || {}; if (data && !bk.acik && $('bakim').classList.contains('acik')) document.body.classList.add('pgBek'); if (data) pgKontrol({ acik: !!bk.acik, zaman: (data.find(x => x.anahtar === 'bakim') || {}).guncelleme }).catch(() => {});
   $('bkM').textContent = bk.mesaj || 'Panel güncelleniyor, birazdan dönün.'; $('bakim').classList.toggle('acik', !!(bk.acik && rol === 'personel' && !olarakGor));
   if (sahip) { $('mkBakim').innerHTML = bk.acik ? '<i class="ti ti-player-play"></i> Bakım modunu kapat' : '<i class="ti ti-tool"></i> Bakım modunu aç'; $('mkBakim').classList.toggle('br', !!bk.acik);
     $('mkBakDurum').textContent = bk.acik ? 'AÇIK · personel bakım ekranını görüyor' : 'Kapalı · personel paneli normal kullanıyor'; if (bk.mesaj && document.activeElement !== $('mkBakMesaj')) $('mkBakMesaj').value = bk.mesaj; window._bakim = bk; window._kilitli = A.kilitli || {}; }
@@ -3151,7 +3160,7 @@ $('sKaydet').onclick = async () => {
 };
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 3 * 60000); addEventListener('focus', () => r.update()); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); });
-  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; if (PG.acik) PG.yenile = true; else location.reload(); } });
+  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; if (PG.acik || document.body.classList.contains('pgBek')) PG.yenile = true; else location.reload(); } });
 }
 oturum();
 
