@@ -531,6 +531,10 @@ body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:
 .bkY{width:220px;max-width:100%;margin:0 auto 22px;padding:11px 14px 12px;border:1px solid rgba(34,164,71,.35);border-radius:12px;background:rgba(34,164,71,.07);font-size:14px;font-weight:600}
 .bkY>i{display:block;height:4px;margin-top:9px;border-radius:4px;background:linear-gradient(90deg,transparent,#22a447,transparent) 0 0/45% 100% no-repeat rgba(127,150,135,.2);animation:bkYk 1.6s ease-in-out infinite alternate}@keyframes bkYk{from{background-position:0 0}to{background-position:100% 0}}
 .bkA{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-top:22px;padding-top:18px;border-top:1px solid rgba(127,150,135,.22);font-size:14px;line-height:1.45}.bkA>i{font-size:22px;color:#22a447;flex:none}.bkA small{display:block;margin-top:3px;font-size:12px;color:#22a447;font-weight:600}
+/* Şu an yapılan videolar (v48) */
+.vsJ{padding:12px 0;border-top:1px solid rgba(127,150,135,.22);scroll-margin:150px 0}.vsJ:first-child{border-top:none}.vsAd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.vsAd b{font-size:15px;overflow-wrap:anywhere}.vsAd span{flex:none;font-size:14px;font-variant-numeric:tabular-nums}.vsJ .uzC{height:8px;margin:7px 0 6px}
+.vsD{font-size:13px;color:#9aa49c;overflow-wrap:anywhere}.vsD b{font-weight:600;color:#7bd88f}.vsD.s b{color:#7cc4f0}.vsD.h b{color:#f09595}.vsD.b b{color:#e8c460}.uzC.hat i{background:#e5484d}body.acik .vsD{color:#5f6b62}body.acik .vsD b{color:#1e7a38}body.acik .vsD.s b{color:#1f6f9f}body.acik .vsD.h b{color:#b42318}body.acik .vsD.b b{color:#8a6410}
+.vsQ{margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(124,196,240,.4);background:rgba(124,196,240,.07)}.vsQ .ckO{width:100%;font-weight:500}.vsQ .uzM{margin-top:4px;max-height:240px}.vsQ .g2{margin:10px 0 0}body.acik #vsKart .asm.hata,body.acik #vsKart .asm.hata *{color:#b42318}#vsKart.mes button{pointer-events:none;opacity:.55}.vsQ button:disabled{opacity:.45}
 /* Otopilota devret (v47.1) */
 .ckO{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:8px}.ckO>i:first-child{font-size:20px;color:#22a447}.ckO>span{flex:1}.ckO small{display:block;font-size:12px;color:#9a9a9a}.ckO.sec{border-color:#22a447}.ckO.sec>i:last-child{color:#22a447}
 #ckKart button:disabled{opacity:.45;cursor:not-allowed}#ckKart.mes button{pointer-events:none;opacity:.55}.ckJ,#ckF>*,.ckJ>.asm:last-child{scroll-margin:150px 0}.ckJ>.asm:last-child,#ckF>.asm:last-child{margin-top:10px}.ckJ{padding:12px 0;border-top:1px solid rgba(127,150,135,.22)}.ckJ .ckO{margin:0}.ckY{margin-top:12px}.ckP{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.ckP button{margin:0;padding:10px 6px;font-size:14px}.ckP small{display:block;font-size:12px;font-weight:400;color:#9a9a9a;margin-top:2px}.ckP .sec{border-color:#22a447;background:rgba(34,164,71,.14)}.ckP .kpl:not(.sec){opacity:.6}#ckKart .uzS .g2 button{padding:11px 4px;font-size:13px}#ckKart .st{white-space:nowrap}
@@ -755,6 +759,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
     <div class="cd tik" data-git="video"><i class="ti ti-video ic"></i><div class="kb">Videolar</div><div class="m" id="kVideo">Onay ve montaj</div></div>
     <div class="cd tik" data-git="haber"><i class="ti ti-world ic"></i><div class="kb">Site haberleri</div><div class="m" id="kHaber">Yayında, pasif, revize</div></div>
   </div>
+  <div class="cd" id="vsKart" style="display:none"><div id="vsU"></div><div id="vsL"></div><div id="vsA"></div></div>
   <div class="cd" id="ckKart" style="display:none"><div id="ckU"></div><div id="ckL"></div><div id="ckA"></div><div id="ckF"></div></div>
   <div class="cd">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-message-chatbot" style="color:#22a447"></i> Claude'a yaz</div>
@@ -1817,7 +1822,7 @@ function ckForm(baska) {
   const A = ckE.pcler || [], cok = A.length > 1, T = ckTumu();
   if (baska && !A.length) return [];
   if (baska && !ckYeni) return ['<button class="ckY" onclick="ckYeniAc(true)"><i class="ti ti-plus"></i> Başka video devret</button>'];
-  const ust = `<div class="${baska ? 'ckY' : ''}">${ckBas('ti-robot', baska ? 'Başka video devret' : 'Otopilota devret')}<div class="m" style="margin:3px 0 12px">Sen çık, işi PC bitirsin. Metni, kapağı ve videoyu sormadan Telegram grubuna gönderir.</div></div>`;
+  const ust = `<div class="${baska ? 'ckY' : ''}">${ckBas('ti-robot', baska ? 'Başka video devret' : 'Otopilota devret')}<div class="m" style="margin:3px 0 12px">Sen yoksan yerine hallet: PC işi kendisi bitirir. Metni, kapağı ve videoyu sormadan Telegram grubuna gönderir.</div></div>`;
   if (!A.length) return [ust, ckKutu('soru', 'ti-download', 'Bilgisayarın programı yenilenince burada açılır.')];
   if (ckF.id && !ckSecili()) ckF.id = '';
   if (!A.some(p => p.id === ckF.pc) && !(cok && ckF.pc === '*')) ckF.pc = (A.find(p => p.id === benimCihaz) || A[0]).id;
@@ -1935,6 +1940,75 @@ window.ckIzle = async (n, b) => { b.disabled = true; const u = await ckAdres(n, 
   k.innerHTML = `<video controls controlslist="nofullscreen" playsinline preload="metadata" src="${esc(u)}"></video><div class="g2"><button onclick="uzakBuyut(this,'video')"><i class="ti ti-maximize"></i> Büyüt</button><button onclick="uzakOnzKapat(this)"><i class="ti ti-x"></i> Önizlemeyi kapat</button></div>`; };
 const ckKaydir = (f, n = 0) => { const e = $('acilis') || document.querySelector('#hosg.acik') ? null : f(); e ? e.scrollIntoView({ behavior: 'smooth', block: 'start' }) : n < 60 && setTimeout(() => ckKaydir(f, n + 1), 250); }; // açılış ekranı kapanınca kaydırır
 window.ckGit = n => { git('ana'); setTimeout(() => ckKaydir(() => $('ckJ' + n) || $('ckKart')), 150); };
+// ===== Şu an yapılan videolar (v48): herkes kendi PC'sindeki, yönetici bütün PC'lerdeki montajların yüzdesini, aşamasını, hatasını görür. =====
+// PC başındaki Claude'un sorusu (haber KJ'si + metin) buraya da düşer; cevap aynı Claude'a gider, otopilota devretmek gerekmez. Soru metni sunucudan sadece yetkili kişiye gelir (montaj_sorular).
+let vsQ = [], vsF = {}, vsImza = '', vsHep = false, vsPc = '', vsMes = false, vsM = null, vsGoster = 0, vsSon = 0;
+const VS_Y = { 'Hazırlık': 8, 'Kurgu planı yazılıyor': 18, 'Ses temizliği': 28, 'Ses temizlendi': 40, 'Taslak çıkıyor': 45, 'Taslak hazır': 55, 'Video çıkıyor': 60, 'Düzeltme yapılıyor': 60, 'Video hazır': 82, 'Kontrol ediliyor': 84, 'Video hazır, kontrol edildi': 88, 'Kontrol: düzeltme gerekiyor': 88 };
+const VS_D = { soru: ['s', 'Cevabını bekliyor'], hata: ['h', 'Hata verdi'], yarida: ['h', 'Yarıda kaldı'], calisiyor: ['', 'Yapılıyor'], bekliyor: ['b', 'Bilgisayarda seni bekliyor'], onayda: ['b', 'Telegram\'da onay bekliyor'], hazir: ['', 'Video hazır'], dur: ['b', ''], kapali: ['b', 'PC kapalı ya da internetsiz'] }, VS_S = ['soru', 'hata', 'yarida', 'calisiyor', 'bekliyor', 'onayda', 'dur', 'hazir', 'kapali'];
+// v48 öncesi PC sadece aşama yazısını yollar: yüzde ve durum ondan çıkarılır
+function vsCoz(c, m) {
+  const a = String(m.asama || ''), y = /^(.*?) · %(\d+)$/.exec(a), ad = (y ? y[1] : a).replace(/ \(yarıda kaldı\)$/, ''), taze = Date.now() - Date.parse(m.zaman) < 12 * 60000; let yz = m.yuzde, d = m.durum;
+  if (yz == null) { yz = VS_Y[ad] || 5; if (y) yz = Math.round(ad === 'Taslak çıkıyor' ? 45 + y[2] / 10 : 60 + y[2] * .22); }
+  if (!d) d = /yarıda kaldı/.test(a) ? 'yarida' : y || (taze && /(Hazırlık|Ses temizliği|çıkıyor|ediliyor|yapılıyor)$/.test(ad)) ? 'calisiyor' : /^Video hazır/.test(ad) ? 'hazir' : 'dur';
+  if (!acikMi(c)) d = 'kapali';
+  const v = String(m.video || ''), i = v.indexOf(' - ');
+  return { ...m, pc: c.id, pcAd: String(c.ad || '').replace(/\s+PC.*$/, ''), asama: ad, yuzde: Math.max(1, Math.min(100, yz)), durum: d, konu: i > 0 ? v.slice(i + 3) : '' };
+}
+function vsListe() {
+  const L = Object.values(cihazlar).filter(c => c.id !== 'yayin' && (rol === 'yonetici' || c.id === benimCihaz)).flatMap(c => (Array.isArray((c.bilgi || {}).montajlar) ? c.bilgi.montajlar : []).map(m => vsCoz(c, m)));
+  for (const q of vsQ) { const m = L.find(x => x.pc === q.cihaz && x.id === q.kimlik); if (m) { if (!m.q || q.durum === 'acik') m.q = q; } else if (q.durum === 'acik' && q.canli) { const c = cihazlar[q.cihaz] || {}; L.push({ id: q.kimlik || 'q' + q.no, pc: q.cihaz, pcAd: String(c.ad || '').replace(/\s+PC.*$/, ''), ad: q.ad, asama: '', yuzde: 40, zaman: q.zaman, konu: '', q }); } }
+  for (const m of L) if (m.q && m.q.durum === 'acik' && m.q.canli && m.durum !== 'kapali') m.durum = 'soru'; else if (m.durum === 'soru') m.durum = 'bekliyor';
+  return L.sort((a, b) => VS_S.indexOf(a.durum) - VS_S.indexOf(b.durum) || Date.parse(b.zaman) - Date.parse(a.zaman));
+}
+function vsSoruCiz(m) {
+  const q = m.q; if (!q) return [ckBos, ckBos];
+  if (q.durum === 'cevaplandi') return [ckKutu('bitti', 'ti-circle-check', `Cevap bilgisayara gitti.${q.secim ? `\nSeçilen: ${q.secenek[q.secim - 1]}` : ''}${q.not ? `\nİstenen: ${q.not}` : ''}`), ckBos];
+  if (m.durum !== 'soru') return [ckKutu('soru', 'ti-device-desktop', 'Bilgisayar şu an cevabı alamıyor. Bilgisayardan cevapla.'), ckBos];
+  const f = vsF[q.no] = vsF[q.no] || { sec: q.secenek.length === 1 ? 1 : 0, not: '', ac: false }, n = q.no, hazir = !q.secenek.length || f.sec;
+  return [`<div class="vsQ">${q.soru ? `<div style="font-weight:600;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.soru)}</div>` : ''}${q.secenek.map((x, i) => `<button class="ckO${f.sec === i + 1 ? ' sec' : ''}" aria-pressed="${f.sec === i + 1}" onclick="vsSec(${n},${i + 1})"><span>${esc(x)}</span><i class="ti ${f.sec === i + 1 ? 'ti-circle-check' : 'ti-circle'}"></i></button>`).join('')}${q.metin ? `<div class="m" style="margin:6px 0 4px">Haber metni</div><div class="uzM">${esc(q.metin)}</div>` : ''}
+    ${f.ac ? '' : `<div class="g2"><button class="bg" ${hazir ? '' : 'disabled'} onclick="vsCevap(${n})"><i class="ti ti-check"></i> Onayla</button><button onclick="vsNotAc(${n},true)"><i class="ti ti-pencil"></i> Değişiklik iste</button></div>${hazir ? '' : '<div class="m" style="margin-top:8px">Onaylamak için önce birini seç.</div>'}`}</div>`,
+    f.ac ? `<div><textarea id="vsN${n}" maxlength="2000" aria-label="İstediğin değişiklik" placeholder="Ne değişsin? Örn. KJ şöyle olsun, metinde unvan düzelsin" style="min-height:84px;margin-top:10px" oninput="vsYaz(${n},this.value)"></textarea><div class="g2" style="margin:8px 0 0"><button class="bg" onclick="vsCevap(${n},true)"><i class="ti ti-send"></i> Gönder</button><button onclick="vsNotAc(${n},false)">Vazgeç</button></div></div>` : ckBos];
+}
+function vsCiz() {
+  const k = $('vsKart'); if (!k || !rol) return; const T = vsListe(), P = [...new Map(T.map(m => [m.pc, m.pcAd])).entries()]; if (vsPc && !P.some(p => p[0] === vsPc)) vsPc = '';
+  k.style.display = T.length ? 'block' : 'none'; if (!T.length) return;
+  const L = T.filter(m => !vsPc || m.pc === vsPc), on = m => /^(soru|calisiyor|hata|yarida)$/.test(m.durum) || (m.q && m.q.durum === 'cevaplandi') || Date.now() - Date.parse(m.zaman) < 3 * 3600000, A = L.filter(on).slice(0, 6), G = vsHep ? L : A.length ? A : L.slice(0, 2), l = $('vsL'), say = d => T.filter(m => m.durum === d).length;
+  const oz = [say('calisiyor') && `${say('calisiyor')} yapılıyor`, say('soru') && `${say('soru')} cevap bekliyor`, say('hata') + say('yarida') && `${say('hata') + say('yarida')} sorunlu`].filter(Boolean).join(' · ');
+  ckYerlestir($('vsU'), [ckBas('ti-movie', 'Şu an yapılan videolar', oz || `${T.length} video`), P.length > 1 ? `<div class="ckP" style="grid-template-columns:repeat(auto-fit,minmax(66px,1fr));margin:10px 0 2px">${[['', 'Hepsi'], ...P].map(([id, ad]) => `<button class="${vsPc === id ? 'sec' : ''}" aria-pressed="${vsPc === id}" data-pc="${esc(id)}" onclick="vsPcSec(this.dataset.pc)">${esc(ad)}<small>${T.filter(m => !id || m.pc === id).length} video</small></button>`).join('')}</div>` : ckBos]);
+  G.forEach((m, i) => {
+    const id = 'vsJ_' + m.pc + '_' + m.id; let d = document.getElementById(id); if (!d) { d = document.createElement('div'); d.id = id; d.className = 'vsJ'; } if (l.children[i] !== d) l.insertBefore(d, l.children[i] || null);
+    const [r, t] = VS_D[m.durum], hatali = /^(hata|yarida)$/.test(m.durum), y = hatali || m.durum !== 'hazir' ? m.yuzde : 100;
+    ckYerlestir(d, [`<div class="vsAd"><b>${esc(m.ad)}${m.konu ? ` <span style="font-weight:400;color:#9aa49c">· ${esc(m.konu)}</span>` : ''}</b><span>%${y}</span></div>`,
+      `<div class="uzC${hatali ? ' hat' : /^(calisiyor|hazir)$/.test(m.durum) ? '' : ' dur'}" role="progressbar" aria-valuenow="${y}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(m.ad)}"><i style="width:${y}%"></i></div>`,
+      `<div class="vsD ${r}">${m.durum === 'calisiyor' ? '<span class="dt on"></span> ' : ''}<b>${[t, m.durum === 'hazir' ? '' : m.asama].filter(Boolean).map(esc).join(' · ')}</b>${P.length > 1 && !vsPc ? ' · ' + esc(m.pcAd) : ''} · ${uzOnce(m.zaman)}</div>`,
+      hatali ? ckKutu('hata', 'ti-alert-triangle', m.hata || 'İş yarıda kesildi. Bilgisayardaki Claude\'a "devam et" yaz.') : ckBos, ...vsSoruCiz(m), vsM && m.q && vsM.no === m.q.no ? ckKutu('hata', 'ti-circle-x', vsM.m) : ckBos]);
+    const e = m.q && $('vsN' + m.q.no); if (e && document.activeElement !== e && e.value !== vsF[m.q.no].not) e.value = vsF[m.q.no].not;
+  });
+  while (l.children.length > G.length) l.lastElementChild.remove(); const kalan = L.length - G.length;
+  ckYerlestir($('vsA'), kalan > 0 || vsHep ? [`<button style="margin-top:6px" onclick="vsHepAc()"><i class="ti ti-chevron-${vsHep ? 'up' : 'down'}"></i> ${vsHep ? 'Daralt' : `Bekleyen ${kalan} video daha`}</button>`] : []);
+  if (vsGoster) { const m = T.find(x => x.q && x.q.no === vsGoster); if (m || Date.now() > vsSon + 8000) { vsGoster = 0; git('ana'); setTimeout(() => ckKaydir(() => (m && document.getElementById('vsJ_' + m.pc + '_' + m.id)) || k), 150); } }
+}
+async function vsYukle() { if (olarakGor) { vsQ = []; return vsCiz(); } const { data, error } = await sb.rpc('montaj_sorular'); if (!error && Array.isArray(data)) vsQ = data; vsCiz(); }
+// PC'nin sinyalinde soru numarası değişince soru sunucudan alınır
+function vsSinyal() { const i = Object.values(cihazlar).flatMap(c => ((c.bilgi || {}).montajlar || []).map(m => m.soru).filter(Boolean)).sort().join(); if (i !== vsImza) { vsImza = i; vsYukle().catch(() => {}); } else vsCiz(); }
+window.vsSec = (n, i) => { vsF[n].sec = vsF[n].sec === i ? 0 : i; vsM = null; vsCiz(); };
+window.vsYaz = (n, t) => { vsF[n].not = t; };
+window.vsNotAc = (n, a) => { vsF[n].ac = a; vsM = null; vsCiz(); const e = $('vsN' + n); if (a && e) e.focus(); };
+window.vsPcSec = p => { vsPc = p; vsCiz(); };
+window.vsHepAc = () => { vsHep = !vsHep; vsCiz(); };
+window.vsCevap = async (n, notlu) => {
+  const f = vsF[n]; if (vsMes || !f) return; const t = notlu ? f.not.trim() : ''; if (notlu && !t) { vsM = { no: n, m: 'Önce ne değişeceğini yaz.' }; return vsCiz(); }
+  vsMes = true; vsM = null; $('vsKart').classList.add('mes');
+  try { const { error } = await sb.rpc('montaj_cevapla', { p_id: n, p_secim: f.sec || null, p_not: t || null }); if (error) throw error; delete vsF[n]; } catch (e) { vsM = { no: n, m: ckOlmadi(e) }; }
+  await vsYukle().catch(() => {}); vsMes = false; $('vsKart').classList.remove('mes'); vsCiz();
+};
+function vsBaslat() {
+  const al = u => Number(new URL(u, location.href).searchParams.get('vs')) || 0, ac = n => { if (n) { vsGoster = n; vsSon = Date.now(); vsYukle().catch(() => {}); } };
+  const n = al(location.href); if (n) history.replaceState(null, '', location.pathname); vsYukle().catch(() => {}); ac(n);
+  setInterval(() => { if (!document.hidden && (vsGoster || (suankiSekme === 'ana' && vsQ.length))) vsYukle().catch(() => {}); }, 12000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) vsYukle().catch(() => {}); });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.url) ac(al(ev.data.url)); });
+}
 // Kart ana sayfadayken yenilenir: iş sürerken 3 sn'de bir, beklerken 15 sn'de bir. Bildirime dokununca (?ck=iş no) o iş açılır.
 const ckHizli = o => o.durum === 'gonder' || CK_S.some(k => /^(revize|gonderiliyor)$/.test(o[k].durum) || ckSurer((o[k].sil || {}).durum)) || (o.durum === 'acik' && (!/^(bitti|hata)$/.test((o.kok || {}).durum) || (!o.is && o.kok.durum === 'bitti') || ckCalis(o)));
 function ckBaslat() {
@@ -2016,7 +2090,7 @@ function baslat() {
   if (basladi) return; basladi = true;
   git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
   sb.channel('panel')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { const e = cihazlar[p.new.id]; cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); msSinyal(e, p.new); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { const e = cihazlar[p.new.id]; cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); msSinyal(e, p.new); vsSinyal(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, () => { reklamKayitCiz(); msTazele(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'olay' }, olaylariYukle)
@@ -2032,14 +2106,14 @@ function baslat() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYenile)
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'komut' }, p => { if (p.new.id === kapakKomut && p.new.durum === 'hata') $('kDurum').textContent = p.new.sonuc; })
     .subscribe();
-  setInterval(durumCiz, 10000);
+  setInterval(() => { durumCiz(); vsCiz(); }, 10000);
   setInterval(() => { if (!document.hidden && $('komutlar').querySelector('.asm .don')) komutlariYukle(); }, 5000);
   setInterval(() => { if (!document.hidden) ayarKontrol(); }, 4000);
   akt('giris', suankiSekme); setInterval(() => { if (!document.hidden) { akt('nabiz', suankiSekme); duyuruKontrol(); ayarKontrol(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); msYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') { kullanimYukle(); msYukle(); } }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); ckBaslat(); if (sahip) setTimeout(ckHatirlat, 4000);
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); ckBaslat(); vsBaslat(); if (sahip) setTimeout(ckHatirlat, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
