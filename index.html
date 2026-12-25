@@ -1903,7 +1903,7 @@ function ckCiz() {
 }
 async function ckYukle() {
   if (olarakGor) return ckCiz(); const n = ++ckSira, { data, error } = await sb.rpc('otopilot_ekran'); if (error || !data || n !== ckSira) return;
-  if (ckM && ckM.z < Date.now()) ckM = null; (data.pcler || []).forEach(p => p.montajlar = iptalsiz(p.montajlar)); ckE = data; const g = ckGoster; ckGoster = 0; if (g) { ckAcik.add(g); ckGizliYaz(ckGizli().filter(x => x !== g)); } ckCiz(); if (!g) return;
+  if (ckM && ckM.z < Date.now()) ckM = null; (data.pcler || []).forEach(p => p.montajlar = iptalsiz(p.montajlar, true)); ckE = data; const g = ckGoster; ckGoster = 0; if (g) { ckAcik.add(g); ckGizliYaz(ckGizli().filter(x => x !== g)); } ckCiz(); if (!g) return;
   if ((data.isler || []).some(o => o.no === g)) return ckGit(g);
   const { data: k } = await sb.from('komut').select('cihaz').eq('id', g).maybeSingle(); if (k && k.cihaz && k.cihaz !== 'yayin') { let s = 0; const z = setInterval(() => { if (cihazlar[k.cihaz]) { clearInterval(z); pcAc(k.cihaz); ckKaydir(() => $('uzK' + g)); } else if (++s > 40) clearInterval(z); }, 500); } // işi başkası devretti (yönetici revize istemişti): o PC'nin iş listesi açılır
 }
@@ -1965,9 +1965,12 @@ function vsCoz(c, m) {
 }
 // İptal edilen işler gösterilmez (Höşmerim, 25.12.2026): yarıda kesilen ve aynı PC'de aynı video için yeniden başlanmış eski denemeler. İş sürdürülürse kendiliğinden geri gelir.
 const isVideo = m => String(m.video || '').replace(/\.TASLAK$/, '').toLocaleLowerCase('tr');
-function iptalsiz(M) {
-  const kal = m => m.durum === 'soru' || m.durum === 'onayda', L = (Array.isArray(M) ? M : []).filter(m => kal(m) || !(m.durum === 'yarida' || /\(yarıda kaldı\)$/.test(m.asama || '')));
-  return L.filter(m => kal(m) || !isVideo(m) || !L.some(x => isVideo(x) === isVideo(m) && Date.parse(x.zaman) > Date.parse(m.zaman)));
+// Aynı videonun eski denemeleri gizlenir, en yenisi kalır (cevap bekleyen soru hariç). Hareketsiz kalan iş de kendiliğinden düşer; yeniden hareket edince geri gelir.
+// Süre: 3 saat; hata 12 saat. Otopilot listesinde (devir) bitmemiş iş 12 saat kalır ki akşam devredilebilsin.
+const isEski = (m, devir) => { const biten = m.durum === 'onayda' || m.durum === 'hazir' || (!m.durum && /^Video hazır/.test(m.asama || '')); return Date.now() - Date.parse(m.zaman) > (m.durum === 'hata' || (devir && !biten) ? 12 : 3) * 3600000; };
+function iptalsiz(M, devir) {
+  const kal = m => m.durum === 'soru', L = (Array.isArray(M) ? M : []).filter(m => kal(m) || !(m.durum === 'yarida' || /\(yarıda kaldı\)$/.test(m.asama || '')));
+  return L.filter(m => kal(m) || (!isEski(m, devir) && (!isVideo(m) || !L.some(x => isVideo(x) === isVideo(m) && Date.parse(x.zaman) > Date.parse(m.zaman)))));
 }
 function vsListe() {
   const L = Object.values(cihazlar).filter(c => c.id !== 'yayin' && (rol === 'yonetici' || c.id === benimCihaz)).flatMap(c => iptalsiz((c.bilgi || {}).montajlar).map(m => vsCoz(c, m)));
