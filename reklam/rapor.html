@@ -33,7 +33,7 @@ h2{font-size:14px;margin:26px 0 8px}
 </style>
 </head>
 <body>
-<header><h1>Aylık Firma Raporları</h1><a class="geri" href="./">Reklam deposu</a></header>
+<header><h1>Aylık Firma Raporları</h1><a class="geri" id="geri" href="./">Reklam deposu</a></header>
 <div class="donem"><button id="once" aria-label="Önceki ay">‹</button><b id="ay"></b><button id="sonra" aria-label="Sonraki ay">›</button></div>
 <p class="m not" id="ozet">Yükleniyor…</p>
 <p id="hata" role="alert"></p>
@@ -90,11 +90,15 @@ $('hepsi').onclick = dene(async () => {
     indir(await z.generateAsync({ type: 'blob' }), `Reklam Raporları - ${rr.ad}.zip`);
   } finally { b.disabled = false; b.textContent = 'Hepsini indir (ZIP)'; }
 });
+const panelden = location.hash === '#panel', geriPanel = () => { $('geri').href = '../'; $('geri').textContent = 'Panele dön'; };
+if (panelden) geriPanel();
 (async () => {
   try {
-    const { data } = await sb.auth.getSession(); if (!data.session) { location.replace('./'); return; }
-    const { data: s, error } = await sb.from('sahip').select('uid').eq('uid', data.session.user.id).maybeSingle();
-    if (error) throw error; if (!s) { $('ozet').textContent = 'Bu sayfa yalnızca sistem sahibine açıktır.'; return; }
+    const { data } = await sb.auth.getSession(); if (!data.session) { location.replace(panelden ? '../' : './'); return; }
+    const uid = data.session.user.id, [s, y] = await Promise.all(['sahip', 'yonetici'].map(t => sb.from(t).select('uid').eq('uid', uid).maybeSingle()));
+    if (s.error || y.error) throw s.error || y.error;
+    if (!s.data) geriPanel();
+    if (!s.data && !y.data) { $('ozet').textContent = 'Bu sayfa yalnızca yöneticilere açıktır.'; $('hepsi').hidden = true; return; }
     const [k, d, n, b, l] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure', 'id'), b64('lib/inter-400Regular.ttf'), b64('lib/inter-700Bold.ttf'), b64('../logo.png')]);
     kayit = k; depo = d; kaynak = { normal: n, kalin: b, logo: 'data:image/png;base64,' + l }; ciz();
   } catch (e) { console.error(e); $('ozet').textContent = ''; $('hata').textContent = 'Kayıtlar yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'; }
