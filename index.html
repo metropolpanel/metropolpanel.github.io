@@ -1746,10 +1746,11 @@ async function kullanicilarYukle() {
   if (rol !== 'yonetici') return;
   const [pr, yo, pe] = await Promise.all([sb.from('profil').select('*').order('olusturma'), sb.from('yonetici').select('uid'), sb.from('personel').select('*')]);
   const yon = new Set((yo.data || []).map(x => x.uid)), per = Object.fromEntries((pe.data || []).map(x => [x.uid, x.cihaz]));
-  const pcler = Object.values(cihazlar).filter(c => c.id !== 'yayin');
+  const pcler = Object.values(cihazlar).filter(c => c.id !== 'yayin' && (sahip || c.id !== 'ofis'));
+  $('uyRol').querySelector('[value="yonetici"]').hidden = !sahip; $('uyRol').querySelector('[value="yonetici"]').disabled = !sahip;   // yönetici yetkisini sadece sahip verir (sunucu da engeller)
   $('kullanicilar').innerHTML = (pr.data || []).map(u => { const r = yon.has(u.uid) ? 'Yönetici' : per[u.uid] ? 'Personel · ' + esc((cihazlar[per[u.uid]] || {}).ad || per[u.uid]) : 'Onay bekliyor';
-    return `<div class="cd"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="${u.foto ? `background-image:url(${u.foto})` : ''}">${u.foto ? '' : esc((u.ad || u.eposta || '?')[0].toLocaleUpperCase('tr'))}</span><div style="min-width:0"><b style="font-size:14px">${esc(u.ad || u.eposta)}</b><div class="m">${u.ad ? esc((u.unvan ? u.unvan + ' · ' : '') + u.eposta) : ''}</div></div></div><div class="m" style="margin-top:4px">${r}</div>${u.uid === benimId ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
-    ${yon.has(u.uid) ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
+    return `<div class="cd"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="${u.foto ? `background-image:url(${u.foto})` : ''}">${u.foto ? '' : esc((u.ad || u.eposta || '?')[0].toLocaleUpperCase('tr'))}</span><div style="min-width:0"><b style="font-size:14px">${esc(u.ad || u.eposta)}</b><div class="m">${u.ad ? esc((u.unvan ? u.unvan + ' · ' : '') + u.eposta) : ''}</div></div></div><div class="m" style="margin-top:4px">${r}</div>${u.uid === benimId || (!sahip && yon.has(u.uid)) ? '' : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
+    ${yon.has(u.uid) || !sahip ? '' : `<button onclick="rolVer('${u.uid}','yonetici')">Yönetici yap</button>`}
     <select id="sec_${u.uid}">${pcler.map(c => `<option value="${esc(c.id)}"${per[u.uid] === c.id ? ' selected' : ''}>${esc(c.ad || c.id)}</option>`).join('')}</select>
     <button onclick="rolVer('${u.uid}','personel')">Personel yap</button>
     ${yon.has(u.uid) || per[u.uid] ? `<button onclick="rolVer('${u.uid}','kaldir')">Yetkiyi al</button>` : ''}</div>
