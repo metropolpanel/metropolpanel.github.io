@@ -1,0 +1,83 @@
+// Aylık firma raporu: hesap + PDF. Sayaçla aynı kural: yalnız onaylanan (durum=kullanildi) videolar.
+(function (kok) {
+  const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const istGun = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+  const trGun = g => g.split('-').reverse().join('.');
+  const aySon = ay => ay + '-' + String(new Date(Date.UTC(+ay.slice(0, 4), +ay.slice(5, 7), 0)).getUTCDate()).padStart(2, '0');
+  const ayKay = (ay, n) => { const d = new Date(Date.UTC(+ay.slice(0, 4), +ay.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  const ayAd = ay => AY[+ay.slice(5, 7) - 1] + ' ' + ay.slice(0, 4);
+  const uzantisiz = s => (s || '').replace(/\.(mp4|mov|webm)$/i, '').trim();
+  // Dosya adındaki yıl, sıra no ve "reklam/sm/yılbaşı" gibi ekler firma adına girmez: "ATASAY 2026-1" → "ATASAY"
+  function firmaAd(s) {
+    const a = uzantisiz(s).replace(/[()_\-]+/g, ' ').toLocaleUpperCase('tr').split(/\s+/).filter(k => k && !/^\d+$/.test(k) && !['REKLAM', 'SM', 'R', 'YILBAŞI'].includes(k)).join(' ');
+    return a || uzantisiz(s).toLocaleUpperCase('tr');
+  }
+  const anahtar = s => firmaAd(s).replace(/\s+/g, '');
+  const sureYaz = s => { s = Math.round(s); const d = Math.floor(s / 60); return d ? `${d} dk ${s % 60} sn` : `${s} sn`; };
+
+  function hazirla(kayit, depo, ay, bugun) {
+    const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
+    let ilk = null;
+    const ekle = ad => { const k = anahtar(ad), v = firma.get(k); const n = firmaAd(ad); if (!v) firma.set(k, { k, ad: n, satir: [] }); else if (n.length > v.ad.length) v.ad = n; return firma.get(k); };
+    depo.filter(a => a.aktif).forEach(a => ekle(a.firma || a.dosya));
+    kayit.forEach(k => {
+      const gun = istGun(k.bitis || k.zaman); if (!ilk || gun < ilk) ilk = gun;
+      (k.reklamlar || []).forEach(r => {
+        const an = k.video + '|' + r.id; if (gor.has(an)) return; gor.add(an);
+        if (gun.slice(0, 7) !== ay) return;
+        ekle(r.firma || r.dosya).satir.push({ gun, t: k.bitis || k.zaman, video: uzantisiz(k.video), reklam: uzantisiz(r.firma || r.dosya), sure: Math.round(Number(sure.get(r.id))) || null });
+      });
+    });
+    const liste = [...firma.values()].map(f => {
+      f.satir.sort((a, b) => a.t.localeCompare(b.t));
+      f.video = new Set(f.satir.map(x => x.video)).size;
+      f.cok = new Set(f.satir.map(x => x.reklam)).size > 1;
+      f.sure = f.satir.length && f.satir.every(x => x.sure) ? f.satir.reduce((t, x) => t + x.sure, 0) : null;
+      return f;
+    }).sort((a, b) => b.video - a.video || a.ad.localeCompare(b.ad, 'tr'));
+    let bas = ay + '-01', son = aySon(ay);
+    const eksikBas = !!ilk && ilk > bas && ilk <= son, suruyor = bugun < son;
+    if (eksikBas) bas = ilk; if (suruyor && bugun >= bas) son = bugun;
+    return { ay, ad: ayAd(ay), bas, son, eksikBas, suruyor, liste };
+  }
+
+  function pdf(jsPDF, kaynak, r, f, ad, bugun) {
+    const d = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    d.addFileToVFS('n.ttf', kaynak.normal); d.addFont('n.ttf', 'I', 'normal');
+    d.addFileToVFS('b.ttf', kaynak.kalin); d.addFont('b.ttf', 'I', 'bold');
+    const L = 20, R = 190, yaz = (t, x, y, p, kalin, renk, o) => { d.setFont('I', kalin ? 'bold' : 'normal'); d.setFontSize(p); d.setTextColor(renk || '#161b18'); d.text(t, x, y, o); };
+    const GRI = '#5d6661', YES = '#1b8a3b', sag = { align: 'right' };
+    d.setProperties({ title: `${ad} - ${r.ad} reklam yayın raporu`, author: 'Metropol TV' });
+    d.addImage(kaynak.logo, 'PNG', L, 16, 48, 12.3, 'logo', 'FAST');
+    yaz('Reklam Yayın Raporu', R, 21, 11, 1, null, sag); yaz(r.ad, R, 27, 10, 0, GRI, sag);
+    d.setDrawColor(YES); d.setLineWidth(.6); d.line(L, 34, R, 34);
+    d.setFont('I', 'bold'); d.setFontSize(20);
+    const adS = d.splitTextToSize(ad, R - L); yaz(adS, L, 48, 20, 1);
+    let y = 48 + (adS.length - 1) * 8.5 + 7;
+    yaz(`Dönem: ${trGun(r.bas)} – ${trGun(r.son)}`, L, y, 10, 0, GRI); y += 16;
+    yaz(String(f.video), L, y, 30, 1, YES); yaz('Reels videosunda yayınlandı', L, y + 7, 10, 0, GRI);
+    if (f.sure) { yaz(sureYaz(f.sure), L + 80, y, 20, 1); yaz('toplam reklam süresi', L + 80, y + 7, 10, 0, GRI); }
+    y += 20;
+    const xV = L + 36, xS = f.cok ? 140 : R, genV = (f.cok ? 134 : 172) - xV;
+    const bas = () => { yaz('No', L, y, 9, 1, GRI); yaz('Tarih', L + 11, y, 9, 1, GRI); yaz('Video', xV, y, 9, 1, GRI); if (f.cok) yaz('Reklam', xS, y, 9, 1, GRI); yaz('Süre', R, y, 9, 1, GRI, sag); d.setDrawColor('#9aa49e'); d.setLineWidth(.3); d.line(L, y + 2.5, R, y + 2.5); y += 8.5; };
+    bas();
+    f.satir.forEach((s, i) => {
+      d.setFont('I', 'normal'); d.setFontSize(10);
+      const v = d.splitTextToSize(s.video, genV), rk = f.cok ? d.splitTextToSize(s.reklam, 34) : [], h = Math.max(v.length, rk.length) * 4.8 + 4;
+      if (y + h > 268) { d.addPage(); y = 24; bas(); }
+      yaz(String(i + 1), L, y, 10, 0, GRI); yaz(trGun(s.gun), L + 11, y, 10); yaz(v, xV, y, 10); if (f.cok) yaz(rk, xS, y, 10);
+      yaz(s.sure ? Math.round(s.sure) + ' sn' : '–', R, y, 10, 0, null, sag);
+      d.setDrawColor('#e1e6e3'); d.setLineWidth(.2); d.line(L, y + h - 5.2, R, y + h - 5.2); y += h;
+    });
+    const not = ['Tarih, videonun yayın için onaylandığı gündür.'];
+    if (r.eksikBas) not.push(`Yayın kayıtları ${trGun(r.bas)} tarihinden itibaren tutulmaktadır; öncesi bu rapora dahil değildir.`);
+    if (r.suruyor) not.push('Ay henüz tamamlanmadığı için ara rapordur.');
+    if (y + not.length * 4.5 > 274) { d.addPage(); y = 24; }
+    yaz(not, L, y + 3, 8.5, 0, GRI);
+    const n = d.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { d.setPage(i); yaz(`Metropol TV · Rapor tarihi ${trGun(bugun)}`, L, 286, 8.5, 0, GRI); yaz(`${i} / ${n}`, R, 286, 8.5, 0, GRI, sag); }
+    return d;
+  }
+  const dosyaAd = (ad, r) => `${ad.replace(/[^\p{L}\p{N} ._-]/gu, '')} - ${r.ad} Reklam Raporu.pdf`;
+  kok.Rapor = { hazirla, pdf, dosyaAd, istGun, ayKay, ayAd, trGun, sureYaz };
+})(typeof window === 'undefined' ? globalThis : window);
