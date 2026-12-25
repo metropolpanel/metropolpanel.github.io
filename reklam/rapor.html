@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #4fd4
 .f .ust{display:flex;align-items:baseline;gap:10px}
 .f input{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed #33443a;border-radius:0;color:inherit;font-size:16px;font-weight:600;padding:4px 0}
 .f .say{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.f .bil{margin-top:6px}.f .bil:empty{display:none}
 .f .alt{display:flex;gap:8px;margin-top:10px}.f .alt button{flex:1}
 h2{font-size:14px;margin:26px 0 8px}
 #hata{color:#ff9a9a;font-size:14px;margin:10px 0}
@@ -39,7 +40,6 @@ h2{font-size:14px;margin:26px 0 8px}
 <p id="hata" role="alert"></p>
 <button class="ana" id="hepsi" disabled>Hepsini indir (ZIP)</button>
 <div id="liste"></div>
-<div id="yok" hidden><h2>Bu ay hiç girmeyen firmalar</h2><p class="m" id="yokL"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -47,7 +47,7 @@ h2{font-size:14px;margin:26px 0 8px}
 <script>
 const sb = supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr');
 const $ = id => document.getElementById(id), R = Rapor, bugun = () => R.istGun(Date.now());
-let kayit = [], depo = [], kaynak = null, r = null;
+let kayit = [], bekleyen = [], depo = [], kaynak = null, r = null;
 // Ayın ilk 10 günü geçen ayın raporu açılır
 let ay = +bugun().slice(8) <= 10 ? R.ayKay(bugun().slice(0, 7), -1) : bugun().slice(0, 7);
 let adlar = {}; try { adlar = JSON.parse(localStorage.getItem('raporAd') || '{}'); } catch {}
@@ -64,21 +64,21 @@ async function paylas(f) {
 }
 const dene = fn => async () => { $('hata').textContent = ''; try { await fn(); } catch (e) { console.error(e); $('hata').textContent = 'Rapor hazırlanamadı. Tekrar dene.'; } };
 function ciz() {
-  r = R.hazirla(kayit, depo, ay, bugun());
-  const var_ = r.liste.filter(f => f.video), yok = r.liste.filter(f => !f.video);
+  r = R.hazirla(kayit, depo, ay, bugun(), bekleyen);
+  const var_ = r.liste.filter(f => f.video);
   $('ay').textContent = r.ad; $('sonra').disabled = ay >= bugun().slice(0, 7);
-  $('ozet').textContent = var_.length ? `${var_.length} firmanın raporu hazır.` + (r.eksikBas ? ` Kayıtlar ${R.trGun(r.bas)} tarihinde başlıyor, öncesi yok.` : '') + (r.suruyor ? ' Ay bitmedi, sayılar değişebilir.' : '') : 'Bu ayda onaylanmış reklam kaydı yok.';
+  $('ozet').textContent = var_.length ? `${r.liste.length} firma kayıtlı, ${var_.length} firmanın reklamı bu ay girdi.` + (r.eksikBas ? ` Kayıtlar ${R.trGun(r.bas)} tarihinde başlıyor, öncesi yok.` : '') + (r.suruyor ? ' Ay bitmedi, sayılar değişebilir.' : '') : 'Bu ayda onaylanmış reklam kaydı yok.';
   $('hepsi').disabled = !var_.length;
-  $('liste').replaceChildren(...var_.map(f => {
+  $('liste').replaceChildren(...r.liste.map(f => {
     const k = document.createElement('div'); k.className = 'f';
-    k.innerHTML = '<div class="ust"><input aria-label="Raporda görünecek firma adı"><span class="say"></span></div><div class="alt"><button>PDF indir</button><button>Paylaş</button></div>';
+    k.innerHTML = '<div class="ust"><input aria-label="Raporda görünecek firma adı"><span class="say"></span></div><div class="m bil"></div><div class="alt"><button>PDF indir</button><button>Paylaş</button></div>';
     const i = k.querySelector('input'), [p, s] = k.querySelectorAll('button');
     i.value = ad(f); k.querySelector('.say').textContent = f.video + ' video';
+    k.querySelector('.bil').textContent = [f.hazir.length && `⏳ ${f.hazir.length} video hazırlanıyor: ${f.hazir.join(', ')}`, !f.video && f.kayitGun && `Kayıt: ${R.trGun(f.kayitGun)}`].filter(Boolean).join(' · ');
     i.onchange = () => { const v = i.value.trim(); if (v && v !== f.ad) adlar[f.k] = v; else delete adlar[f.k]; i.value = ad(f); try { localStorage.setItem('raporAd', JSON.stringify(adlar)); } catch {} };
     p.onclick = dene(() => indir(yap(f).output('blob'), R.dosyaAd(ad(f), r))); s.onclick = dene(() => paylas(f));
     return k;
   }));
-  $('yok').hidden = !yok.length || !var_.length; $('yokL').textContent = yok.map(ad).join(', ');
 }
 $('once').onclick = () => { ay = R.ayKay(ay, -1); ciz(); };
 $('sonra').onclick = () => { ay = R.ayKay(ay, 1); ciz(); };
@@ -92,6 +92,12 @@ $('hepsi').onclick = dene(async () => {
 });
 const panelden = location.hash === '#panel', geriPanel = () => { $('geri').href = '../'; $('geri').textContent = 'Panele dön'; };
 if (panelden) geriPanel();
+// Kayıtlar: biten videolar sayılır, hazırlananlar ayrıca gösterilir; sayfa açıkken dakikada bir kendiliğinden yenilenir
+async function kayitCek() {
+  const [k, d, b] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure,olusturma,bitis', 'id'), hepsiniCek('reklam_kayit', 'video,kaynak,reklamlar,zaman', 'zaman', q => q.eq('durum', 'ayrildi'))]);
+  kayit = k; depo = d; bekleyen = b;
+}
+setInterval(async () => { const mesgul = () => document.hidden || !kaynak || $('hepsi').textContent !== 'Hepsini indir (ZIP)' || (document.activeElement && document.activeElement.tagName === 'INPUT'); if (mesgul()) return; try { await kayitCek(); if (!mesgul()) ciz(); } catch {} }, 60000);
 (async () => {
   try {
     const { data } = await sb.auth.getSession(); if (!data.session) { location.replace(panelden ? '../' : './'); return; }
@@ -99,8 +105,8 @@ if (panelden) geriPanel();
     if (s.error || y.error) throw s.error || y.error;
     if (!s.data) geriPanel();
     if (!s.data && !y.data) { $('ozet').textContent = 'Bu sayfa yalnızca yöneticilere açıktır.'; $('hepsi').hidden = true; return; }
-    const [k, d, n, b, l] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure,olusturma,bitis', 'id'), b64('lib/inter-400Regular.ttf'), b64('lib/inter-700Bold.ttf'), b64('../logo.png')]);
-    kayit = k; depo = d; kaynak = { normal: n, kalin: b, logo: 'data:image/png;base64,' + l }; ciz();
+    const [, n, b, l] = await Promise.all([kayitCek(), b64('lib/inter-400Regular.ttf'), b64('lib/inter-700Bold.ttf'), b64('../logo.png')]);
+    kaynak = { normal: n, kalin: b, logo: 'data:image/png;base64,' + l }; ciz();
   } catch (e) { console.error(e); $('ozet').textContent = ''; $('hata').textContent = 'Kayıtlar yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'; }
 })();
 </script>

@@ -1654,7 +1654,9 @@ function rsAzlar(list) {
 // Reklam Yönetimi — gerçek reklam_bulut tablosundan (kamerayla aynı veri + kullanıldı)
 async function reklamYonetimiCiz() {
   if (!document.getElementById('rTablo')) return;
-  const [{ data }, { data: ta }] = await Promise.all([sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis,oncelik').eq('aktif', true).order('oncelik', { ascending: false }).order('tur_no').order('id'), sb.from('ayar').select('deger').eq('anahtar', 'reklam_tur').maybeSingle()]);
+  const [{ data }, { data: ta }, { data: ha }] = await Promise.all([sb.from('reklam_bulut').select('id,firma,dosya,kullanildi,tur_no,bitis,oncelik').eq('aktif', true).order('oncelik', { ascending: false }).order('tur_no').order('id'), sb.from('ayar').select('deger').eq('anahtar', 'reklam_tur').maybeSingle(), sb.from('reklam_kayit').select('kaynak,video,reklamlar').eq('durum', 'ayrildi')]);
+  // O an hazırlanan videoya ayrılmış reklamlar listede "Hazırlanıyor" görünür
+  const hzr = new Set((ha || []).filter(k => k.kaynak === 'telefon' || /\.mp4$/i.test(k.video)).flatMap(k => (k.reklamlar || []).map(x => x.id)));
   // Önceki turda hiç girmeyen reklam: döngüyü durdurmaz, listede en başta kırmızı durur
   const turNo = Number(ta && ta.deger && ta.deger.tur) || 0, girmedi = a => !a.kullanildi && a.tur_no < turNo - 1;
   const list = (data || []).slice().sort((a, b) => girmedi(b) - girmedi(a)), temiz = a => (a || '').replace(/\.(mov|mp4|webm)$/i, '');
@@ -1667,7 +1669,7 @@ async function reklamYonetimiCiz() {
   $('rUst').textContent = `Döngü · %${Math.round(oran * 100)} tamamlandı`;
   $('rKul').textContent = kullanilan.length; $('rKal').textContent = kalan.length; $('rTop').textContent = top;
   $('rTablo').innerHTML = list.map((a, i) => { const y = a.kullanildi;
-    const gm = girmedi(a); return `<tr${gm ? ' class="gir"' : y ? ' style="opacity:.55"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${gm ? ' g' : y ? ' y' : ''}"></span>${gm ? 'Girmedi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
+    const gm = girmedi(a); return `<tr${gm ? ' class="gir"' : ''}><td class="no">${String(i + 1).padStart(2, '0')}</td><td>${esc(temiz(a.firma || a.dosya))}<span class="rsS${rz.az.has(a.id) ? ' az' : ''}" onclick="rsAc(${a.id})">${rsMetin(a.id)}</span>${a.bitis ? ` <span class="m">· son gün ${a.bitis.split('-').reverse().join('.')}</span>` : ''}${a.oncelik ? ` <span class="m">· öncelikli, ${a.oncelik} video</span>` : ''}</td><td><span class="nk${gm ? ' g' : y ? ' y' : ''}"></span>${hzr.has(a.id) ? 'Hazırlanıyor' : gm ? 'Girmedi' : y ? 'Yayında' : 'Sırada'}</td></tr>`; }).join('') || '<tr><td colspan="3" class="no">Reklam yok</td></tr>';
   if (rsAcik) { const a = list.find(x => x.id === rsAcik.a.id); if (a) { rsAcik.a = a; rsCiz(); } }
   reklamKayitCiz();
 }

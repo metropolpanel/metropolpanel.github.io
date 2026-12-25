@@ -40,11 +40,13 @@
   const ledNot = l => 'Denizli Organize Sanayi Bölgesi' + (l.giris ? ` · Giriş: ${trGun(l.giris)}` : '') + (l.cikis ? ` · Bitiş: ${trGun(l.cikis)}` : '');
   const ledHtml = l => l ? `<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">${ledNot(l)}</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr>${l.satir.map(x => `<tr><td>${x.join('</td><td>')}</td></tr>`).join('')}</table>` : '';
 
-  function hazirla(kayit, depo, ay, bugun) {
+  // bekleyen: o an hazırlanan videolar (durum=ayrildi); sayıya girmez, yalnız "hazırlanıyor" diye gösterilir
+  function hazirla(kayit, depo, ay, bugun, bekleyen) {
     const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
     let ilk = null;
     const ekle = ad => { const k = anahtar(ad), v = firma.get(k); const n = firmaAd(ad); if (!v) firma.set(k, { k, ad: n, satir: [] }); else if (n.length > v.ad.length) v.ad = n; return firma.get(k); };
-    depo.filter(a => a.aktif).forEach(a => ekle(a.firma || a.dosya));
+    // Kayıtlı her reklam, kaydedildiği aydan itibaren raporda durur (hiç girmemişse 0 video)
+    depo.filter(a => a.aktif && (!a.olusturma || istGun(a.olusturma).slice(0, 7) <= ay)).forEach(a => { const f = ekle(a.firma || a.dosya), g = a.olusturma && istGun(a.olusturma); if (g && (!f.kayitGun || g < f.kayitGun)) f.kayitGun = g; });
     kayit.forEach(k => {
       const gun = istGun(k.bitis || k.zaman); if (!ilk || gun < ilk) ilk = gun;
       (k.reklamlar || []).forEach(r => {
@@ -53,7 +55,9 @@
         ekle(r.firma || r.dosya).satir.push({ gun, t: k.bitis || k.zaman, video: uzantisiz(k.video), reklam: uzantisiz(r.firma || r.dosya), sure: Math.round(Number(sure.get(r.id))) || null });
       });
     });
+    if (ay === bugun.slice(0, 7)) (bekleyen || []).filter(k => k.kaynak === 'telefon' || /\.mp4$/i.test(k.video)).forEach(k => (k.reklamlar || []).forEach(r => { const f = ekle(r.firma || r.dosya); (f.hazir = f.hazir || new Set()).add(k.kaynak === 'telefon' ? 'Telefon çekimi' : uzantisiz(k.video)); }));
     const liste = [...firma.values()].map(f => {
+      f.hazir = [...(f.hazir || [])];
       f.satir.sort((a, b) => a.t.localeCompare(b.t));
       f.video = new Set(f.satir.map(x => x.video)).size;
       f.cok = new Set(f.satir.map(x => x.reklam)).size > 1;
@@ -96,6 +100,7 @@
       yaz(s.sure ? Math.round(s.sure) + ' sn' : '–', R, y, 10, 0, null, sag);
       d.setDrawColor('#e1e6e3'); d.setLineWidth(.2); d.line(L, y + h - 5.2, R, y + h - 5.2); y += h;
     });
+    if (!f.satir.length) { yaz('Bu dönemde yayınlanan video yok.', L, y, 10, 0, GRI); y += 8.8; }
     const not = ['Tarih, videonun yayın için onaylandığı gündür.'];
     if (r.eksikBas) not.push(`Yayın kayıtları ${trGun(r.bas)} tarihinden itibaren tutulmaktadır; öncesi bu rapora dahil değildir.`);
     if (r.suruyor) not.push('Ay henüz tamamlanmadığı için ara rapordur.');
