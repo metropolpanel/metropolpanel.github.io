@@ -38,18 +38,23 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #say{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:130px;font-weight:800;color:#39d463;background:rgba(0,0,0,.6);pointer-events:none}
 #cubuk{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:26px 10px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,#000 45%);pointer-events:none}
 .sira{display:flex;justify-content:center;align-items:center;gap:8px}
-.sira button{height:46px;min-width:46px;padding:0 10px;border-color:#33403a;pointer-events:auto}
+.sira button{height:50px;min-width:52px;padding:0 10px;background:#1c2622;color:#fff;border-color:#4d5f57;pointer-events:auto}
 .sira .ara{width:4px}
 #dur{background:var(--g);border-color:var(--g);color:#fff;min-width:130px}
 #hizY{min-width:32px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 #canliAyar button{touch-action:none}
+/* Telefonda en alttaki dokunuşu tarayıcı çubuğu yutabiliyor: düğmeler yukarıda durur */
+@media (pointer:coarse){#cubuk{padding-bottom:calc(env(safe-area-inset-bottom) + 78px)}}
+.sira button:active,#kapat:active{background:#22a447;color:#fff}
+#not{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:44px;font-weight:800;color:#39d463;text-shadow:0 2px 14px #000,0 0 4px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#not.gor{opacity:1;transition:none}
 #ters.on{background:rgba(34,164,71,.25);border-color:var(--g);color:#7bd88f}
 /* Akarken sadece ayar satırı kalır */
 #oku.akiyor #cubuk{background:linear-gradient(transparent 45%,#000 70%)}
 #kapat{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:48px;height:48px;border-radius:50%;border-color:#4a5a52;font-size:20px}
 #oku.akiyor #kumanda{visibility:hidden}
 #oku.akiyor #kumanda button{pointer-events:none}
-#oku.akiyor #canliAyar{opacity:.8}
+#oku.akiyor #canliAyar{opacity:1}
 /* Cihaz bağlama */
 #bagBtn{height:42px;font-size:14px}
 #bagBtn.on{background:rgba(34,164,71,.16);border-color:rgba(34,164,71,.5);color:#7bd88f}
@@ -73,7 +78,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <div id="sure" role="status"></div>
   <label><span>Hız</span><input type="range" id="hiz" min="2" max="400" step="1"><b id="hizB"></b></label>
   <label><span>Yazı boyu</span><input type="range" id="punto" min="20" max="300" step="1"><b id="puntoB"></b></label>
-  <label><input type="checkbox" id="ayna"> Ters yazı (camlı prompter için)</label>
+  <label><input type="checkbox" id="ayna"> Ters yazı (sadece bu cihazda)</label>
   <button id="basla">Başlat</button>
 </div>
 <div id="bag" role="dialog" aria-modal="true" aria-labelledby="bagB"><div id="bagK">
@@ -87,6 +92,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 <div id="oku">
   <div id="pencere"><div id="ok"><i>▶</i></div><div id="yazi"></div></div>
   <div id="say"></div>
+  <div id="not" role="status"></div>
   <button id="kapat" aria-label="Çık, metne dön">✕</button>
   <div id="cubuk">
     <div class="sira" id="kumanda">
@@ -104,7 +110,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 </div>
 <script>
 const $ = i => document.getElementById(i), K = 'metropol_prompter';
-let a = { metin: '', hiz: 130, punto: 44, ayna: false, z: 0, pz: 0 }; // hız = dakikada kelime
+let a = { metin: '', hiz: 130, punto: 44, ayna: false, z: 0, pz: 0, az: 0 }; // hız = dakikada kelime
 try { Object.assign(a, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
 const sakla = () => { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} };
 const sonra = z => Math.max(Date.now(), z + 1); // cihaz saatleri farklı olsa da son yapılan kazanır
@@ -120,7 +126,7 @@ function yazCiz() {
   $('hizB').textContent = $('hizY').textContent = a.hiz; $('puntoB').textContent = a.punto;
 }
 $('metin').value = a.metin; $('hiz').value = a.hiz; $('punto').value = a.punto; $('ayna').checked = a.ayna; yazCiz();
-$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz }; sakla(); yazCiz(); yay(yeni); };
+$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz, az: a.az }; sakla(); yazCiz(); yay(yeni); };
 $('sil').onclick = () => { if (!a.metin || confirm('Metin silinsin mi?')) { $('metin').value = ''; $('metin').oninput(); $('metin').focus(); } };
 
 // ---- Okuma ekranı ----
@@ -155,13 +161,14 @@ $('dur').onclick = () => { pos >= boy ? geriSay() : ak(true); yay(); };
 const hizDegis = n => { if (a.hiz + Math.min(n, 0) < 20) n = Math.sign(n); // 20'nin altında birer birer
   a.hiz = Math.min(400, Math.max(2, a.hiz + n)); $('hiz').value = a.hiz; sakla(); yazCiz(); yay(); };
 const puntoDegis = n => { a.punto = Math.round(Math.min(300, Math.max(20, n))); a.pz = sonra(a.pz); $('punto').value = a.punto; if (!zum) sakla(); olc(); yazCiz(); yay(); };
-$('ters').onclick = () => { a.ayna = !a.ayna; $('ayna').checked = a.ayna; sakla(); olc(); };
+let notT = null; const bildir = t => { $('not').textContent = t; $('not').classList.add('gor'); clearTimeout(notT); notT = setTimeout(() => $('not').classList.remove('gor'), 700); };
+const tersYap = () => { a.ayna = !a.ayna; a.az = sonra(a.az); $('ayna').checked = a.ayna; sakla(); olc(); yay(); bildir(a.ayna ? 'Ters' : 'Düz'); };
 // Bir dokunuş 5; basılı tutunca hızla değişir
-for (const [id, yap] of [['yavas', () => hizDegis(-5)], ['hizli', () => hizDegis(5)], ['kucult', () => puntoDegis(a.punto - 2)], ['buyut', () => puntoDegis(a.punto + 2)]]) {
-  const d = $(id); let z = null; const birak = () => { clearTimeout(z); clearInterval(z); z = null; };
-  d.onpointerdown = e => { e.preventDefault(); birak(); yap(); z = setTimeout(() => { z = setInterval(yap, 90); }, 400); };
+for (const [id, yap] of [['yavas', () => { hizDegis(a.hiz > 50 ? -10 : -5); bildir('Hız ' + a.hiz); }], ['hizli', () => { hizDegis(a.hiz >= 50 ? 10 : 5); bildir('Hız ' + a.hiz); }], ['kucult', () => puntoDegis(a.punto - 2)], ['buyut', () => puntoDegis(a.punto + 2)], ['ters', tersYap]]) {
+  const d = $(id); let z = null, bas = 0; const birak = () => { if (bas) bas = Date.now(); clearTimeout(z); clearInterval(z); z = null; };
+  d.onpointerdown = e => { e.preventDefault(); birak(); bas = Date.now(); yap(); if (id !== 'ters') z = setTimeout(() => { z = setInterval(yap, 90); }, 400); };
   d.onpointerup = d.onpointerleave = d.onpointercancel = birak; d.oncontextmenu = e => e.preventDefault();
-  d.onclick = e => { if (!e.detail) yap(); }; // klavye
+  d.onclick = () => { if (Date.now() - bas > 1000) yap(); bas = 0; }; // klavye ya da basma olayı gelmeyen telefon
 }
 // Dokun: durur / akar. Sürükle: ileri geri al.
 // İki parmak: yazıyı büyütür / küçültür, okunan yer kaymaz.
@@ -184,10 +191,10 @@ document.addEventListener('visibilitychange', () => {
   uyanik(); if (kanal) iste();
 });
 
-// ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. "Ters" her cihazda ayrıdır. ----
+// ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. Okuma ekranındaki "Ters" hepsini çevirir; yazma ekranındaki kutu sadece o cihazı. ----
 // v = son hareketin zamanı (eski haber yenisini ezmez), a.z = metnin son yazıldığı zaman.
 function yay(metinle) { if (!kanal) return; v = Math.max(Date.now(), v + 1); surucu = true; bayat = false; if (metinle) metinGit = true; if (!gonT) gonT = setTimeout(gonder, Math.max(0, 90 - (Date.now() - gonZ))); }
-function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)) }; }
+function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)) }; }
 function gonder(olay) { clearTimeout(gonT); gonT = null; gonZ = Date.now(); if (!kanal || !bagli) return; const m = metinGit || olay === 'tam' || olay === 'iste'; metinGit = false; kanal.send({ type: 'broadcast', event: olay === 'iste' ? 'iste' : 'durum', payload: durum(m) }); }
 const iste = () => gonder('iste');
 setInterval(() => { if (surucu && acik && akiyor && !document.hidden) gonder(); }, 2000); // akarken arada bir hizala
@@ -202,7 +209,7 @@ function durumAl(m) {
   if (!(m.v >= v)) return; if (m.v > v) surucu = false; v = m.v; bayat = false;
   a.hiz = Math.round(sayi(m.hiz, 2, 400, a.hiz)); $('hiz').value = a.hiz;
   // yazı boyu sadece bilerek değiştirilince geçer, ekran genişliğine göre oranlanır
-  const n = m.pz > a.pz ? Math.round(sayi(m.oran * innerWidth, 20, 300, a.punto)) : a.punto, degisti = n !== a.punto; if (m.pz > a.pz) a.pz = m.pz; a.punto = n; $('punto').value = n; sakla(); yazCiz();
+  const n = m.pz > a.pz ? Math.round(sayi(m.oran * innerWidth, 20, 300, a.punto)) : a.punto, ters = m.az > a.az && !!m.ayna !== a.ayna, degisti = n !== a.punto || ters; if (m.az > a.az) { a.az = m.az; a.ayna = !!m.ayna; $('ayna').checked = a.ayna; } if (m.pz > a.pz) a.pz = m.pz; a.punto = n; $('punto').value = n; sakla(); yazCiz();
   if (!m.acik) { if (acik) { kapat(); history.back(); } return; }
   if (!kelime()) return;
   if (!acik) { $('bag').classList.remove('acik'); $('metin').blur(); ac(); } else if (degisti) olc();
@@ -228,7 +235,7 @@ async function baglan(kod) {
   sb = sb || supabase.createClient('https://juzziuloxagsrkyfyrvs.supabase.co', 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'prompter' }, realtime: { params: { eventsPerSecond: 20 } } });
   const c = kanal = sb.channel('prompter-' + kod, { config: { broadcast: { self: false }, presence: { key: KIM } } });
   c.on('broadcast', { event: 'durum' }, e => { if (c === kanal) durumAl(e.payload); })
-    .on('broadcast', { event: 'iste' }, e => { if (c !== kanal) return; metinAl(e.payload || {}); if (!bayat) gonder('tam'); })
+    .on('broadcast', { event: 'iste' }, e => { if (c !== kanal) return; metinAl(e.payload || {}); if (Number.isFinite(e.payload && e.payload.v)) v = Math.max(v, e.payload.v); if (!bayat) gonder('tam'); })
     .on('presence', { event: 'sync' }, () => { if (c === kanal) bagCiz(); })
     .subscribe(d => { if (c !== kanal) return; bagli = d === 'SUBSCRIBED'; if (bagli) { c.track({ z: Date.now() }); iste(); } bagCiz(d === 'CHANNEL_ERROR' || d === 'TIMED_OUT' ? 'Bağlantı koptu, yeniden deneniyor…' : ''); });
   try { localStorage.setItem(K + '_oda', JSON.stringify({ kod, z: Date.now() })); } catch (e) {}
