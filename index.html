@@ -522,6 +522,9 @@ body.acik #kilit{background:radial-gradient(ellipse 100% 70% at 50% 0,#fde8e8,#f
 #ogBant{display:none;position:fixed;left:0;right:0;top:0;z-index:312;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;align-items:center;justify-content:center;gap:10px;font-size:12px;background:#1d2a5a;color:#dbe4ff}
 body.olarakgor #ogBant,body.hesapgec #ogBant{display:flex}body.hesapgec .sc{padding-top:calc(76px + env(safe-area-inset-top))}body.olarakgor #onzBant{top:calc(34px + env(safe-area-inset-top))}body.olarakgor .sc{padding-top:calc(76px + env(safe-area-inset-top))}
 #ogBant button{width:auto;padding:4px 12px;font-size:12px;border-radius:8px;background:#fff;color:#1d2a5a;border:none;font-weight:700}
+#pg{position:fixed;inset:0;z-index:962;display:none;align-items:center;justify-content:center;padding:24px;background:#070907;text-align:center}#pg.acik{display:flex}#pg>div{width:100%;max-width:320px}#pg img{width:220px;max-width:100%;margin-bottom:30px}#pg b{display:block;font-size:22px;margin-bottom:8px}#pg p{color:#9aa49c;font-size:15px;line-height:1.5;margin:0 0 22px}#pg button{width:100%;min-height:52px;font-size:16px;font-weight:600}
+#pgH{position:relative;width:148px;height:148px;margin:0 auto 24px;display:none;align-items:center;justify-content:center;font-size:68px;font-weight:700;font-variant-numeric:tabular-nums}#pgH svg{position:absolute;inset:0;transform:rotate(-90deg)}#pgH circle{fill:none;stroke:rgba(127,150,135,.2);stroke-width:7}#pgH circle+circle{stroke:#22a447;stroke-linecap:round;stroke-dasharray:427;stroke-dashoffset:427;transition:stroke-dashoffset 1s linear}#pg.say #pgH,#pg.tamam #pgH{display:flex}#pg.say button,#pg.tamam button{display:none}#pg.tamam #pgH{color:#22a447}
+body.acik #pg{background:#f3f5f3}body.acik #pg p{color:#5f6b62}
 body.acik .dyK{background:#fff;border-color:#e3e6e3}body.acik #bakim{background:#f3f5f3}
 /* Bakım ekranı: yükleniyor kutusu ve ajan notu (22.12.2026) */
 .bkY{width:220px;max-width:100%;margin:0 auto 22px;padding:11px 14px 12px;border:1px solid rgba(34,164,71,.35);border-radius:12px;background:rgba(34,164,71,.07);font-size:14px;font-weight:600}
@@ -634,6 +637,10 @@ body.acik #sbYanit{background:#f6f8f6;border-color:#e3e6e3}body.acik .sbAl{backg
 .msK{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.msK>div{border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px}.msK b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}
 .msS{padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}.msS .kgUst{gap:10px;margin-bottom:3px}.msS .kgUst b{font-weight:500;min-width:0;overflow-wrap:anywhere}.msS .kgUst span{white-space:nowrap;flex:none}
 body.acik .msK>div,body.acik .msS{border-color:#e6e9e6}
+.msK.uc{grid-template-columns:1fr 1.7fr 1fr}.msK.uc>div{padding:10px 4px;text-align:center;min-width:0}.msK.uc b{font-size:clamp(16px,5vw,20px);white-space:nowrap}
+.msN{display:flex;align-items:center;gap:8px;margin:10px 0 2px}.msN b{flex:1;text-align:center;font-size:14px}.msN button{width:44px;min-height:40px;padding:0;display:flex;align-items:center;justify-content:center}.msN button:disabled{opacity:.3}
+.msB{font-size:12.5px;font-weight:600;margin:14px 0 4px}.msC{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(34,164,71,.12)}.msC i{width:8px;height:8px;border-radius:50%;background:#22a447;flex:none}.msC span{min-width:0;overflow-wrap:anywhere}
+#msIc .kgG{gap:2px;height:130px}#msIc .kgDeg{font-size:9px;letter-spacing:-.04em}.msGs{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 0;min-height:44px;border:none;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;color:inherit;font-size:13.5px}.msGs>span{flex:1;min-width:0}.msGs b{display:block;font-weight:500}.msGs small{font-size:12px;color:#9aa49c}.msGs>i{color:#8a948c}body.acik .msGs{border-color:#e6e9e6}body.acik .msGs small{color:#5f6b62}#msIc .kgSut:disabled{opacity:1;cursor:default}
 body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}body.acik .kgBar{background:rgba(0,0,0,.06)}body.acik .kgUst span{color:#333}
 .imz{position:relative;margin:22px 0 8px;padding:12px 10px 10px;border-top:1px solid rgba(34,164,71,.18);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;overflow:hidden}
 .imz canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
@@ -923,9 +930,9 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
     </div>
   </div>
   <div class="cd ak yon">
-    <button type="button" class="akB" id="akB4" aria-expanded="false" aria-controls="akI4"><i class="ti ti-clock"></i><span><b>Video çıkış süreleri</b><small>Claude ile yapılan videolar · başlangıçtan bitişe</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <button type="button" class="akB" id="akB4" aria-expanded="false" aria-controls="akI4"><i class="ti ti-clock"></i><span><b>Video çıkış süreleri</b><small id="msAlt">Günlük ve aylık video, süre ve revize</small></span><i class="ti ti-chevron-down akO"></i></button>
     <div class="akI" id="akI4" role="region" aria-labelledby="akB4">
-    <div class="msAy"><button type="button" id="msBu" class="on" onclick="msSec(0)">Bu ay</button><button type="button" id="msGecen" onclick="msSec(1)">Geçen ay</button></div>
+    <div class="msAy"><button type="button" id="msGun" class="on" aria-pressed="true" onclick="msSec('gun')">Günlük</button><button type="button" id="msAyB" aria-pressed="false" onclick="msSec('ay')">Aylık</button></div>
     <div id="msIc" aria-live="polite"><div class="m">Yükleniyor…</div></div>
     <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
     </div>
@@ -1028,6 +1035,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div class="g2" style="margin-top:8px"><button onclick="ckHKapa()">Sonra</button><button onclick="ckHKapa(true)">Bir daha gösterme</button></div>
 </div></div>
 <div id="szn" role="dialog" aria-modal="true" aria-labelledby="szB"><div class="szK"><button class="szX" id="szX" aria-label="Kapat"><i class="ti ti-x"></i></button><div class="dyU"><i class="ti ti-trophy"></i> Sezon ligi</div><div class="szB" id="szB">Ayın ünvanları</div><div class="szA" id="szA"></div><div class="szL" id="szL"></div><button class="bg" id="szKapat">Kapat</button></div></div>
+<div id="pg" role="dialog" aria-modal="true" aria-labelledby="pgB"><div><img src="logo.png" alt=""><div id="pgH"><svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="68"/><circle cx="74" cy="74" r="68" id="pgC"/></svg><span id="pgS">5</span></div><b id="pgB" role="status">Panel güncellendi</b><p id="pgM">Devam etmek için paneli güncelleyin.</p><button type="button" class="bg" id="pgT">Paneli güncelle</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><div class="bkY" role="status"><span>Yükleniyor</span><i></i></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p><div class="bkA"><i class="ti ti-robot"></i><div>Her şey en iyi şekilde olsun diye sizin için çalışıyoruz.<small>Ajanlar</small></div></div></div></div>
 <div id="kilit"><div class="klK"><div id="klBadge">ÖNİZLEME · yalnızca sana görünür</div><img src="logo.png" alt="Metropol TV"><div class="klR"><i class="ti ti-lock"></i></div><div class="klB">Sistem kilitli</div><p class="klM" id="klM">Bu sistem geçici olarak pasife alınmıştır. Montaj, otomatik mesajlar, canlı yayın ve panel erişimi durdurulmuştur.</p><div class="klImza">Bu sistemin tüm fikri ve teknik hakları sahibine aittir. Sahibinin izni olmadan hiçbir şekilde çalıştırılamaz.<b>Tunahan Alperen Kacar</b></div></div></div>
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
@@ -1155,6 +1163,7 @@ async function oturum() {
   $('uyg').style.display = data.session ? 'block' : 'none';
   if (data.session) { if (!yeniGiris) zvKontrol(data.session.user.id); rolBul(data.session.user); }
 }
+const PG_ESKI = !!(navigator.serviceWorker && navigator.serviceWorker.controller); // sayfa açılırken bu cihazda panel zaten kuruluydu
 let rol = null, benimCihaz = 'ofis', benimId = null, sahip = false, duyurucu = false, suankiSekme = 'canli', olarakGor = null;
 async function rolBul(u) {
   benimId = u.id;
@@ -2005,8 +2014,8 @@ function baslat() {
   if (basladi) return; basladi = true;
   git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
   sb.channel('panel')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, reklamKayitCiz)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { const e = cihazlar[p.new.id]; cihazlar[p.new.id] = p.new; durumCiz(); veriCiz(); msSinyal(e, p.new); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, () => { reklamKayitCiz(); msTazele(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'komut' }, komutlariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'olay' }, olaylariYukle)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ekran' }, () => { ekranYukle(); kapakYukle(); })
@@ -2777,24 +2786,60 @@ function kullanimCiz() {
 }
 window.kgSec = g => { kgSecili = g; kullanimCiz(); };
 
-// ===== Video çıkış süreleri (yönetici): montaj_sure_rapor =====
-let msGeri = 0, msTum = false, msVeri = [];
+// ===== Video çıkış süreleri (yönetici, 25.12.2026): video_rapor – günlük / aylık video, süre, revize; video bittikçe kendiliğinden yenilenir =====
+let msKip = 'gun', msRef = null, msTum = false, msVeri = null, msNo = 0, msBek = null;   // msRef null = bugün
+const msG = () => msRef || gunAnahtar(new Date()), msAyi = g => g.slice(0, 8) + '01';
+const msAyKay = (g, n) => { const [y, a] = g.split('-').map(Number); return new Date(Date.UTC(y, a - 1 + n, 1)).toISOString().slice(0, 10); };
 async function msYukle() {
-  const istek = msGeri, [y, a] = gunAnahtar(new Date()).split('-').map(Number), d = new Date(Date.UTC(y, a - 1 - istek, 1));
-  const { data, error } = await sb.rpc('montaj_sure_rapor', { p_ay: d.toISOString().slice(0, 10) }); if (istek !== msGeri) return;
-  if (error) { $('msIc').innerHTML = '<div class="m">Yüklenemedi</div>'; return; }
-  msVeri = data || []; msCiz();
+  const no = ++msNo, ay = msAyi(msG()), bu = msAyi(gunAnahtar(new Date()));
+  const [r, b] = await Promise.all([sb.rpc('video_rapor', { p_ay: ay }), ay === bu ? null : sb.rpc('video_rapor', { p_ay: bu })]); if (no !== msNo) return;
+  const o = b || r; if (o.data) msOzet(o.data);
+  if (r.error || !r.data) { if (!msVeri || msVeri.ay !== ay) $('msIc').innerHTML = '<div class="m">Yüklenemedi, birazdan yeniden denenecek.</div>'; return; }
+  msVeri = r.data; msCiz();
+}
+const msTop = l => l.reduce((t, x) => t + (x.dk == null ? 0 : Number(x.dk)), 0), msDk = n => sure(Math.round(n));
+const msKisi = c => (msVeri.kisi || {})[c] || c;
+function msOzet(d) { const g = gunAnahtar(new Date()), n = d.videolar.filter(x => x.g === g).length; $('msAlt').textContent = `Bugün ${n} video · bu ay ${d.videolar.length} video · ${msDk(msTop(d.videolar))}`; }
+// kişi satırı: payı kadar dolan çubuk
+function msKisiler(V, R) {
+  const L = Object.keys(msVeri.kisi || {}).map(c => ({ c, v: V.filter(x => x.c === c), r: R.filter(x => x.c === c).length })).filter(x => x.v.length || x.r).sort((a, b) => b.v.length - a.v.length || b.r - a.r);
+  return L.map(x => { const p = V.length ? Math.round(x.v.length / V.length * 100) : 0; return `<div class="kgS"><div class="kgUst"><b>${esc(msKisi(x.c))}</b><span>${x.v.length} video · %${p}</span></div><div class="kgBar"><i style="width:${p}%"></i></div><div class="m" style="font-size:11.5px">${msTop(x.v) ? msDk(msTop(x.v)) : 'süre yok'} · ${x.r} revize</div></div>`; }).join('');
 }
 function msCiz() {
-  const dkY = n => sure(Math.round(n)), orta = l => { const s = l.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
-  const kisi = ['huseyin', 'duygu'].map(c => { const h = msVeri.filter(x => x.cihaz === c), l = h.filter(x => x.dakika != null).map(x => Number(x.dakika));
-    return `<div><span class="m">${c === 'huseyin' ? 'Hüseyin' : 'Duygu'}</span><b>${l.length ? dkY(orta(l)) : '–'}</b><div class="m" style="font-size:11.5px">${l.length ? `${h.length} video · en hızlı ${dkY(Math.min(...l))} · en uzun ${dkY(Math.max(...l))}` : h.length + ' video'}</div></div>`; }).join('');
-  const zm = z => new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
-  $('msIc').innerHTML = `<div class="msK">${kisi}</div><div class="m" style="font-size:11.5px;margin-bottom:8px">Büyük sayı: videoların ortancası. ≈ işaretliler reklam kaydından tahmindir, gerçek süre daha uzun olabilir.</div>`
-    + ((msTum ? msVeri : msVeri.slice(0, 6)).map(x => `<div class="msS"><div class="kgUst"><b>${esc(x.video)}</b><span>${x.dakika == null ? 'ölçülemedi' : (x.kaynak === 'canli' ? '' : '≈ ') + dkY(x.dakika)}</span></div><div class="m" style="font-size:11.5px">${x.cihaz === 'huseyin' ? 'Hüseyin' : 'Duygu'} · ${zm(x.bitis)}${x.revize ? ` · ${x.revize} revize` : ''}</div></div>`).join('') || '<div class="m">Bu ay kayıt yok.</div>')
-    + (msVeri.length > 6 ? `<button type="button" style="width:100%;margin-top:8px" onclick="msTum=!msTum;msCiz()">${msTum ? 'Daralt' : `Tümünü göster (${msVeri.length})`}</button>` : '');
+  if (!msVeri) return; const bugun = gunAnahtar(new Date()), g = msG(), ayMi = msKip === 'ay', D = msVeri, ilk = D.ilk_gun || bugun; if (D.ay !== msAyi(g)) return;
+  const V = ayMi ? D.videolar : D.videolar.filter(x => x.g === g), R = ayMi ? D.revizeler : D.revizeler.filter(x => x.g === g), T = msTop(V), olc = V.filter(x => x.dk != null).length;
+  const sa = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }), gt = x => new Date(x + 'T12:00:00Z');
+  const ad = ayMi ? gt(D.ay).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : g === bugun ? 'Bugün' : g === rsEk(bugun, -1) ? 'Dün' : gt(g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' });
+  const geriYok = ayMi ? D.ay <= msAyi(ilk) : g <= ilk, ileriYok = ayMi ? D.ay >= msAyi(bugun) : g >= bugun;
+  let h = `<div class="msN"><button type="button" onclick="msKay(-1)" aria-label="${ayMi ? 'Önceki ay' : 'Önceki gün'}" ${geriYok ? 'disabled' : ''}><i class="ti ti-chevron-left"></i></button><b>${ad}</b><button type="button" onclick="msKay(1)" aria-label="${ayMi ? 'Sonraki ay' : 'Sonraki gün'}" ${ileriYok ? 'disabled' : ''}><i class="ti ti-chevron-right"></i></button></div>
+  <div class="msK uc"><div><span class="m">Video</span><b>${V.length}</b></div><div><span class="m">Toplam süre</span><b>${T ? msDk(T) : '–'}</b></div><div><span class="m">Revize</span><b>${R.length}</b></div></div>`;
+  if (!ayMi && g === bugun) h += '<div id="msCn"></div>';
+  if (ayMi) {
+    const say = {}; V.forEach(x => say[x.g] = (say[x.g] || 0) + 1); const gunS = Object.keys(say).length, son = Number(rsAs(D.ay).slice(8)), mx = Math.max(1, ...Object.values(say)), od = D.onceki || {}, vir = n => String(Math.round(n * 10) / 10).replace('.', ',');
+    h += `<div class="kgG">${Array.from({ length: son }, (_, i) => { const k = D.ay.slice(0, 8) + String(i + 1).padStart(2, '0'), n = say[k] || 0; return `<button type="button" class="kgSut ${k === bugun ? 'on' : ''}" onclick="msGunAc('${k}')" aria-label="${i + 1}. gün, ${n} video" ${k > bugun || k < ilk ? 'disabled' : ''}><span class="kgDeg">${n || ''}</span><span class="kgCubuk"><i style="height:${n ? Math.max(5, n / mx * 100) : 0}%"></i></span><span class="kgGun">${!i || (i + 1) % 5 === 0 ? i + 1 : '&nbsp;'}</span></button>`; }).join('')}</div>`;
+    if (V.length) h += `<div class="msS"><div class="kgUst"><b>Çalışılan günde ortalama</b><span>${vir(V.length / gunS)} video</span></div><div class="kgUst"><b>Bir video ortalama</b><span>${olc ? msDk(T / olc) : '–'}</span></div><div class="kgUst"><b>Video başına revize</b><span>${vir(R.length / V.length)}</span></div>${od.video ? `<div class="kgUst"><b>Geçen ay</b><span>${od.video} video · ${msDk(od.dk)} · ${od.revize} revize</span></div>` : ''}</div>`;
+  }
+  const kisi = msKisiler(V, R); if (kisi) h += `<div class="msB">Kişi payları</div>${kisi}`;
+  if (ayMi) { // gün gün: dokununca o günün videoları açılır
+    const Gn = [...new Set([...V, ...R].map(x => x.g))].sort().reverse(), L = msTum ? Gn : Gn.slice(0, 7);
+    h += Gn.length ? `<div class="msB">Gün gün</div>${L.map(k => { const v = V.filter(x => x.g === k), t = msTop(v), r = R.filter(x => x.g === k).length; return `<button type="button" class="msGs" onclick="msGunAc('${k}')"><span><b>${gt(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' })}</b><small>${v.length} video · ${t ? msDk(t) : 'süre yok'} · ${r} revize</small></span><i class="ti ti-chevron-right"></i></button>`; }).join('')}${Gn.length > 7 ? `<button type="button" style="width:100%;margin-top:8px" onclick="msTum=!msTum;msCiz()">${msTum ? 'Daralt' : `Tüm günler (${Gn.length})`}</button>` : ''}` : '<div class="m" style="padding:10px 0">Bu ay biten video yok.</div>';
+  } else h += V.length ? `<div class="msB">Videolar</div>${V.map(x => { const r = R.filter(y => y.c === x.c && y.v === x.v).length; return `<div class="msS"><div class="kgUst"><b>${esc(x.v)}</b><span>${x.dk == null ? 'ölçülemedi' : msDk(x.dk)}</span></div><div class="m" style="font-size:11.5px">${esc(msKisi(x.c))} · ${x.dk == null ? sa(x.s) : sa(x.b) + ' – ' + sa(x.s)}${r ? ` · ${r} revize` : ''}</div></div>`; }).join('')}` : `<div class="m" style="padding:10px 0">${g === bugun ? 'Bugün henüz' : 'Bu gün'} biten video yok.</div>`;
+  if (!ayMi) { const E = {}; R.filter(y => !V.some(x => x.c === y.c && x.v === y.v)).forEach(y => { const k = y.c + '|' + y.v; (E[k] = E[k] || { ...y, n: 0 }).n++; }); const L = Object.values(E);
+    if (L.length) h += `<div class="msB">Önceki günlerin videolarında revize</div>${L.map(x => `<div class="msS"><div class="kgUst"><b>${esc(x.v)}</b><span>${x.n} revize</span></div><div class="m" style="font-size:11.5px">${esc(msKisi(x.c))} · son ${sa(x.s)}</div></div>`).join('')}`; }
+  h += `<div class="m" style="font-size:11.5px;margin-top:12px">Süre: hazırlığın başlamasından videonun ilk tam çıkışına kadar. Revize: bitmiş videonun yeniden çıkarılması; seslendirmeli haberlerde sayılmaz.${V.length - olc ? ` ${V.length - olc} videonun süresi ölçülemedi, toplama girmedi.` : ''}${D.ay === '2026-12-01' ? " Video kaydı 21 Aralık'ta, revize kaydı 23 Aralık'ta başladı. 25 Aralık öncesinin süreleri yaklaşıktır." : ''}</div>`;
+  $('msIc').innerHTML = h; msCanliCiz();
 }
-window.msSec = g => { msGeri = g; msTum = false; $('msBu').classList.toggle('on', !g); $('msGecen').classList.toggle('on', !!g); $('msIc').innerHTML = '<div class="m">Yükleniyor…</div>'; msYukle(); };
+// şu an çıkan videolar (PC sinyalinden, yüzdesiyle)
+function msCanliCiz() {
+  const k = $('msCn'); if (!k) return;
+  k.innerHTML = Object.values(cihazlar).filter(c => acikMi(c) && ((c.bilgi || {}).montaj || {}).video && !/^(bitti|taslak|hata|boşta)/.test(c.bilgi.montaj.durum || '')).map(c => `<div class="msC"><i></i><span><b>${esc(String(c.ad || '').replace(/\s+PC.*$/, ''))}</b> şu an çıkarıyor: ${esc(c.bilgi.montaj.video)}${c.bilgi.montaj.yuzde != null ? ` · %${Number(c.bilgi.montaj.yuzde)}` : ''}</span></div>`).join('');
+}
+const msTazele = () => { if (rol !== 'yonetici') return; clearTimeout(msBek); msBek = setTimeout(msYukle, 1500); };
+function msSinyal(e, y) { const a = JSON.stringify(((e || {}).bilgi || {}).montaj || null), b = JSON.stringify(((y || {}).bilgi || {}).montaj || null); if (a === b || rol !== 'yonetici') return; msCanliCiz(); if (/^(bitti|taslak|hata)/.test((JSON.parse(b) || {}).durum || '')) msTazele(); }
+const msAc = () => { const d = msVeri && msVeri.ay === msAyi(msG()); $('msGun').classList.toggle('on', msKip === 'gun'); $('msAyB').classList.toggle('on', msKip === 'ay'); $('msGun').setAttribute('aria-pressed', msKip === 'gun'); $('msAyB').setAttribute('aria-pressed', msKip === 'ay'); if (d) return msCiz(); $('msIc').innerHTML = '<div class="m">Yükleniyor…</div>'; msYukle(); };
+window.msSec = k => { msKip = k; msTum = false; msAc(); };
+window.msKay = n => { const b = gunAnahtar(new Date()), g = msKip === 'ay' ? msAyKay(msG(), n) : rsEk(msG(), n); msRef = g >= b || (msKip === 'ay' && msAyi(g) === msAyi(b)) ? null : g; msTum = false; msAc(); };
+window.msGunAc = g => { msKip = 'gun'; msRef = g === gunAnahtar(new Date()) ? null : g; msAc(); };
 
 // ===== PC açılış / kapanış (yalnız yönetici, 23.12.2026): pc_mesai tablosu, sunucuda her dakika PC sinyalinden dolar =====
 const MES_ILK = '2026-12-21';
@@ -2889,9 +2934,40 @@ $('mkSezon').onclick = async () => {
 
 async function akt(olay, sekme) { if (olarakGor || !benimId || document.body.classList.contains('hesapgec')) return; try { await sb.from('aktivite').insert({ olay, sekme }); } catch {} }
 const oturumBas = Date.now();
+// Güncelleme ekranı (25.12.2026): panel yenilenince ya da bakım modu kapanınca herkese bir kez çıkar; düğmeye basılır, 5'ten sayar, "Paneliniz güncel" der, açılır.
+// Son görülen sürüm ve bakım cihazda durur. Yeni cihazda çıkmaz. Kaldırmak için PG.aktif = false
+const PG = { aktif: true, acik: false, yenile: false, bellek: {} };
+const pgAl = k => { try { return PG.bellek[k] ?? localStorage.getItem('pg_' + k); } catch { return PG.bellek[k] ?? null; } }, pgYaz = (k, d) => { PG.bellek[k] = String(d); try { localStorage.setItem('pg_' + k, d); } catch {} };
+if (!PG_ESKI && pgAl('surum') === null) pgYaz('surum', '0'); // yeni cihaz: ilk sürüm sessizce kaydedilir
+// Kurulum sürerken eski ve yeni sürüm bir arada durur: küçük olan, çalışan sürümdür
+async function pgSurum() { try { const n = (await caches.keys()).map(k => +((/^metropol-v(\d+)$/.exec(k) || [])[1] || 0)).filter(Boolean); return n.length ? Math.min(...n) : 0; } catch { return 0; } }
+function pgKilit(ac) { for (const c of document.body.children) if (!/^(pg|zv|gnc|kilit|bakim)$/.test(c.id) && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName)) { if (ac) { if (!c.inert) { c.inert = true; c.dataset.pg = 1; } } else if (c.dataset.pg) { c.inert = false; delete c.dataset.pg; } } }
+async function pgKontrol(bk) {
+  if (!PG.aktif || PG.acik) return;
+  const v = await pgSurum(), son = bk.acik || !bk.zaman ? '' : String(Date.parse(bk.zaman)), eskiV = pgAl('surum'), eskiB = pgAl('bakim');
+  if (eskiB === null) pgYaz('bakim', son || '0');
+  if (eskiV === '0' && v) pgYaz('surum', v);
+  const gerek = (v && eskiV !== '0' && +eskiV !== v) || (son && eskiB !== null && eskiB !== son);
+  if (!gerek || bk.acik || PG.acik || olarakGor || zvAcik || document.hidden || $('acilis') || document.querySelector('.rsO') || $('kilit').classList.contains('acik') || document.body.classList.contains('hesapgec')) return;
+  PG.acik = true; PG.son = son; const k = $('pg'); k.classList.remove('say', 'tamam'); $('pgB').textContent = 'Panel güncellendi'; $('pgM').textContent = 'Devam etmek için paneli güncelleyin.'; $('pgC').style.strokeDashoffset = 427;
+  if (k.parentElement !== document.body) document.body.appendChild(k); // kapatılan bölümün içinde kalırsa düğmeye basılamaz
+  k.classList.add('acik'); pgKilit(true); $('pgT').focus({ preventScroll: true });
+}
+$('pgT').onclick = async () => {
+  const k = $('pg'), bekle = ms => new Promise(r => setTimeout(r, ms)); if (k.classList.contains('say')) return;
+  k.classList.add('say'); $('pgB').textContent = 'Panel güncelleniyor'; $('pgM').textContent = 'Birkaç saniye sürer.';
+  let kayit = null; if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => { kayit = r; return r && r.update(); }).catch(() => {});
+  for (let n = 5; n > 0; n--) { $('pgS').textContent = n; await bekle(30); $('pgC').style.strokeDashoffset = 427 * (n - 1) / 5; await bekle(970); }
+  // O sırada yeni sürüm iniyorsa bitmesini bekle (en çok 8 sn), yoksa ekran ikinci kez çıkar
+  for (let i = 0; i < 40 && !PG.yenile && kayit && (kayit.installing || kayit.waiting || (kayit.active && kayit.active.state === 'activating')); i++) await bekle(200);
+  const v = await pgSurum(); if (v) pgYaz('surum', v); if (PG.son) pgYaz('bakim', PG.son);
+  k.classList.replace('say', 'tamam'); $('pgS').textContent = '✓'; $('pgB').textContent = 'Paneliniz güncel'; $('pgM').textContent = 'Açılıyor…'; await bekle(1300);
+  if (PG.yenile) { location.reload(); return; }
+  k.classList.remove('acik', 'tamam'); pgKilit(false); PG.acik = false;
+};
 async function ayarKontrol() {
-  const { data } = await sb.from('ayar').select('anahtar,deger'); const A = Object.fromEntries((data || []).map(x => [x.anahtar, x.deger || {}]));
-  const bk = A.bakim || {};
+  const { data } = await sb.from('ayar').select('anahtar,deger,guncelleme'); const A = Object.fromEntries((data || []).map(x => [x.anahtar, x.deger || {}]));
+  const bk = A.bakim || {}; if (data) pgKontrol({ acik: !!bk.acik, zaman: (data.find(x => x.anahtar === 'bakim') || {}).guncelleme }).catch(() => {});
   $('bkM').textContent = bk.mesaj || 'Panel güncelleniyor, birazdan dönün.'; $('bakim').classList.toggle('acik', !!(bk.acik && rol === 'personel' && !olarakGor));
   if (sahip) { $('mkBakim').innerHTML = bk.acik ? '<i class="ti ti-player-play"></i> Bakım modunu kapat' : '<i class="ti ti-tool"></i> Bakım modunu aç'; $('mkBakim').classList.toggle('br', !!bk.acik);
     $('mkBakDurum').textContent = bk.acik ? 'AÇIK · personel bakım ekranını görüyor' : 'Kapalı · personel paneli normal kullanıyor'; if (bk.mesaj && document.activeElement !== $('mkBakMesaj')) $('mkBakMesaj').value = bk.mesaj; window._bakim = bk; window._kilitli = A.kilitli || {}; }
@@ -3075,7 +3151,7 @@ $('sKaydet').onclick = async () => {
 };
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 3 * 60000); addEventListener('focus', () => r.update()); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); });
-  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; location.reload(); } });
+  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!yenilendi && navigator.serviceWorker.controller) { yenilendi = true; if (PG.acik) PG.yenile = true; else location.reload(); } });
 }
 oturum();
 
