@@ -71,7 +71,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <button id="bagBtn">Tablet / telefon bağla</button>
   <textarea id="metin" aria-label="Okunacak metin" placeholder="Okunacak metni buraya yaz ya da yapıştır"></textarea>
   <div id="sure" role="status"></div>
-  <label><span>Hız</span><input type="range" id="hiz" min="20" max="400" step="5"><b id="hizB"></b></label>
+  <label><span>Hız</span><input type="range" id="hiz" min="2" max="400" step="1"><b id="hizB"></b></label>
   <label><span>Yazı boyu</span><input type="range" id="punto" min="20" max="300" step="1"><b id="puntoB"></b></label>
   <label><input type="checkbox" id="ayna"> Ters yazı (camlı prompter için)</label>
   <button id="basla">Başlat</button>
@@ -107,6 +107,7 @@ const $ = i => document.getElementById(i), K = 'metropol_prompter';
 let a = { metin: '', hiz: 130, punto: 44, ayna: false, z: 0, pz: 0 }; // hız = dakikada kelime
 try { Object.assign(a, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) {}
 const sakla = () => { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} };
+const sonra = z => Math.max(Date.now(), z + 1); // cihaz saatleri farklı olsa da son yapılan kazanır
 const kelime = () => a.metin.trim().split(/\s+/).filter(Boolean).length;
 let acik = false, akiyor = false, pos = 0, boy = 1, son = 0, tut = null, sayT = null, kilit = null;
 let fark = 0, uzakTut = false, kanal = null, bagli = false, eskiBagli = false, surucu = false, bayat = false, metinGit = false, gonT = null, gonZ = 0, v = 0, oda = '', bagNo = 0, sb = null;
@@ -119,7 +120,7 @@ function yazCiz() {
   $('hizB').textContent = $('hizY').textContent = a.hiz; $('puntoB').textContent = a.punto;
 }
 $('metin').value = a.metin; $('hiz').value = a.hiz; $('punto').value = a.punto; $('ayna').checked = a.ayna; yazCiz();
-$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? Date.now() : a.z, pz: +$('punto').value !== a.punto ? Date.now() : a.pz }; sakla(); yazCiz(); yay(yeni); };
+$('metin').oninput = $('hiz').oninput = $('punto').oninput = $('ayna').onchange = () => { const yeni = $('metin').value !== a.metin; a = { metin: $('metin').value, hiz: +$('hiz').value, punto: +$('punto').value, ayna: $('ayna').checked, z: yeni ? sonra(a.z) : a.z, pz: +$('punto').value !== a.punto ? sonra(a.pz) : a.pz }; sakla(); yazCiz(); yay(yeni); };
 $('sil').onclick = () => { if (!a.metin || confirm('Metin silinsin mi?')) { $('metin').value = ''; $('metin').oninput(); $('metin').focus(); } };
 
 // ---- Okuma ekranı ----
@@ -151,8 +152,9 @@ $('kapat').onclick = () => { kapat(); history.back(); yay(); };
 addEventListener('popstate', () => { if (acik) { kapat(); yay(); } }); // telefonun geri tuşu metne döndürür
 $('bas').onclick = () => { geriSay(); yay(); };
 $('dur').onclick = () => { pos >= boy ? geriSay() : ak(true); yay(); };
-const hizDegis = n => { a.hiz = Math.min(400, Math.max(20, a.hiz + n)); $('hiz').value = a.hiz; sakla(); yazCiz(); yay(); };
-const puntoDegis = n => { a.punto = Math.round(Math.min(300, Math.max(20, n))); a.pz = Date.now(); $('punto').value = a.punto; if (!zum) sakla(); olc(); yazCiz(); yay(); };
+const hizDegis = n => { if (a.hiz + Math.min(n, 0) < 20) n = Math.sign(n); // 20'nin altında birer birer
+  a.hiz = Math.min(400, Math.max(2, a.hiz + n)); $('hiz').value = a.hiz; sakla(); yazCiz(); yay(); };
+const puntoDegis = n => { a.punto = Math.round(Math.min(300, Math.max(20, n))); a.pz = sonra(a.pz); $('punto').value = a.punto; if (!zum) sakla(); olc(); yazCiz(); yay(); };
 $('ters').onclick = () => { a.ayna = !a.ayna; $('ayna').checked = a.ayna; sakla(); olc(); };
 // Bir dokunuş 5; basılı tutunca hızla değişir
 for (const [id, yap] of [['yavas', () => hizDegis(-5)], ['hizli', () => hizDegis(5)], ['kucult', () => puntoDegis(a.punto - 2)], ['buyut', () => puntoDegis(a.punto + 2)]]) {
@@ -198,7 +200,7 @@ function metinAl(m) {
 function durumAl(m) {
   if (!m || m.kim === KIM) return; metinAl(m); if (m.z > a.z) iste();
   if (!(m.v >= v)) return; if (m.v > v) surucu = false; v = m.v; bayat = false;
-  a.hiz = Math.round(sayi(m.hiz, 20, 400, a.hiz)); $('hiz').value = a.hiz;
+  a.hiz = Math.round(sayi(m.hiz, 2, 400, a.hiz)); $('hiz').value = a.hiz;
   // yazı boyu sadece bilerek değiştirilince geçer, ekran genişliğine göre oranlanır
   const n = m.pz > a.pz ? Math.round(sayi(m.oran * innerWidth, 20, 300, a.punto)) : a.punto, degisti = n !== a.punto; if (m.pz > a.pz) a.pz = m.pz; a.punto = n; $('punto').value = n; sakla(); yazCiz();
   if (!m.acik) { if (acik) { kapat(); history.back(); } return; }
