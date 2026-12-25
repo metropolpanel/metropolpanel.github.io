@@ -19,12 +19,13 @@
 
   // OSB LED ekran oynatma süresi (sadece raporlarda): günde 125 gösterim × 8 sn; 49 firma × 8 sn + 5 dk diğer reklam, 7/24.
   // Firma ay içinde eklendiyse yalnız kalan günler sayılır (12'sinde giren, 30 çeken ayda 18 gün). Tam ay en çok 30 gün = 3.750 gösterim.
-  const LED_GUN = 125, LED_SN = 8, gunFark = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+  // Reklamların hepsi LED'e 24.12.2026'da eklendi; daha önce depoya girenler o günden, sonrakiler kendi eklendiği günden sayılır.
+  const LED_BAS = '2026-12-24', LED_GUN = 125, LED_SN = 8, gunFark = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
   const ledSure = n => { const dk = Math.round(n * LED_SN / 60), sa = Math.floor(dk / 60); return [sa && sa + ' saat', (dk % 60 || !sa) && dk % 60 + ' dk'].filter(Boolean).join(' '); };
   // depo: firmanın depodaki kayıtları (olusturma, bitis); kayit: { firma, gun } yayınlar (reklam dosyası yenilense de ilk giriş korunur)
   function led(firma, depo, kayit, bas, son, bugun) {
     const k = anahtar(firma), d = depo.filter(a => a.olusturma && anahtar(a.firma || a.dosya) === k); if (!d.length) return null;
-    const giris = d.map(a => istGun(a.olusturma)).concat(kayit.filter(x => anahtar(x.firma) === k).map(x => x.gun)).sort()[0];
+    const ilk = d.map(a => istGun(a.olusturma)).concat(kayit.filter(x => anahtar(x.firma) === k).map(x => x.gun)).sort()[0], giris = ilk > LED_BAS ? ilk : LED_BAS;
     const cikis = d.every(a => a.bitis) ? d.map(a => a.bitis).sort().pop() : null;
     let bit = son; if (bugun < bit) bit = bugun; if (cikis && cikis < bit) bit = cikis;
     const icinde = giris > bas, gun = Math.min(30, icinde ? gunFark(giris, bit) : gunFark(bas, bit) + 1);
