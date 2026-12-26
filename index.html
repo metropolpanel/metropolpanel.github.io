@@ -1061,6 +1061,14 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
     <button class="bg" id="arGonder"><i class="ti ti-send"></i> Yayın PC'ye gönder</button>
     <div id="arListe" aria-live="polite"></div>
   </div>
+  <div id="ycKutu" style="display:none"><div class="sahipK" style="border:1px solid rgba(34,164,71,.55);border-radius:14px;padding:14px;margin-bottom:12px;background:rgba(34,164,71,.07)">
+    <div style="font-weight:700;font-size:16px"><i class="ti ti-message-chatbot" style="color:#22a447"></i> Bu PC'deki Claude'a yaz</div>
+    <div class="m" style="margin:4px 0 10px">Yazdığını soru sormadan yapar, sonucu burada görürsün.</div>
+    <textarea id="ycYazi" aria-label="Yayın PC'deki Claude'a komut" placeholder="Örn. bu linkteki haberi benim adımla siteye gir: …" style="min-height:90px"></textarea>
+    <div class="hata" id="ycHata" role="alert"></div>
+    <button class="bg" id="ycGonder"><i class="ti ti-send"></i> Gönder</button>
+    <div id="ycListe" aria-live="polite"></div>
+  </div></div>
   <div id="pcdEkran" class="pcdE"></div>
   <div class="g3" id="pcdBtn" style="margin:10px 0"></div>
   <div id="pcdGenel">
@@ -1227,7 +1235,8 @@ let komutGidiyor = false;
 async function komut(tur, veri = {}, cihaz) {
   if (ONIZLEME && rol !== 'yonetici') { onizlemeUyar(); return; }
   cihaz = cihaz || benimCihaz;
-  if (cihaz === 'yayin' && (tur === 'claude' || tur === 'indir')) { alert("Yayın PC'de Claude ve montaj yok. PC Oturumları > Yayın PC > Link ile yükle formunu kullan."); return; }
+  if (cihaz === 'yayin' && tur === 'indir') { alert("Yayın PC'de montaj yok. PC Oturumları > Yayın PC > Link ile yükle formunu kullan."); return; }
+  if (cihaz === 'yayin' && tur === 'claude') { alert("PC Oturumları > Yayın PC > Bu PC'deki Claude'a yaz kutusunu kullan."); return; }
   if (tur === 'claude') {
     if (komutGidiyor) return; komutGidiyor = true;
     try {
@@ -1268,7 +1277,7 @@ function pcCiz() {
 let seciliPc = null, pcYenileZ = null;
 window.pcAc = id => { seciliPc = id; mesaiAc(); arsivEkrani(id === 'yayin'); uzakEkrani(id); if (typeof pSifirla === 'function') { pSifirla(); ['pcdLink', 'uIsim', 'uUnvan'].forEach(i => $(i).value = ''); $('pcdNot').textContent = ''; } $('pcd').classList.add('acik'); document.body.style.overflow = 'hidden'; pcDetayCiz(); if (acikMi(cihazlar[id])) pcEkran(id);
   clearInterval(pcYenileZ); pcYenileZ = setInterval(() => seciliPc && acikMi(cihazlar[seciliPc]) && !document.hidden && komut('ekran', {}, seciliPc), 10000); };
-window.pcKapa = () => { seciliPc = null; clearInterval(arZ); clearInterval(uzZ); clearInterval(mesZ); $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
+window.pcKapa = () => { seciliPc = null; clearInterval(arZ); clearInterval(ycZ); clearInterval(uzZ); clearInterval(mesZ); $('pcd').classList.remove('acik'); document.body.style.overflow = ''; clearInterval(pcYenileZ); };
 // Yayın PC · Link ile yükle (21.12.2026): komut tur 'arsiv', veri {url, isim, unvan, not}. İndirme/klasörleme Yayın PC ajanında, o PC'de Claude ve montaj yok.
 let arZ = null, arSon = [];
 // 2027 ÇEKİMLER klasörleri. Yayın PC ajanı veri.arsiv_klasorler'e { klasorler: { "FİRMALAR": ["alt", …] } } yazarsa o kullanılır, yoksa bu liste (21.12.2026).
@@ -1302,10 +1311,42 @@ window.arYolCiz = () => {
   $('arYol').textContent = arKat ? `Gideceği yer: 2027 ÇEKİMLER › ${arKat} › ${a ? a.split('/').join(' › ') : '…'}` : '';
 };
 function arsivEkrani(ac) {
-  clearInterval(arZ); $('pcdYukle').style.display = ac ? '' : 'none'; $('pcdGenel').style.display = ac ? 'none' : '';
+  clearInterval(arZ); ycEkrani(ac); $('pcdYukle').style.display = ac ? '' : 'none'; $('pcdGenel').style.display = ac ? 'none' : '';
   if (!ac) return;
   $('arHata').textContent = ''; arKatCiz(); arKlasorYukle(); arsivYukle(); arZ = setInterval(() => !document.hidden && arsivYukle(), 2500);
 }
+// Yayın PC · Bu PC'deki Claude'a yaz (26.12.2026): sadece sahip (sunucuda k_yonetici_sinir_ekle). veri.yazi = yazılan, veri.metin = ajana giden (yazılan + YC_KURAL).
+const YC_KURAL = '\n\n(Panelden sahibin komutu. Soru sorma, onay bekleme; kararları kendin ver ve işi bitir. Bu PC\'de canlı yayın var: yukarıda açıkça istenmediyse vMix\'e, yayına ve ses ayarlarına dokunma, PC\'yi yeniden başlatma. Sonucu kısaca yaz.)';
+let ycZ = null;
+function ycEkrani(ac) {
+  clearInterval(ycZ); ac = ac && sahip; $('ycKutu').style.display = ac ? '' : 'none'; if (!ac) return;
+  $('ycHata').textContent = ''; ycYukle(); ycZ = setInterval(() => !document.hidden && ycYukle(), 4000);
+}
+async function ycYukle() {
+  const { data, error } = await sb.from('komut').select('id,durum,sonuc,olusturma,metin:veri->>metin,yazi:veri->>yazi').eq('cihaz', 'yayin').eq('tur', 'claude').order('id', { ascending: false }).limit(3);
+  if (error) return;
+  const h = (data || []).map(k => { const surer = /^(bekliyor|calisiyor)$/.test(k.durum), y = k.yazi || k.metin || '';
+    if (k.durum === 'bekliyor' && !k.sonuc && !acikMi(cihazlar.yayin)) k.sonuc = 'Yayın PC kapalı, açılınca başlayacak.';
+    return `<div style="margin-top:12px"><div class="m" style="overflow-wrap:anywhere">${saat(k.olusturma)} · ${esc(y.length > 160 ? y.slice(0, 160) + '…' : y)}</div>${komutAsama(k)}${surer ? `<button class="br" style="margin-top:8px" onclick="ycDurdur(${Number(k.id)},this)"><i class="ti ti-player-stop"></i> Durdur</button>` : ''}</div>`; }).join('');
+  if ($('ycListe').dataset.h !== h) { $('ycListe').innerHTML = h; $('ycListe').dataset.h = h; }
+}
+// Durdur: sıradaysa hiç başlamaz; başladıysa ajana 'iptal' gider
+window.ycDurdur = async (id, b) => {
+  b.disabled = true; b.textContent = 'Durduruluyor…';
+  let { data, error } = await sb.from('komut').update({ durum: 'hata', sonuc: 'Panelden iptal edildi', bitis: new Date().toISOString() }).eq('id', id).eq('durum', 'bekliyor').select('id');
+  if (!error && !(data || []).length) ({ error } = await sb.from('komut').insert({ tur: 'iptal', cihaz: 'yayin', veri: { id } }));
+  if (error) { b.disabled = false; b.textContent = 'Durdur'; $('ycHata').textContent = 'Durdurulamadı: ' + error.message; }
+  ycYukle();
+};
+$('ycGonder').onclick = async () => {
+  const yazi = $('ycYazi').value.trim(); $('ycHata').textContent = ''; if (!yazi) return $('ycHata').textContent = 'Ne yapılacağını yaz.';
+  $('ycGonder').disabled = true;
+  try {
+    const { error } = await sb.from('komut').insert({ tur: 'claude', cihaz: 'yayin', veri: { yazi, metin: yazi + YC_KURAL } });
+    if (error) $('ycHata').textContent = /zaten işleniyor/.test(error.message) ? 'Bu komut zaten işleniyor, bitmesini bekle.' : 'Gönderilemedi: ' + error.message;
+    else { $('ycYazi').value = ''; ycYukle(); }
+  } finally { $('ycGonder').disabled = false; }
+};
 async function arsivYukle() {
   const { data, error } = await sb.from('komut').select('id,durum,sonuc,olusturma,veri').eq('cihaz', 'yayin').eq('tur', 'arsiv').order('id', { ascending: false }).limit(3);
   if (error) return; arSon = data || [];
@@ -1584,9 +1625,9 @@ function komutlariYenile() { clearTimeout(komutZ); komutZ = setTimeout(komutlari
 const komutIptal = k => (k.durum === 'hata' && /^(✗\s*)?(Panelden iptal edildi|İptal edildi|Durduruldu|Takılan iş kapatıldı)/.test(String(k.sonuc || '').trim())) || (k.durum === 'bitti' && !k.oto && /^(iptal|arsiv_iptal|uzak_kurtar)$/.test(k.tur));
 async function komutlariYukle() {
   if (rol === 'yonetici' && !profilAd) { profilAd = {}; sb.from('profil').select('uid,ad,eposta').then(({ data: p }) => { (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
-  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim,oto:veri->>otopilot').order('id', { ascending: false }).limit(20);
+  let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,yazi:veri->>yazi,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim,oto:veri->>otopilot').order('id', { ascending: false }).limit(20);
   data = (data || []).filter(k => !komutIptal(k)).slice(0, 8);
-  (data || []).forEach(r => r.veri = { metin: r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
+  (data || []).forEach(r => r.veri = { metin: r.yazi || r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
   const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_gonder: 'Gruba gönderim', uzak_kurtar: 'Uzaktan iptal', uzak_sil: 'Gruptan silme' }, otoAd = { uzak: 'Otopilota devir', uzak_kurtar: 'Ofise dönüş' };
   (data || []).forEach(k => { const j = /^uzak/.test(k.tur) && uzJson(k.sonuc); if (j) k.sonuc = `%${j.y} · ${j.a}`; });
   const dn = { iniyor: 'iniyor', bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
