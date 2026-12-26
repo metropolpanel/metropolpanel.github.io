@@ -1250,7 +1250,7 @@ window.pcEkran = id => { ekranlar[id] = { ...(ekranlar[id] || {}), bekliyor: tru
 window.pcYeniden = (id, ad) => confirm(ad + ' yeniden başlatılsın mı?') && komut('yeniden', {}, id);
 window.pcKapat = (id, ad) => confirm(ad + ' KAPATILSIN mı? Uzaktan geri açılamaz.') && komut('kapat', {}, id);
 let ekranlar = {};
-const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
+const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 60000;
 function pcKart(c, tam) { const a = acikMi(c), b = c.bilgi || {};
   if (!c.son_sinyal) return `<div class="m" style="color:#8a948c"><i class="ti ti-tool"></i> Kurulum bekliyor · ajan henüz kurulmadı</div>`;
   return `<div class="m ${a ? 'pcAcik' : 'pcKapali'}"><span class="dt ${a ? 'on' : ''}"></span> ${a ? `Açık · ${Math.floor((b.acik_sn || 0) / 3600)} saattir` : `Kapalı · son sinyal ${saat(c.son_sinyal)}`}</div>`; }
@@ -1380,12 +1380,13 @@ function donanimCiz(c, acik) {
   dnBagla();
   if (!$('dnK')) kutu.innerHTML = `<div class="dnK" id="dnK"><div class="dnU"><span><i class="ti ti-cpu"></i> Yayın PC donanım</span><span class="dnCanli"><span class="dt"></span><span id="dnZ">—</span></span></div>
     <div class="dnS">${dnHalka('cpu', 'CPU')}${dnHalka('gpu', 'GPU')}</div>
-    <div class="dnA">${dnMini('ram', 'RAM')}${dnMini('vram', 'GPU bellek')}${dnMini('disk', 'Disk')}</div><div class="dnYok" id="dnYok" style="display:none"></div></div>`;
+    <div class="dnA">${dnMini('ram', 'RAM')}${dnMini('vram', 'GPU bellek')}${dnMini('disk', 'Disk')}</div><div class="m" id="dnSaat" style="font-size:11px;text-align:right;margin-top:8px"></div><div class="dnYok" id="dnYok" style="display:none"></div></div>`;
   const d = dnVeri || (c.bilgi && c.bilgi.donanim) || null, z = d && d.zaman ? new Date(d.zaman) : null;
-  const taze = d && z && !isNaN(z) ? Date.now() - z < 60000 : !!(acik && d); acik = acik || taze;
+  const taze = d && z && !isNaN(z) ? acik && Date.now() - z < 35 * 60000 : !!(acik && d);
   $('dnK').classList.toggle('kapali', !taze);
   $('dnK').querySelector('.dnCanli .dt').classList.toggle('on', !!taze);
-  $('dnZ').textContent = taze ? 'CANLI · ' + saat(z && !isNaN(z) ? z : c.son_sinyal) : acik ? 'BİLGİ YOK' : 'PC KAPALI';
+  $('dnSaat').textContent = z && !isNaN(z) ? 'Son ölçüm: ' + saat(z) + ' · 30 dakikada bir yenilenir' : '';
+  $('dnZ').textContent = taze ? 'AÇIK' : acik ? 'BİLGİ YOK' : 'PC KAPALI';
   const yok = $('dnYok'); yok.style.display = taze ? 'none' : 'flex';
   yok.innerHTML = `<i class="ti ti-alert-triangle"></i> ${!acik ? 'Yayın PC kapalı · son değerler soluk gösteriliyor.' : !d ? "Donanım bildirici Yayın PC'ye henüz kurulmadı." : "Yayın PC'den donanım bilgisi gecikiyor."}`;
   if (!d) return;
@@ -1559,7 +1560,7 @@ const uzPcAc = u => { const p = new URL(u, location.href).searchParams.get('pc')
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { const u = ev.data && ev.data.url; if (u) uzPcAc(u); });
 
 function durumCiz() {
-  const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 30000;
+  const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 60000;
   const o = cihazlar[benimCihaz], y = cihazlar.yayin, ob = (o && o.bilgi) || {};
   const sa = ob.acik_sn ? Math.floor(ob.acik_sn / 3600) + ' sa' : '';
   $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = `${(o && o.ad) || 'PC'} ${acik(o) ? 'açık · ' + sa : 'kapalı'}`;
@@ -2171,7 +2172,7 @@ function ybRtmp(v, eski) {
 let ybKutAc = (() => { try { return !!localStorage.ybKutAc } catch (e) { return false } })();
 let ybSon = null, ybDurumV = null, ybGonderiyor = false, ybHata = '', ybKanal = null, ybZ = null;
 const ybYetki = () => rol === 'yonetici';
-const ybPcAcik = () => { const y = typeof cihazlar !== 'undefined' && cihazlar.yayin; return !!(y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000); };
+const ybPcAcik = () => { const y = typeof cihazlar !== 'undefined' && cihazlar.yayin; return !!(y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 60000); };
 const ybSuruyor = () => !!ybSon && (ybSon.durum === 'bekliyor' || ybSon.durum === 'calisiyor') && Date.now() - new Date(ybSon.olusturma) < 15 * 60000;
 async function ybKomutYukle() {
   const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,bitis').eq('cihaz', 'yayin').in('tur', Object.keys(YB_TUR)).order('id', { ascending: false }).limit(1);
@@ -2262,7 +2263,7 @@ function dongu(l) {
 
 function canliDurumCiz() {
   if (typeof vlcKontrol === 'function' && rol === 'yonetici') vlcKontrol();
-  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 30000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz(); if (ybYetki()) ybCiz();
+  const y = cihazlar.yayin, ya = y && y.son_sinyal && Date.now() - new Date(y.son_sinyal) < 60000; $('canliDurum').innerHTML = `<span class="dt ${ya ? 'on' : ''}"></span> ${ya ? 'Yayın PC açık' : 'Yayın PC kapalı'}`; $('canliDurum').className = 'm ' + (ya ? 'pcAcik' : 'pcKapali'); yayinCiz(); if (ybYetki()) ybCiz();
 }
 // Çoklu canlı yayın
 // Toplu canlı yayın (20.12.2026). Yayın PC toplu.js komutları karşılar, durumu veri.canli_durum'a yazar (15 sn'de bir).
