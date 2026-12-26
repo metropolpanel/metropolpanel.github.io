@@ -1327,7 +1327,8 @@ async function ycYukle() {
   if (error) return;
   const h = (data || []).map(k => { const surer = /^(bekliyor|calisiyor)$/.test(k.durum), y = k.yazi || k.metin || '';
     if (k.durum === 'bekliyor' && !k.sonuc && !acikMi(cihazlar.yayin)) k.sonuc = 'Yayın PC kapalı, açılınca başlayacak.';
-    return `<div style="margin-top:12px"><div class="m" style="overflow-wrap:anywhere">${saat(k.olusturma)} · ${esc(y.length > 160 ? y.slice(0, 160) + '…' : y)}</div>${komutAsama(k)}${surer ? `<button class="br" style="margin-top:8px" onclick="ycDurdur(${Number(k.id)},this)"><i class="ti ti-player-stop"></i> Durdur</button>` : ''}</div>`; }).join('');
+    return `<div style="margin-top:12px"><div class="m" style="overflow-wrap:anywhere">${saat(k.olusturma)} · ${esc(y.length > 160 ? y.slice(0, 160) + '…' : y)}</div>${komutAsama(k)}${surer ? `<button class="br" style="margin-top:8px" onclick="ycDurdur(${Number(k.id)},this)"><i class="ti ti-player-stop"></i> Durdur</button>` : ''}</div>`; }).join('')
+    + ((data || []).some(k => /^(bitti|hata)$/.test(k.durum)) ? '<button style="margin-top:12px" onclick="ycTemizle(this)"><i class="ti ti-trash"></i> Bitenleri temizle</button>' : '');
   if ($('ycListe').dataset.h !== h) { $('ycListe').innerHTML = h; $('ycListe').dataset.h = h; }
 }
 // Durdur: sıradaysa hiç başlamaz; başladıysa ajana 'iptal' gider
@@ -1338,6 +1339,15 @@ window.ycDurdur = async (id, b) => {
   if (error) { b.disabled = false; b.textContent = 'Durdur'; $('ycHata').textContent = 'Durdurulamadı: ' + error.message; }
   ycYukle();
 };
+// Temizle: sadece biten/olmayan komut kayıtları silinir, süren iş kalır
+window.ycTemizle = async b => {
+  if (!confirm('Biten komutların kayıtları silinsin mi? Yapılan işlere (siteye girilen haberler gibi) dokunulmaz.')) return;
+  b.disabled = true; $('ycHata').textContent = '';
+  const { error } = await sb.from('komut').delete().eq('cihaz', 'yayin').eq('tur', 'claude').in('durum', ['bitti', 'hata']);
+  if (error) { b.disabled = false; $('ycHata').textContent = 'Temizlenemedi: ' + error.message; }
+  ycYukle();
+};
+$('ycYazi').addEventListener('input', () => $('ycHata').textContent = '');
 $('ycGonder').onclick = async () => {
   const yazi = $('ycYazi').value.trim(); $('ycHata').textContent = ''; if (!yazi) return $('ycHata').textContent = 'Ne yapılacağını yaz.';
   $('ycGonder').disabled = true;
