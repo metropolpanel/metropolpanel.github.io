@@ -12,6 +12,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon192.png">
+<script>
+// Rapor sayfasından geri dönünce açılış oynamaz, kalınan sekme açılır
+var panelDonus = null; try { panelDonus = sessionStorage.getItem('panelDonus'); sessionStorage.removeItem('panelDonus'); } catch (e) {}
+if (panelDonus !== 'reklam') panelDonus = null; else document.documentElement.classList.add('donus');
+addEventListener('pageshow', function (e) { if (e.persisted) try { sessionStorage.removeItem('panelDonus'); } catch (x) {} });
+</script>
+<style>.donus #acilis{display:none!important}</style>
 <title>Metropol Panel</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="guncelleme.css?v=47">
@@ -836,7 +843,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div class="rkAy"><div class="rkAdev"><span id="rYuzde">0</span><small>%</small></div><div class="rkAyb"><span id="rTurY">Tur –</span><span id="rOran">– / – reklam</span></div></div>
   <div class="rkAk"><div><b id="rKul">–</b><span>Girdi</span></div><div><b id="rKal">–</b><span>Sırada</span></div><div><b id="rTop">–</b><span>Toplam</span></div></div>
   <div id="rsUyari"></div>
-  <a class="rsG yon" href="reklam/rapor.html#panel"><i class="ti ti-file-text"></i><span><b>Aylık firma raporları</b><small>Firmalara gönderilecek PDF'ler</small></span><i class="ti ti-chevron-right"></i></a>
+  <a class="rsG yon" href="reklam/rapor.html#panel" onclick="try{sessionStorage.setItem('panelDonus','reklam')}catch(e){}"><i class="ti ti-file-text"></i><span><b>Aylık firma raporları</b><small>Firmalara gönderilecek PDF'ler</small></span><i class="ti ti-chevron-right"></i></a>
   <div class="rkAl">Reklam listesi</div>
   <table class="rkAt"><thead><tr><th>#</th><th>Firma</th><th>Durum</th></tr></thead><tbody id="rTablo"></tbody></table>
 </div></div>
@@ -2098,7 +2105,7 @@ function ckHatirlat(n = 0) {
 let basladi = false;
 function baslat() {
   if (basladi) return; basladi = true;
-  git('canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
+  git(panelDonus || 'canli'); cihazYukle().then(kullanicilarYukle); komutlariYukle(); if (rol === 'yonetici') { olaylariYukle(); veriYukle(); kapakYukle(); pfLinkYukle(); canliDurumYukle(); cnKomutYukle(); } else { veriYukle(); canliDurumYukle(); } ekranYukle();
   sb.channel('panel')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cihaz' }, p => { const e = cihazlar[p.new.id]; cihazlar[p.new.id] = p.new; msSinyal(e, p.new); sinyalCiz(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'reklam_kayit' }, () => { reklamKayitCiz(); msTazele(); })
@@ -2144,7 +2151,7 @@ const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
 function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
-acilisBagla(); pencereler();
+if (panelDonus) { acilisBitti = true; $('acilis').remove(); document.documentElement.classList.remove('donus'); } else { acilisBagla(); pencereler(); }
 // Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
 function acilisIlk() {
   const p = acilisSesi();
@@ -2464,7 +2471,7 @@ window.fotoGonder = (id, inp) => {
 function acilisSesi() {
   try { const a = window._acSes || (window._acSes = new Audio('acilis.mp3')); a.volume = .85; a.currentTime = 0; return a.play(); } catch { return Promise.reject(); }
 }
-acilisIlk();
+if (!panelDonus) acilisIlk();
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#acilis')) acilisSesi(); }, true);
 document.querySelectorAll('.hd img[src="logo.png"], .navLogo').forEach(i => { i.style.cursor = 'pointer'; i.addEventListener('click', () => { try { acilisSesi(); } catch {} location.reload(); }); });
 

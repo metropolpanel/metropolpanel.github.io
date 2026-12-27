@@ -28,18 +28,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #4fd4
 .f .say{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .f .bil{margin-top:6px}.f .bil:empty{display:none}
 .f .alt{display:flex;gap:8px;margin-top:10px}.f .alt button{flex:1}
+#ara{display:block;width:100%;min-height:46px;margin-top:12px;padding:0 14px;background:#121a16;border:1px solid var(--ciz);border-radius:11px;color:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#ara::placeholder{color:var(--dim)}
+#yok{padding:22px 0;text-align:center}
 h2{font-size:14px;margin:26px 0 8px}
 #hata{color:#ff9a9a;font-size:14px;margin:10px 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>Aylık Firma Raporları</h1><a class="geri" id="geri" href="./">Reklam deposu</a></header>
+<header><h1>Aylık Firma Raporları</h1><a class="geri" id="geri" href="./">‹ Geri</a></header>
 <div class="donem"><button id="once" aria-label="Önceki ay">‹</button><b id="ay"></b><button id="sonra" aria-label="Sonraki ay">›</button></div>
 <p class="m not" id="ozet">Yükleniyor…</p>
 <p id="hata" role="alert"></p>
 <button class="ana" id="hepsi" disabled>Hepsini indir (ZIP)</button>
+<input id="ara" type="search" placeholder="Firma ara" aria-label="Firma ara" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" hidden>
 <div id="liste"></div>
+<p class="m" id="yok" role="status" hidden></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -63,6 +68,16 @@ async function paylas(f) {
   indir(blob, isim);
 }
 const dene = fn => async () => { $('hata').textContent = ''; try { await fn(); } catch (e) { console.error(e); $('hata').textContent = 'Rapor hazırlanamadı. Tekrar dene.'; } };
+// Arama: kelime başından eşleşir ("u" → Uşaklı Hafız); büyük/küçük ve Türkçe harf farkı aranmaz
+const sade = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+const uyar = (isim, q) => (' ' + isim).includes(' ' + q) || isim.replace(/ /g, '').startsWith(q.replace(/ /g, ''));
+function suz() {
+  const q = sade($('ara').value); let n = 0;
+  [...$('liste').children].forEach((k, i) => { const f = r.liste[i], g = !q || [ad(f), f.ad].some(x => uyar(sade(x), q)); k.hidden = !g; if (g) n++; });
+  $('yok').hidden = !q || n > 0; $('yok').textContent = 'Bu isimle firma bulunamadı.';
+}
+$('ara').oninput = suz;
+$('ara').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 function ciz() {
   r = R.hazirla(kayit, depo, ay, bugun(), bekleyen);
   const var_ = r.liste.filter(f => f.video);
@@ -79,6 +94,7 @@ function ciz() {
     p.onclick = dene(() => indir(yap(f).output('blob'), R.dosyaAd(ad(f), r))); s.onclick = dene(() => paylas(f));
     return k;
   }));
+  $('ara').hidden = !r.liste.length; suz();
 }
 $('once').onclick = () => { ay = R.ayKay(ay, -1); ciz(); };
 $('sonra').onclick = () => { ay = R.ayKay(ay, 1); ciz(); };
@@ -90,8 +106,10 @@ $('hepsi').onclick = dene(async () => {
     indir(await z.generateAsync({ type: 'blob' }), `Reklam Raporları - ${rr.ad}.zip`);
   } finally { b.disabled = false; b.textContent = 'Hepsini indir (ZIP)'; }
 });
-const panelden = location.hash === '#panel', geriPanel = () => { $('geri').href = '../'; $('geri').textContent = 'Panele dön'; };
+const panelden = location.hash === '#panel', geriPanel = () => { $('geri').href = '../'; };
 if (panelden) geriPanel();
+// Geri: gelinen sayfaya bir adım döner; doğrudan açıldıysa bağlantı çalışır
+$('geri').onclick = e => { if (document.referrer.startsWith(location.origin + '/') && history.length > 1) { e.preventDefault(); history.back(); } else if ($('geri').getAttribute('href') === '../') { try { sessionStorage.setItem('panelDonus', 'reklam'); } catch {} } };
 // Kayıtlar: biten videolar sayılır, hazırlananlar ayrıca gösterilir; sayfa açıkken dakikada bir kendiliğinden yenilenir
 async function kayitCek() {
   const [k, d, b] = await Promise.all([hepsiniCek('reklam_kayit', 'video,reklamlar,zaman,bitis', 'zaman', q => q.eq('durum', 'kullanildi')), hepsiniCek('reklam_bulut', 'id,firma,dosya,aktif,sure,olusturma,bitis', 'id'), hepsiniCek('reklam_kayit', 'video,kaynak,reklamlar,zaman', 'zaman', q => q.eq('durum', 'ayrildi'))]);
