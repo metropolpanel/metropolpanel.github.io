@@ -9,12 +9,12 @@ export const on = (o, f) => o.split(' ').forEach(x => (dinleyici[x] = dinleyici[
 export const emit = (o, v) => (dinleyici[o] || []).forEach(f => { try { f(v); } catch (e) { console.error(o, e); } });
 
 export const ROL = { roportaj: 'Röportaj', detay: 'Detay', reklam: 'Reklam', grafik: 'Grafik / logo', ses: 'Müzik / ses', jenerik: 'Jenerik', diger: 'Diğer' };
-export const OZ = { x: 0, y: 0, olcek: 100, don: 0, opak: 100, par: 100, kon: 100, doy: 100, ses: 100 };
+export const OZ = { x: 0, y: 0, olcek: 100, don: 0, opak: 100, par: 100, kon: 100, doy: 100, ses: 100, pan: 0 };
 export const yeniProje = (ad = 'Adsız proje') => ({
   v: 1, id: uid('p'), ad, w: 1080, h: 1920, fps: 25, zaman: Date.now(), onay: null,
   kunye: { isim: '', unvan: '', haber: '', haber2: '' },
   izler: [['y1', 'y', 'Yazı'], ['g1', 'g', 'Reklam / KJ'], ['g2', 'g', 'Logo'], ['v2', 'v', 'Detay'], ['v1', 'v', 'Röportaj'], ['a1', 'a', 'Röportaj sesi'], ['a2', 'a', 'Müzik / efekt']].map(([id, tur, ad]) => ({ id, tur, ad, kilit: false, gizli: false, sessiz: false })),
-  klipler: [], isaretler: [], medya: [], giris: null, cikis: null,
+  klipler: [], isaretler: [], medya: [], giris: null, cikis: null, dizi: 'ana', diziAd: 'Ana dizi', diziler: {}, anaSes: 100,
   kaynaklar: Object.keys(ROL).filter(r => r !== 'diger').map(r => ({ id: 'k_' + r, ad: ROL[r], tur: 'yukle', rol: r })),
   ciktilar: [
     { id: 'c1', ad: 'Reels 9:16', w: 1080, h: 1920, fps: 25, kbps: 10000, ses: 192, kodek: 'avc', bicim: 'mp4', klasor: '', uyum: 'sigdir', acik: true },
@@ -38,7 +38,7 @@ export const kaydet = () => { clearTimeout(kayitZ); emit('kayit', 'bekliyor'); k
 export const kaydetSimdi = async () => { clearTimeout(kayitZ); S.p.zaman = Date.now(); const k = await depo.koy('proje', S.p.id, JSON.parse(JSON.stringify(S.p))); await depo.koy('ayar', 'son', S.p.id); emit('kayit', k ? 'tamam' : 'yok'); };
 
 // ---- Geçmiş ----
-const ALAN = ['w', 'h', 'fps', 'izler', 'klipler', 'isaretler', 'giris', 'cikis', 'kunye', 'onay'];
+const DIZIA = ['w', 'h', 'fps', 'izler', 'klipler', 'isaretler', 'giris', 'cikis'], ALAN = [...DIZIA, 'kunye', 'onay', 'dizi', 'diziAd', 'diziler', 'anaSes'];
 export const foto = () => JSON.stringify(Object.fromEntries(ALAN.map(a => [a, S.p[a]])));
 export const fotoYukle = f => { Object.assign(S.p, JSON.parse(f)); S.sec = new Set([...S.sec].filter(klip)); };
 export const gecmiseKoy = (ad, once, kim) => { S.gecmis.push({ ad, once, kim, z: Date.now() }); if (S.gecmis.length > 120) S.gecmis.shift(); S.ileri = []; };
@@ -58,7 +58,9 @@ export const sure = (p = S.p) => p.klipler.reduce((m, c) => Math.max(m, c.s + c.
 export const secili = () => [...S.sec].map(klip).filter(Boolean);
 export const izde = id => S.p.klipler.filter(c => c.iz === id).sort((a, b) => a.s - b.s);
 export const tur = c => iz(c.iz)?.tur;
-export const bagli = ids => { const l = new Set(ids); for (const i of ids) { const c = klip(i); if (c?.bag) S.p.klipler.forEach(k => k.bag === c.bag && l.add(k.id)); } return [...l]; };
+export const esli = ids => { const l = new Set(ids); for (const i of ids) { const c = klip(i); if (c?.bag) S.p.klipler.forEach(k => k.bag === c.bag && l.add(k.id)); } return [...l]; }; // yalnız görüntü–ses bağı
+// Bağ + grup: seçince birlikte seçilen klipler
+export const bagli = ids => { const g = new Set(ids.map(i => klip(i)?.grup).filter(Boolean)); return esli([...ids, ...(g.size ? S.p.klipler.filter(c => g.has(c.grup)).map(c => c.id) : [])]); };
 export const tc = (t, fps = S.p.fps) => { const f = Math.max(0, Math.round(t * fps)), F = Math.round(fps), s = Math.floor(f / F), i = n => String(n).padStart(2, '0'); return `${i(Math.floor(s / 3600))}:${i(Math.floor(s / 60) % 60)}:${i(s % 60)}:${i(f % F)}`; };
 export const tcOku = x => { const a = x.trim().replace(',', '.').split(':').map(Number); if (a.some(isNaN)) return null; if (a.length === 1) return a[0]; if (a.length === 4) return a[0] * 3600 + a[1] * 60 + a[2] + a[3] / S.p.fps; return a.reduce((t, n) => t * 60 + n, 0); };
 export const sn = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -67,10 +69,33 @@ export const boyut = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? (b 
 export function deger(c, o, t) {
   const k = c.kf && c.kf[o]; if (!k || !k.length) return c.oz[o] ?? OZ[o];
   if (t <= k[0].t) return k[0].v; const l = k[k.length - 1]; if (t >= l.t) return l.v;
-  let i = 1; while (k[i].t < t) i++; const a = k[i - 1], b = k[i]; let u = (t - a.t) / (b.t - a.t); if (a.e !== 'duz') u = u * u * (3 - 2 * u); return a.v + (b.v - a.v) * u;
+  let i = 1; while (k[i].t < t) i++; const a = k[i - 1], b = k[i]; let u = (t - a.t) / (b.t - a.t); u = a.e === 'duz' ? u : a.e === 'sabit' ? 0 : a.e === 'hizlan' ? u * u : a.e === 'yavasla' ? 1 - (1 - u) ** 2 : u * u * (3 - 2 * u); return a.v + (b.v - a.v) * u;
 }
 export function kfKoy(c, o, t, v) { c.kf = c.kf || {}; const k = c.kf[o] = c.kf[o] || [], e = k.find(x => Math.abs(x.t - t) < .5 / S.p.fps); if (e) e.v = v; else { k.push({ t, v }); k.sort((a, b) => a.t - b.t); } }
-export const kaynakT = (c, t) => c.ic + (t - c.s) * (c.hiz || 1);
+export const kaynakT = (c, t) => c.dondur ?? c.ic + (t - c.s) * (c.hiz || 1);
+// Klibin kaynağında kullanılabilecek toplam süre (resim, yazı, donmuş kare: sınırsız)
+export const kaynakSure = c => { if (c.dondur != null) return Infinity; if (c.tip === 'dizi') { const d = diziAl(S.p, c.did); return d ? sure(d) : 0; } const m = med(c.mid); return m && m.tur !== 'resim' ? m.sure : Infinity; };
+
+// ---- Diziler (nest) ---- Açık dizi S.p alanlarında durur, ötekiler S.p.diziler içinde bekler
+const al_ = o => Object.fromEntries(DIZIA.map(a => [a, o[a]]));
+export const diziAl = (p, id) => id === p.dizi ? p : p.diziler?.[id];
+export const diziAdi = id => id === S.p.dizi ? S.p.diziAd : S.p.diziler[id]?.ad;
+export const tumKlipler = (p = S.p) => [p, ...Object.values(p.diziler || {})].flatMap(d => d.klipler);
+export function diziAc(id) { const d = S.p.diziler[id]; if (!d || S.mesgul) return false; const y = { ...S.p.diziler }; delete y[id]; y[S.p.dizi] = { ad: S.p.diziAd, ...al_(S.p) }; Object.assign(S.p, al_(d), { dizi: id, diziAd: d.ad, diziler: y }); S.sec.clear(); S.t = 0; return true; }
+// Bir dizi, hedef dizinin içinde (dolaylı da olsa) geçiyor mu? Sonsuz iç içe geçmeyi önler
+export const icerir = (id, hedef) => id === hedef || (diziAl(S.p, id)?.klipler || []).some(c => c.tip === 'dizi' && icerir(c.did, hedef));
+const kop = o => JSON.parse(JSON.stringify(o));
+const bosIz = (tur, a, b) => { for (const i of S.p.izler.slice().reverse()) if (i.tur === tur && !i.kilit && !izde(i.id).some(c => c.s < b - 1e-3 && son(c) > a + 1e-3)) return i; return izAc(tur); };
+export const izAc = (tur, ad) => { const n = S.p.izler.filter(i => i.tur === tur).length + 1, i = { id: uid(tur), tur, ad: ad || { v: 'Video ', a: 'Ses ', y: 'Grafik ', g: 'Grafik ' }[tur] + n, kilit: false, gizli: false, sessiz: false }; if (tur === 'a') S.p.izler.push(i); else S.p.izler.unshift(i); return i; };
+export function nestYap(ids, ad) { const l = bagli(ids).map(klip).filter(c => c && !iz(c.iz).kilit); if (!l.length) return null; const a = Math.min(...l.map(c => c.s)), b = Math.max(...l.map(son)), id = uid('d'), g = l.filter(c => tur(c) !== 'a'), h = l.filter(c => tur(c) === 'a');
+  const izl = S.p.izler.filter(i => l.some(c => c.iz === i.id)).map(i => ({ ...i, kilit: false, gizli: false, sessiz: false, solo: false })); if (!izl.some(i => i.tur !== 'a')) izl.unshift({ id: uid('v'), tur: 'v', ad: 'Video 1' }); if (!izl.some(i => i.tur === 'a')) izl.push({ id: uid('a'), tur: 'a', ad: 'Ses 1' });
+  S.p.diziler = { ...S.p.diziler, [id]: { ad, w: S.p.w, h: S.p.h, fps: S.p.fps, izler: izl, klipler: l.map(c => { const k = kop(c); k.s = kare(c.s - a); return k; }), isaretler: [], giris: null, cikis: null } };
+  S.p.klipler = S.p.klipler.filter(c => !l.includes(c)); const bag = g.length && h.length ? uid('b') : undefined, sec = [], koy = (liste, tr) => { const s = tr === 'a' ? S.p.izler.find(i => liste.some(c => c.iz === i.id)) : S.p.izler.slice().reverse().find(i => liste.some(c => c.iz === i.id)), z = izde(s.id).some(c => c.s < b - 1e-3 && son(c) > a + 1e-3) ? bosIz(tr === 'a' ? 'a' : 'v', a, b) : s; const c = yerlestir(yeniKlip({ iz: z.id, tip: 'dizi', did: id, ad, s: a, d: b - a, ...(bag ? { bag } : {}) })); sec.push(c.id); };
+  if (g.length) koy(g, 'v'); if (h.length) koy(h, 'a'); S.sec = new Set(sec); return id; }
+export function nestCoz(ids) { const n = bagli(ids).map(klip).filter(c => c?.tip === 'dizi'); S.sec.clear(); const bg = {}, ze = {}; for (const c of n) { const d = diziAl(S.p, c.did); if (!d) continue; const ses = tur(c) === 'a', hz = c.hiz || 1; S.p.klipler = S.p.klipler.filter(k => k !== c); const l = d.klipler.filter(k => (d.izler.find(i => i.id === k.iz)?.tur === 'a') === ses);
+    for (const k0 of l) { const a = Math.max(k0.s, c.ic), b = Math.min(son(k0), c.ic + c.d * hz); if (b - a < 1e-3) continue; const k = kop(k0), f = a - k.s; k.id = uid('c'); k.ic += f * (k.hiz || 1); kfKaydir(k, -f); k.s = c.s + (a - c.ic) / hz; k.d = (b - a) / hz; k.hiz = (k.hiz || 1) * hz; for (const o in k.kf || {}) k.kf[o].forEach(q => q.t /= hz); if (k.bag) k.bag = bg[c.did + c.s + k.bag] ||= uid('b'); if (k.grup) k.grup = bg['g' + c.did + c.s + k.grup] ||= uid('g');
+      const it = d.izler.find(i => i.id === k0.iz), z = iz(k.iz), bos = i => !izde(i).some(q => q.s < son(k) - 1e-3 && son(q) > k.s + 1e-3); if (!z || z.kilit || !bos(z.id)) { const e = ze[k0.iz]; k.iz = e && bos(e) ? e : ze[k0.iz] = bosIz(it.tur, k.s, son(k)).id; } yerlestir(k); S.sec.add(k.id); } } }
+export const diziTemizle = () => { const k = new Set(['ana', S.p.dizi]), gez = d => (d?.klipler || []).forEach(c => { if (c.tip === 'dizi' && !k.has(c.did)) { k.add(c.did); gez(diziAl(S.p, c.did)); } }); [...k].forEach(i => gez(diziAl(S.p, i))); return Object.keys(S.p.diziler).filter(i => !k.has(i)); };
 
 // ---- Kurgu işlemleri (degistir() içinde çağrılır) ----
 export const yeniKlip = o => ({ id: uid('c'), s: 0, d: 4, ic: 0, hiz: 1, oz: {}, kf: {}, sig: 'doldur', ...o });
@@ -81,9 +106,9 @@ export function oy(izId, a, b, haric = []) { // izde a-b aralığını boşaltı
     else if (c.s < a) c.d = a - c.s; else basKirp(c, b); } }
 export function basKirp(c, s) { const f = s - c.s; c.ic += f * (c.hiz || 1); c.d -= f; c.s = s; kfKaydir(c, -f); }
 const kfKaydir = (c, f) => { for (const o in c.kf || {}) c.kf[o].forEach(k => k.t += f); };
-function bolSag(c, t) { const y = JSON.parse(JSON.stringify(c)); y.id = uid('c'); const f = t - c.s; y.s = t; y.d = son(c) - t; y.ic = c.ic + f * (c.hiz || 1); kfKaydir(y, -f); delete y.gir; return y; }
+function bolSag(c, t) { const y = JSON.parse(JSON.stringify(c)); y.id = uid('c'); const f = t - c.s; y.s = t; y.d = son(c) - t; y.ic = c.ic + f * (c.hiz || 1); kfKaydir(y, -f); delete y.gir; delete y.ajan; return y; }
 export function yerlestir(c) { c.s = Math.max(0, kare(c.s)); c.d = Math.max(1 / S.p.fps, kare(c.d)); oy(c.iz, c.s, son(c), [c.id]); if (!S.p.klipler.includes(c)) S.p.klipler.push(c); return c; }
-export function bol(t, ids) { t = kare(t); const yeni = {}; const l = ids ? bagli(ids).map(klip) : S.p.klipler.filter(c => !iz(c.iz).kilit);
+export function bol(t, ids) { t = kare(t); const yeni = {}; const l = ids ? esli(ids).map(klip) : S.p.klipler.filter(c => !iz(c.iz).kilit);
   l.forEach(c => { if (!c || t <= c.s + 1e-3 || t >= son(c) - 1e-3) return; const y = bolSag(c, t); c.d = t - c.s; delete c.cik; if (c.bag) y.bag = yeni[c.bag] ||= uid('b'); S.p.klipler.push(y); }); }
 export const sil = ids => { const l = bagli(ids); S.p.klipler = S.p.klipler.filter(c => !l.includes(c.id)); };
 export function boslukKapat(izler, a, b) { izler.forEach(i => izde(i).forEach(c => { if (c.s >= b - 1e-3) c.s = kare(c.s - (b - a)); })); }
@@ -101,3 +126,16 @@ export function medyaKoy(m, izId, s, ek = {}, sesli = true) {
   return c;
 }
 export const bosYer = (izId, s, d) => { for (const c of izde(izId)) if (s < son(c) - 1e-3 && s + d > c.s + 1e-3) s = son(c); return s; };
+
+// ---- Premiere tarzı düzenleme işlemleri ----
+const acikIz = () => S.p.izler.filter(i => !i.kilit).map(i => i.id);
+// a anından sonrasını tüm kilitsiz izlerde f saniye kaydırır (ripple)
+export const dalga = (a, f, haric = []) => S.p.klipler.forEach(c => { if (!haric.includes(c.id) && !iz(c.iz).kilit && c.s >= a - 1e-3) c.s = kare(Math.max(0, c.s + f)); });
+export function kaldirAralik(a, b, kapat) { for (const i of acikIz()) { bolIz(i, a); bolIz(i, b); } const z = new Set(acikIz()); S.p.klipler = S.p.klipler.filter(c => !z.has(c.iz) || c.s < a - 1e-3 || c.s >= b - 1e-3); if (kapat) { dalga(b, a - b); S.p.isaretler.forEach(i => { if (i.t >= b) i.t -= b - a; }); } }
+// Araya yer açar: t anında bütün kilitsiz izleri böler, sonrasını d kadar iter
+export const yerAc = (t, d) => { t = kare(t); S.p.izler.filter(i => !i.kilit && /[va]/.test(i.tur)).forEach(i => bolIz(i.id, t)); dalga(t, d); };
+export const ustundeki = (t, izId) => S.p.klipler.filter(c => (!izId || c.iz === izId) && t >= c.s - 1e-4 && t < son(c) - 1e-4);
+export function ripKirp(yon, t) { t = kare(t); const sec = secili().filter(c => t > c.s + 1e-3 && t < son(c) - 1e-3), l = (sec.length ? esli(sec.map(c => c.id)).map(klip) : ustundeki(t).filter(c => /^(v|a)$/.test(tur(c)) && t > c.s + 1e-3)).filter(c => !iz(c.iz).kilit); if (!l.length) return false; const ana = l.find(c => tur(c) === 'v') || l[0], a = yon < 0 ? ana.s : t, b = yon < 0 ? t : son(ana); aralikRipple(new Set(l.map(c => c.iz)), a, b); return a; }
+// Yalnız verilen izlerden a-b arasını keser; öteki izler eş zamanlı kayar. Reklam gibi art arda dizili grafikler yer yoksa kısalmaz, yerinde kalır
+export function aralikRipple(izler, a, b) { const f = b - a; for (const i of izler) { bolIz(i, a); bolIz(i, b); } S.p.klipler = S.p.klipler.filter(c => !izler.has(c.iz) || c.s < a - 1e-3 || c.s >= b - 1e-3);
+  for (const z of S.p.izler) { if (z.kilit) continue; const l = izde(z.id), i = l.findIndex(c => c.s >= b - 1e-3); if (i < 0) continue; const o = l[i - 1], bos = l[i].s - (o ? son(o) : 0); if (!izler.has(z.id) && bos < f - 1e-3) { if (z.tur === 'g' || z.tur === 'y') continue; if (o) o.d = Math.max(1 / S.p.fps, l[i].s - f - o.s); } l.slice(i).forEach(c => c.s = kare(Math.max(0, c.s - f))); } S.p.isaretler.forEach(i => { if (i.t >= b) i.t -= f; }); }

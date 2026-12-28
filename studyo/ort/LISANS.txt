@@ -1,0 +1,2 @@
+ONNX Runtime Web 1.31.1, Microsoft, MIT lisansı: https://github.com/microsoft/onnxruntime
+ses-ayir.onnx: Kim_Vocal_2 (MDX-Net) konuşma ayırma modeli, KimberleyJSN / Ultimate Vocal Remover projesi: https://github.com/Anjok07/ultimatevocalremovergui
