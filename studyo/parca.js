@@ -54,6 +54,8 @@ export function sabitle(p = S.p) {
     if (J) { const o = { tip: 'medya', mid: J.id, ad: J.ad, s: E, d: J.tur === 'resim' ? 4 : kare(J.sure), bag: p.dizi + '_jb' }; koy('jenerik', 'jv', { ...o, sig: J.g / J.y > p.w / p.h * 1.35 ? 'bulanik' : 'doldur' }); if (J.sesVar) koy('jenerikses', 'ja', o); } }
   if (p.klipler.some(c => c.sabit && !var_.has(c.id))) p.klipler = p.klipler.filter(c => !c.sabit || var_.has(c.id));
 }
+// Çizelge boşken önizlemede duran sabit parçalar (yalnız görüntü, projeye yazılmaz)
+let hyK, hyV; M.bosAyar(() => { const p = S.p; if (!sabitVar(p) || anaSon()) return null; const k = JSON.stringify([p.id, p.dizi, p.w, p.h, p.kunye, p.izler.map(i => [i.id, i.gizli]), p.medya.filter(m => m.rol === 'grafik').map(m => [m.id, !!S.M[m.id]?.img])]); if (k !== hyK) { hyK = k; const q = { ...p, kunye: { ...p.kunye }, izler: p.izler.map(i => ({ ...i })), klipler: [C.yeniKlip({ id: '_bos', iz: 'v1', tip: 'renk', s: 0, d: 10 })] }; sabitle(q); q.klipler = q.klipler.filter(c => c.sabit && !/^jenerik/.test(c.sabit)); hyV = q; } return hyV; });
 C.sabitAyarla(() => { try { sabitle(); } catch (e) { console.error('sabit', e); } });
 // Giriş–çıkış arası aktarılırken de sonuna jenerik eklenir
 export function aralikKopya(p) { if (!sabitVar(p) || p.giris == null && p.cikis == null) return p; const q = JSON.parse(JSON.stringify(p)), a = q.giris ?? 0, b = Math.min(q.cikis ?? 1e9, sonP(q, i => q.medya.find(m => m.id === i))); if (b - a < .04) return p; q.klipler = q.klipler.filter(c => !c.sabit && son(c) > a + .001 && c.s < b - .001).map(c => { if (son(c) > b) c.d = b - c.s; if (c.s < a) C.basKirp(c, a); c.s = kare(c.s - a); return c; }); q.giris = q.cikis = null; sabitle(q); return q; }
