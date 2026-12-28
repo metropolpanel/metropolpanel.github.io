@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #4fd4
 .f .ust{display:flex;align-items:baseline;gap:10px}
 .f input{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed #33443a;border-radius:0;color:inherit;font-size:16px;font-weight:600;padding:4px 0}
 .f .say{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.f.pasif input,.f.pasif .say{color:var(--dim)}
 .f .bil{margin-top:6px}.f .bil:empty{display:none}
 .f .alt{display:flex;gap:8px;margin-top:10px}.f .alt button{flex:1}
 #ara{display:block;width:100%;min-height:46px;margin-top:12px;padding:0 14px;background:#121a16;border:1px solid var(--ciz);border-radius:11px;color:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
@@ -82,14 +83,14 @@ function ciz() {
   r = R.hazirla(kayit, depo, ay, bugun(), bekleyen);
   const var_ = r.liste.filter(f => f.video);
   $('ay').textContent = r.ad; $('sonra').disabled = ay >= bugun().slice(0, 7);
-  $('ozet').textContent = var_.length ? `${r.liste.length} firma kayıtlı, ${var_.length} firmanın reklamı bu ay girdi.` + (r.eksikBas ? ` Kayıtlar ${R.trGun(r.bas)} tarihinde başlıyor, öncesi yok.` : '') + (r.suruyor ? ' Ay bitmedi, sayılar değişebilir.' : '') : 'Bu ayda onaylanmış reklam kaydı yok.';
+  $('ozet').textContent = var_.length ? `${r.liste.filter(f => !f.pasif).length} firma kayıtlı, ${var_.length} firmanın reklamı bu ay girdi.` + (r.eksikBas ? ` Kayıtlar ${R.trGun(r.bas)} tarihinde başlıyor, öncesi yok.` : '') + (r.suruyor ? ' Ay bitmedi, sayılar değişebilir.' : '') : 'Bu ayda onaylanmış reklam kaydı yok.';
   $('hepsi').disabled = !var_.length;
   $('liste').replaceChildren(...r.liste.map(f => {
-    const k = document.createElement('div'); k.className = 'f';
+    const k = document.createElement('div'); k.className = f.pasif ? 'f pasif' : 'f';
     k.innerHTML = '<div class="ust"><input aria-label="Raporda görünecek firma adı"><span class="say"></span></div><div class="m bil"></div><div class="alt"><button>PDF indir</button><button>Paylaş</button></div>';
     const i = k.querySelector('input'), [p, s] = k.querySelectorAll('button');
     i.value = ad(f); k.querySelector('.say').textContent = f.video + ' video';
-    k.querySelector('.bil').textContent = [f.hazir.length && `⏳ ${f.hazir.length} video hazırlanıyor: ${f.hazir.join(', ')}`, !f.video && f.kayitGun && `Kayıt: ${R.trGun(f.kayitGun)}`].filter(Boolean).join(' · ');
+    k.querySelector('.bil').textContent = [f.pasif && 'Pasif, reklamı yayından kalktı', f.hazir.length && `⏳ ${f.hazir.length} video hazırlanıyor: ${f.hazir.join(', ')}`, !f.video && f.kayitGun && `Kayıt: ${R.trGun(f.kayitGun)}`].filter(Boolean).join(' · ');
     i.onchange = () => { const v = i.value.trim(); if (v && v !== f.ad) adlar[f.k] = v; else delete adlar[f.k]; i.value = ad(f); try { localStorage.setItem('raporAd', JSON.stringify(adlar)); } catch {} };
     p.onclick = dene(() => indir(yap(f).output('blob'), R.dosyaAd(ad(f), r))); s.onclick = dene(() => paylas(f));
     return k;

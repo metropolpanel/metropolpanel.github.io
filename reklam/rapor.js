@@ -44,9 +44,11 @@
   function hazirla(kayit, depo, ay, bugun, bekleyen) {
     const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
     let ilk = null;
+    // Yayından kalkan firma (depoda kaydı var, hiçbiri aktif değil): raporu durur, listenin en altında "Pasif" görünür
+    const acik = new Set(depo.filter(a => a.aktif).map(a => anahtar(a.firma || a.dosya))), kapali = new Set(depo.filter(a => !a.aktif).map(a => anahtar(a.firma || a.dosya)));
     const ekle = ad => { const k = anahtar(ad), v = firma.get(k); const n = firmaAd(ad); if (!v) firma.set(k, { k, ad: n, satir: [] }); else if (n.length > v.ad.length) v.ad = n; return firma.get(k); };
     // Kayıtlı her reklam, kaydedildiği aydan itibaren raporda durur (hiç girmemişse 0 video)
-    depo.filter(a => a.aktif && (!a.olusturma || istGun(a.olusturma).slice(0, 7) <= ay)).forEach(a => { const f = ekle(a.firma || a.dosya), g = a.olusturma && istGun(a.olusturma); if (g && (!f.kayitGun || g < f.kayitGun)) f.kayitGun = g; });
+    depo.filter(a => (a.aktif || a.bitis) && (!a.olusturma || istGun(a.olusturma).slice(0, 7) <= ay)).forEach(a => { const f = ekle(a.firma || a.dosya), g = a.olusturma && istGun(a.olusturma); if (g && (!f.kayitGun || g < f.kayitGun)) f.kayitGun = g; });
     kayit.forEach(k => {
       const gun = istGun(k.bitis || k.zaman); if (!ilk || gun < ilk) ilk = gun;
       (k.reklamlar || []).forEach(r => {
@@ -57,13 +59,13 @@
     });
     if (ay === bugun.slice(0, 7)) (bekleyen || []).filter(k => k.kaynak === 'telefon' || /\.mp4$/i.test(k.video)).forEach(k => (k.reklamlar || []).forEach(r => { const f = ekle(r.firma || r.dosya); (f.hazir = f.hazir || new Set()).add(k.kaynak === 'telefon' ? 'Telefon çekimi' : uzantisiz(k.video)); }));
     const liste = [...firma.values()].map(f => {
-      f.hazir = [...(f.hazir || [])];
+      f.hazir = [...(f.hazir || [])]; f.pasif = kapali.has(f.k) && !acik.has(f.k);
       f.satir.sort((a, b) => a.t.localeCompare(b.t));
       f.video = new Set(f.satir.map(x => x.video)).size;
       f.cok = new Set(f.satir.map(x => x.reklam)).size > 1;
       f.sure = f.satir.length && f.satir.every(x => x.sure) ? f.satir.reduce((t, x) => t + x.sure, 0) : null;
       return f;
-    }).sort((a, b) => b.video - a.video || a.ad.localeCompare(b.ad, 'tr'));
+    }).sort((a, b) => a.pasif - b.pasif || b.video - a.video || a.ad.localeCompare(b.ad, 'tr'));
     let bas = ay + '-01', son = aySon(ay);
     const yayin = kayit.flatMap(k => (k.reklamlar || []).map(r => ({ firma: r.firma || r.dosya, gun: istGun(k.bitis || k.zaman) })));
     liste.forEach(f => { f.led = led(f.k, depo, yayin, bas, son, bugun); });

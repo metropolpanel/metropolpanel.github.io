@@ -181,10 +181,11 @@ window.raporAl = () => {
 async function listele() {
   await kayitYukle();
   const { data } = await sb.from('reklam_bulut').select('*').order('id', { ascending: false });
-  const list = data || []; depo = list; yerineDoldur();
-  const kull = list.filter(a => a.kullanildi).length;
-  $('adet').textContent = list.length + ' reklam · ' + kull + ' kullanıldı';
-  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b><span class="sayac" onclick="sayacAc(${a.id})">${sayacMetni(a)}</span>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'süresi doldu '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
+  const list = (data || []).sort((a, b) => b.aktif - a.aktif); depo = list; // yayından kalkanlar en altta
+  yerineDoldur();
+  const kull = list.filter(a => a.aktif && a.kullanildi).length;
+  $('adet').textContent = list.filter(a => a.aktif).length + ' reklam · ' + kull + ' kullanıldı';
+  $('liste').innerHTML = list.map(a => `<div class="sira" style="${a.kullanildi ? 'opacity:.6' : ''}"><div class="bilgi"><b>${esc(a.firma || a.dosya)}</b><span class="sayac" onclick="sayacAc(${a.id})">${sayacMetni(a)}</span>${a.reklamveren ? '<span class="rozet">reklamveren</span>' : ''}${a.kullanildi ? '<span class="rozet" style="background:#2a6a3a">✓ kullanıldı</span>' : ''}${a.bitis ? `<span class="rozet">${a.aktif ? 'son gün ' : 'pasif · son gün '}${trGun(a.bitis)}</span>` : a.aktif ? '' : `<span class="rozet">beklemede</span>`}<div class="m">${esc(a.kategori || '—')}${a.sure ? ' · ' + a.sure + ' sn' : ''}</div></div><div style="display:flex;gap:6px;flex:0 0 auto"><a class="br" style="text-decoration:none" href="${esc(a.url)}" target="_blank">Oynat</a><button class="br" onclick="sil(${a.id},'${esc(a.yol)}')">Sil</button></div></div>`).join('') || '<div class="m" style="padding:14px">Henüz reklam yok.</div>';
   if (sy) { const a = depo.find(x => x.id === sy.a.id); if (a) { sy.a = a; sayacCiz(); } }
 }
 window.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('sifirla'); if (b) b.onclick = async () => { if (!confirm('Tüm reklamlar yeniden kullanılabilir olsun mu?')) return; await sb.from('reklam_bulut').update({ kullanildi: false }).eq('aktif', true); listele(); }; });
