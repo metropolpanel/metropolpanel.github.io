@@ -977,6 +977,22 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
     </div>
   </div>
   <div class="cd ak sahipK">
+    <button type="button" class="akB" id="tnB" aria-expanded="false" aria-controls="tnI"><i class="ti ti-video"></i><span><b>Canlı yayın tanıtımı</b><small>Montaj kuralı · montaj PC'leri buradan okur</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <div class="akI" id="tnI" role="region" aria-labelledby="tnB">
+    <label class="m" for="tnGec">Seslendirme kaç saniye sonra girsin</label>
+    <input id="tnGec" type="number" inputmode="decimal" min="0" max="5" step="0.1">
+    <label class="m" for="tnMuz">Müzik seviyesi (0 = müziksiz, normali 17)</label>
+    <input id="tnMuz" type="number" inputmode="numeric" min="0" max="60" step="1">
+    <label class="m" for="tnKap">Kapanış logosu kaç saniye dursun</label>
+    <input id="tnKap" type="number" inputmode="decimal" min="2" max="6" step="0.1">
+    <label class="m" for="tnNot">Ek kural (Claude her tanıtımda okur)</label>
+    <textarea id="tnNot" maxlength="1500" placeholder="Boş bırakılabilir" style="min-height:64px"></textarea>
+    <button class="bg" id="tnKaydet">Kaydet</button>
+    <div class="m" id="tnDurum" role="status" style="margin-top:6px"></div>
+    <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
+    </div>
+  </div>
+  <div class="cd ak sahipK">
     <button type="button" class="akB" id="akB7" aria-expanded="false" aria-controls="akI7"><i class="ti ti-shield-star"></i><span><b>Yönetim merkezi</b><small>Sadece sana görünür</small></span><i class="ti ti-chevron-down akO"></i></button>
     <div class="akI" id="akI7" role="region" aria-labelledby="akB7">
     <div class="m adim">Personel aktivitesi</div>
@@ -3123,6 +3139,19 @@ window.duyTekrar = async id => { const b = $('dyTk' + id), bl = $('dyTkB' + id);
     const d = r.data || {}; bl.textContent = !d.okumayan ? 'Herkes okumuş.' : d.kisiler ? `Bildirim okumayan ${d.kisiler} kişiye tekrar gitti.` + (d.okumayan > d.kisiler ? ` ${d.okumayan - d.kisiler} kişinin bildirimi kapalı.` : '') : 'Okumayanların bildirimleri kapalı; panelde görecekler.'; }
   catch (e) { bl.textContent = 'Gönderilemedi: ' + e.message; } setTimeout(() => { if (b) b.disabled = false; }, 30000); };
 window.duyKaldir = async id => { if (!confirm('Duyuru kaldırılsın mı?')) return; await sb.from('duyuru').update({ aktif: false }).eq('id', id); duyListeYukle(); };
+// Canlı yayın tanıtımı kuralı: montaj PC'lerindeki _kurgu\tanitim.js her montajda buradan okur (ayar › tanitim)
+const TN = { ses_gecikme: 1.5, muzik_seviye: 17, kapanis_sn: 3.1, not: '' };
+$('tnB').addEventListener('click', async () => {
+  if ($('tnB').getAttribute('aria-expanded') !== 'true') return;
+  const { data, error } = await sb.from('ayar').select('deger').eq('anahtar', 'tanitim').maybeSingle(); if (error) { $('tnDurum').textContent = 'Ayar okunamadı, tekrar dene.'; return; }
+  const d = { ...TN, ...((data && data.deger) || {}) }; $('tnGec').value = d.ses_gecikme; $('tnMuz').value = d.muzik === false ? 0 : d.muzik_seviye; $('tnKap').value = d.kapanis_sn; $('tnNot').value = d.not || ''; $('tnDurum').textContent = '';
+});
+$('tnKaydet').onclick = async () => {
+  const oku = (id, e, b) => { const v = parseFloat(String($(id).value).replace(',', '.')); return v >= e && v <= b ? v : null; }, g = oku('tnGec', 0, 5), m = oku('tnMuz', 0, 60), k = oku('tnKap', 2, 6);
+  if (g === null || m === null || k === null) { $('tnDurum').textContent = 'Ses 0–5 sn, müzik 0–60, kapanış 2–6 sn arasında olmalı.'; return; }
+  $('tnKaydet').disabled = true; const { error } = await sb.from('ayar').upsert({ anahtar: 'tanitim', deger: { ses_gecikme: g, muzik: m > 0, muzik_seviye: m, kapanis_sn: k, not: $('tnNot').value.trim() }, guncelleme: new Date().toISOString() });
+  $('tnKaydet').disabled = false; $('tnDurum').textContent = error ? 'Kaydedilemedi: ' + error.message : 'Kaydedildi. Bir sonraki tanıtımda geçerli.';
+};
 $('mkBakim').onclick = async () => { const ac = !(window._bakim || {}).acik; if (!confirm(ac ? 'Bakım modu açılsın mı? Personel paneli kullanamaz.' : 'Bakım modu kapatılsın mı?')) return;
   await sb.from('ayar').upsert({ anahtar: 'bakim', deger: { acik: ac, mesaj: $('mkBakMesaj').value.trim() || 'Panel güncelleniyor, birazdan dönün.' }, guncelleme: new Date().toISOString() }); ayarKontrol();
   bildirGonder('Metropol Panel', ac ? 'Panel güncelleniyor' : 'Panel güncellendi', ac ? 'bakim_ac' : 'bakim_kapat').then(r => $('mkBakDurum').textContent += r && r.kisiler ? ` · bildirim ${r.kisiler} kişiye gitti` : ' · bildirimi açık kimse yok').catch(e => $('mkBakDurum').textContent += ' · bildirim gitmedi: ' + e.message); };
