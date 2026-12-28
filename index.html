@@ -496,6 +496,7 @@ body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:
 .mkD{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
 .mkX{width:32px;height:32px;padding:0;flex:none;border-radius:10px}
 .mkTk{width:auto;height:30px;padding:0 12px;margin-top:8px;font-size:12px;border-radius:9px}
+#stK{position:fixed;inset:0;z-index:957;background:#101213;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);visibility:hidden;pointer-events:none}#stK.acik{visibility:visible;pointer-events:auto}#stK iframe{display:block;width:100%;height:100%;border:0}body.stAcik{overflow:hidden}
 #kilit{position:fixed;inset:0;z-index:970;display:flex;align-items:center;justify-content:center;padding:28px;background:radial-gradient(ellipse 100% 70% at 50% 0,#2a0b0b,#070505 70%);opacity:0;pointer-events:none;transition:opacity .4s}
 #kilit.acik{opacity:1;pointer-events:auto}
 .klK{width:100%;max-width:400px;text-align:center}
@@ -763,7 +764,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div class="sahipK"><div class="cd" id="stKart">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-movie" style="color:#22a447"></i> Stüdyo</div>
     <div class="m" style="margin-bottom:10px">Videoyu elle, ajanlarla birlikte ya da tamamen otomatik kurgula. Şimdilik yalnız sende görünür.</div>
-    <a href="studyo/" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#22a447;color:#fff;font-weight:600"><i class="ti ti-player-play"></i> Stüdyoyu aç</a>
+    <a href="studyo/" onclick="return stAc(event)" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:#22a447;color:#fff;font-weight:600"><i class="ti ti-player-play"></i> Stüdyoyu aç</a>
   </div></div>
   <div class="cd" id="vsKart" style="display:none"><div id="vsU"></div><div id="vsL"></div><div id="vsA"></div></div>
   <div class="cd" id="ckKart" style="display:none"><div id="ckU"></div><div id="ckL"></div><div id="ckA"></div><div id="ckF"></div></div>
@@ -1048,6 +1049,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 </div></div>
 <div id="szn" role="dialog" aria-modal="true" aria-labelledby="szB"><div class="szK"><button class="szX" id="szX" aria-label="Kapat"><i class="ti ti-x"></i></button><div class="dyU"><i class="ti ti-trophy"></i> Sezon ligi</div><div class="szB" id="szB">Ayın ünvanları</div><div class="szA" id="szA"></div><div class="szL" id="szL"></div><button class="bg" id="szKapat">Kapat</button></div></div>
 <div id="bakim"><div class="bkK"><img src="logo.png" alt=""><div class="bkS"></div><div class="bkY" role="status"><span>Yükleniyor</span><i></i></div><b>Bakım çalışması</b><p id="bkM">Panel güncelleniyor, birazdan dönün.</p><div class="bkA"><i class="ti ti-robot"></i><div>Her şey en iyi şekilde olsun diye sizin için çalışıyoruz.<small>Ajanlar</small></div></div></div></div>
+<div id="stK"></div>
 <div id="kilit"><div class="klK"><div id="klBadge">ÖNİZLEME · yalnızca sana görünür</div><img src="logo.png" alt="Metropol TV"><div class="klR"><i class="ti ti-lock"></i></div><div class="klB">Sistem kilitli</div><p class="klM" id="klM">Bu sistem geçici olarak pasife alınmıştır. Montaj, otomatik mesajlar, canlı yayın ve panel erişimi durdurulmuştur.</p></div></div>
 <div id="ogBant"><span id="ogY"></span><button id="ogCik">Çık</button></div>
 <button id="ogCik2"><i class="ti ti-arrow-back-up"></i> Personel gözünden çık</button>
@@ -1614,6 +1616,19 @@ const uzByKapa = () => { if (!$('uzBy').classList.contains('acik')) return; cons
 window.uzakKucult = () => { uzByKapa(); if (history.state && history.state.uzBy) history.back(); };
 addEventListener('popstate', uzByKapa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('uzBy').classList.contains('acik')) uzakKucult(); });
+// Stüdyo panelin içinde, tam ekran açılır (28.12.2026). Geri dönünce panel kaldığı yerdedir, yeniden yüklenmez; stüdyo da arkada açık kalır, süren iş durmaz.
+let stF = null;
+const stPen = () => { try { return stF && stF.contentWindow; } catch { return null; } };
+const stBildir = v => { try { const w = stPen(); w && w.studyoGorunur && w.studyoGorunur(v); } catch {} };
+const stAcik = () => !!stF && $('stK').classList.contains('acik');
+const stMesgul = () => { try { return stPen().studyo.A.ISLER.some(j => /sirada|calisiyor|durdu/.test(j.durum)); } catch { return false; } };
+const stGoster = v => { $('stK').classList.toggle('acik', v); document.body.classList.toggle('stAcik', v); stBildir(v); if (v) stF.focus(); else if (document.activeElement === stF) stF.blur(); };
+window.stAc = e => { if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return true;
+  if (!stF) { stF = document.createElement('iframe'); stF.title = 'Metropol Stüdyo'; stF.allow = 'fullscreen; autoplay; screen-wake-lock; web-share; clipboard-read; clipboard-write'; stF.src = 'studyo/'; $('stK').append(stF); }
+  if (!stAcik()) { stGoster(true); history.pushState({ st: 1 }, ''); } return false; };
+window.stKapat = () => { if (!stAcik()) return; stGoster(false); if (history.state && history.state.st) history.back(); };
+addEventListener('popstate', e => { const v = !!(e.state && e.state.st); if (stF ? v !== stAcik() : false) stGoster(v); });
+if (history.state && history.state.st) history.replaceState(null, '');
 window.uzakOnzKapat = b => { const k = b.closest('.uzV'); k.innerHTML = k.dataset.b; };
 // Bildirime dokununca ilgili PC açılır
 const uzPcAc = u => { const p = new URL(u, location.href).searchParams.get('pc'); if (p && cihazlar[p]) pcAc(p); };
@@ -3219,7 +3234,9 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 3 * 60000); addEventListener('focus', () => r.update()); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); });
   // Panel güncellenince eski sürüm açık kalmaz: sayfa kendiliğinden yenilenir. Sayfa zaten yeni sürümle açıldıysa ikinci kez yüklenmez.
   const zatenYeni = async () => { if (performance.now() > 60000) return false; try { const r = await fetch('index.html', { method: 'HEAD', cache: 'no-store' }), z = Date.parse(r.headers.get('last-modified')); return r.ok && Math.abs(z - Date.parse(document.lastModified)) < 1500; } catch { return false; } };
-  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', async () => { if (yenilendi || !navigator.serviceWorker.controller) return; yenilendi = true; if (await zatenYeni()) yenilendi = false; else location.reload(); });
+  let yenilendi = false; navigator.serviceWorker.addEventListener('controllerchange', async () => { if (yenilendi || !navigator.serviceWorker.controller) return; yenilendi = true; if (await zatenYeni()) { yenilendi = false; return; }
+    // Stüdyo açıldıysa yenileme kurguyu bölmesin: stüdyo kapalı, işi bitmiş ve panel arka plandayken yapılır
+    const yenile = () => { if (!stF || (!stAcik() && !stMesgul() && document.hidden)) location.reload(); else setTimeout(yenile, 3000); }; yenile(); });
 }
 oturum();
 
