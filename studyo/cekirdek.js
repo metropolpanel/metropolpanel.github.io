@@ -52,7 +52,8 @@ export const fotoYukle = f => { Object.assign(S.p, JSON.parse(f)); S.sec = new S
 export const gecmiseKoy = (ad, once, kim) => { S.gecmis.push({ ad, once, kim, z: Date.now() }); if (S.gecmis.length > 120) S.gecmis.shift(); S.ileri = []; };
 // Elle dokunulan klipler işaretlenir; ajanlar bunları silmez, üstüne yazmaz
 export const elIsaretle = once => { const e = new Map(JSON.parse(once).klipler.map(c => [c.id, JSON.stringify(c)])); S.p.klipler.forEach(c => { if (e.get(c.id) !== JSON.stringify(c)) c.el = 1; }); };
-export function degistir(ad, f, kim) { if (S.mesgul && !kim) return emit('mesgul'); const o = foto(); const s = f(); if (foto() !== o) { if (!kim) elIsaretle(o); if (S.p.onay && !/onay/i.test(ad)) S.p.onay = null; gecmiseKoy(ad, o, kim); kaydet(); } emit('proje'); return s; }
+let kilit_ = () => false; export const kilitAyar = f => kilit_ = f;
+export function degistir(ad, f, kim) { if (S.mesgul && !kim) return emit('mesgul'); if (!kim && kilit_()) return emit('canlikilit'); const o = foto(); const s = f(); if (foto() !== o) { if (!kim) elIsaretle(o); if (S.p.onay && !/onay/i.test(ad)) S.p.onay = null; gecmiseKoy(ad, o, kim); kaydet(); } emit('proje'); return s; }
 export function geriAl() { if (S.mesgul) return emit('mesgul'); const g = S.gecmis.pop(); if (!g) return; S.ileri.push({ ...g, sonra: foto() }); fotoYukle(g.once); kaydet(); emit('proje'); }
 export function yinele() { if (S.mesgul) return emit('mesgul'); const g = S.ileri.pop(); if (!g) return; S.gecmis.push(g); fotoYukle(g.sonra); kaydet(); emit('proje'); }
 
