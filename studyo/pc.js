@@ -11,7 +11,7 @@ export async function baglan() {
     const { data } = await sb.auth.getSession(); if (!data.session) { PC.durum = 'giris'; PC.neden = 'Önce panelde oturum aç, sonra bu sayfayı yenile.'; return emit('pc'); } const u = data.session.user; PC.uid = u.id;
     const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle(); if (y.data) PC.rol = 'yonetici'; else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { PC.rol = 'personel'; PC.cihaz = p.data.cihaz; } } if (!PC.rol) { PC.durum = 'giris'; PC.neden = 'Bu hesabın panel yetkisi yok ya da sistem şu an kullanıma kapalı.'; return emit('pc'); }
     PC.durum = 'bagli'; await yenile(); reklamYenile();
-    setInterval(() => { const s = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }); if (!document.hidden && izleniyor && s >= 8 && s < 21) yenile(); }, 6000); // 21:00-08:00 arası otomatik sorgu yok (panel kuralı)
+    setInterval(() => { const s = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', hour12: false }); if (!document.hidden && !window.studyoArkada && izleniyor && s >= 8 && s < 21) yenile(); }, 6000); // 21:00-08:00 arası otomatik sorgu yok (panel kuralı)
   } catch (e) { PC.durum = 'hata'; PC.neden = e.message; } emit('pc'); }
 export const reklamYenile = async () => { const { data } = await sb.from('reklam_bulut').select('id,firma,dosya,url,kategori,sure,bx,by,bw,bh,kullanildi,oncelik,tur_no').eq('aktif', true).order('kullanildi').order('firma'); if (data) PC.reklam = data; emit('pc'); };
 // Uzaktan işlerin panele yüklenen videoları
