@@ -1,5 +1,11 @@
 // Çekirdek: proje verisi, geçmiş (geri al), kalıcı kayıt ve kurgu işlemleri. Arayüzden bağımsızdır.
-export const $ = i => document.getElementById(i);
+// Ayrı pencereler: bir panel başka pencereye alınınca belge ve pencere dinleyicileri orada da çalışır
+export const PENC = new Map(); export let AB = document; const dinl = [], TUR = /^(pointer|mouse|click|dblclick|contextmenu|key|input|change|drag|drop|wheel|focus)/;
+for (const [h, al] of [[document, p => p.d], [window, p => p.w]]) { const ek = h.addEventListener.bind(h), sil = h.removeEventListener.bind(h); h.addEventListener = (t, f, o) => { ek(t, f, o); if (!TUR.test(t) || o?.once) return; dinl.push([al, t, f, o]); PENC.forEach(p => al(p).addEventListener(t, f, o)); }; h.removeEventListener = (t, f, o) => { sil(t, f, o); const i = dinl.findIndex(q => q[0] === al && q[1] === t && q[2] === f); if (i >= 0) dinl.splice(i, 1); PENC.forEach(p => { try { al(p).removeEventListener(t, f, o); } catch { } }); }; }
+export const pencBagla = p => dinl.forEach(([al, t, f, o]) => al(p).addEventListener(t, f, o)); for (const t of ['pointerdown', 'keydown', 'dragenter']) document.addEventListener(t, e => { AB = e.currentTarget; }, true); export const abSifirla = d => { if (AB === d) AB = document; };
+export const $ = i => { let e = document.getElementById(i); if (!e) for (const p of PENC.values()) if (e = p.d.getElementById(i)) break; return e; }; export const buraya = e => { if (e.ownerDocument !== AB) AB.body.append(e); return e; };
+// Ekran döngüsü: ana pencere tamamen örtülürse kareyi görünen ayrı pencere sürdürür
+const don = []; let donN = 0; const donBas = () => { const t = ++donN; (gorunenP()?.w || window).requestAnimationFrame(() => { if (t !== donN) return; donBas(); for (const f of don) try { f(performance.now()); } catch (e) { console.error(e); } }); }; export const gorunenP = () => document.hidden ? [...PENC.values()].find(p => !p.w.closed && !p.d.hidden) : null; export const kareDon = f => { don.push(f); if (don.length === 1) donBas(); }; export const donYenile = donBas; document.addEventListener('visibilitychange', donBas);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 export const uid = (o = 'k') => o + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const kis = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -14,7 +20,7 @@ export const yeniProje = (ad = 'Adsız proje') => ({
   v: 1, id: uid('p'), ad, w: 1080, h: 1920, fps: 25, zaman: Date.now(), onay: null,
   kunye: { isim: '', unvan: '', haber: '', haber2: '' },
   izler: [['y1', 'y', 'Yazı'], ['g1', 'g', 'Reklam / KJ'], ['g2', 'g', 'Logo'], ['v2', 'v', 'Detay'], ['v1', 'v', 'Röportaj'], ['a1', 'a', 'Röportaj sesi'], ['a2', 'a', 'Müzik / efekt']].map(([id, tur, ad]) => ({ id, tur, ad, kilit: false, gizli: false, sessiz: false })),
-  klipler: [], isaretler: [], medya: [], giris: null, cikis: null, dizi: 'ana', diziAd: 'Ana dizi', diziler: {}, anaSes: 100,
+  klipler: [], isaretler: [], medya: [], giris: null, cikis: null, dizi: 'ana', diziAd: 'Ana sekans', diziler: {}, anaSes: 100,
   kaynaklar: Object.keys(ROL).filter(r => r !== 'diger').map(r => ({ id: 'k_' + r, ad: ROL[r], tur: 'yukle', rol: r })),
   ciktilar: [
     { id: 'c1', ad: 'Reels 9:16', w: 1080, h: 1920, fps: 25, kbps: 10000, ses: 192, kodek: 'avc', bicim: 'mp4', klasor: '', uyum: 'sigdir', acik: true },
@@ -79,7 +85,11 @@ export const kaynakSure = c => { if (c.dondur != null) return Infinity; if (c.ti
 // ---- Diziler (nest) ---- Açık dizi S.p alanlarında durur, ötekiler S.p.diziler içinde bekler
 const al_ = o => Object.fromEntries(DIZIA.map(a => [a, o[a]]));
 export const diziAl = (p, id) => id === p.dizi ? p : p.diziler?.[id];
-export const diziAdi = id => id === S.p.dizi ? S.p.diziAd : S.p.diziler[id]?.ad;
+// Elle açılan sekanslar "s" ile, nestler "d" ile başlar
+export const sekansMi = id => id === 'ana' || /^s/.test(id || '');
+export const sekansKur = (ad, w, h, fps, kaynak) => { const id = uid('s'), d = kaynak ? kop(al_(kaynak)) : { w, h, fps, izler: kop(yeniProje().izler), klipler: [], isaretler: [], giris: null, cikis: null }; S.p.diziler = { ...S.p.diziler, [id]: { ad, ...d } }; return id; };
+export const sekanslar = () => { const l = [S.p.dizi, ...Object.keys(S.p.diziler)]; return l.sort((a, b) => (b === 'ana') - (a === 'ana') || !sekansMi(a) - !sekansMi(b) || 0); };
+export const diziAdi = id => ((id === S.p.dizi ? S.p.diziAd : S.p.diziler[id]?.ad) || '').replace(/^Ana dizi$/, 'Ana sekans');
 export const tumKlipler = (p = S.p) => [p, ...Object.values(p.diziler || {})].flatMap(d => d.klipler);
 export function diziAc(id) { const d = S.p.diziler[id]; if (!d || S.mesgul) return false; const y = { ...S.p.diziler }; delete y[id]; y[S.p.dizi] = { ad: S.p.diziAd, ...al_(S.p) }; Object.assign(S.p, al_(d), { dizi: id, diziAd: d.ad, diziler: y }); S.sec.clear(); S.t = 0; return true; }
 // Bir dizi, hedef dizinin içinde (dolaylı da olsa) geçiyor mu? Sonsuz iç içe geçmeyi önler

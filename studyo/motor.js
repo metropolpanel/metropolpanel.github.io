@@ -1,6 +1,6 @@
 // Motor: medya çözümleme, önizleme, kare çizimi ve gerçek dışa aktarma (WebCodecs + Mediabunny)
 import * as MB from './mediabunny.js';
-import { S, on, emit, med, klip, iz, son, deger, kaynakT, sure, depo, uid, kis, OZ, ROL, diziAl, tumKlipler } from './cekirdek.js';
+import { S, on, emit, med, klip, iz, son, deger, kaynakT, sure, depo, uid, kis, OZ, ROL, diziAl, tumKlipler, gorunenP, kareDon } from './cekirdek.js';
 import * as G from './gpu.js';
 import { titrAl } from './titreme.js';
 Object.assign(OZ, Object.fromEntries(Object.entries(G.RENK).map(([k, v]) => [k, v[4]])));
@@ -25,11 +25,18 @@ export async function medyaEkle(dosya, kaynakId, ek = {}) {
     if (v && !m.cozulur) m.hata = `Bu tarayıcı ${m.kodek || 'bu'} kodeğini açamıyor. H.264 olarak ekle.`;
     g.dispose?.();
   }
-  await depo.koy('dosya', m.id, dosya); S.p.medya.push(m); emit('medya'); coz(m); return m;
+  await sakla(m, dosya); S.p.medya.push(m); emit('medya'); coz(m); return m;
 }
+// Bilgisayarda dosyanın kopyası çıkarılmaz, yalnız yeri hatırlanır (Chrome/Edge). Yer bilgisi yoksa kopyası tarayıcıda saklanır
+const sakla = async (m, dosya) => { if (dosya._h && await depo.koy('dosya', m.id, { h: dosya._h })) { m.yerinde = 1; return; } delete m.yerinde; await depo.koy('dosya', m.id, dosya); };
+export const izinBekleyen = () => S.p.medya.filter(m => S.M[m.id]?.izin);
+export async function izinAl() { for (const m of izinBekleyen()) { const h = S.M[m.id].izin; try { if (await h.requestPermission({ mode: 'read' }) === 'granted') delete S.M[m.id]; } catch { } } await medyaHazirla(); return izinBekleyen().length; }
+// Eksik görünen medyayı aynı ad ve boyuttaki dosyayla yeniden bağlar
+export const eksikBul = f => S.p.medya.find(m => S.M[m.id]?.yok && m.ad === f.name && (!m.boyut || m.boyut === f.size));
+export async function yenidenBagla(m, f) { await sakla(m, f); delete S.M[m.id]; await medyaHazirla(); }
 const resim = r => new Promise((ok, no) => { const i = new Image(); i.onload = () => { r.img = i; ok(i); }; i.onerror = () => no(new Error('resim açılamadı')); i.src = r.url; });
 export async function medyaHazirla() { // proje açılınca dosyaları depodan bağlar
-  await Promise.all(S.p.medya.map(async m => { if (S.M[m.id]?.blob) return; const b = await depo.al('dosya', m.id); if (!b) { S.M[m.id] = { yok: true }; return; } const r = S.M[m.id] = { blob: b, url: URL.createObjectURL(b) };
+  await Promise.all(S.p.medya.map(async m => { if (S.M[m.id]?.blob) return; let b = await depo.al('dosya', m.id); if (b?.h) { const h = b.h; try { if (await h.queryPermission({ mode: 'read' }) !== 'granted') { S.M[m.id] = { yok: true, izin: h }; return; } b = await h.getFile(); } catch { S.M[m.id] = { yok: true, tasindi: 1 }; return; } } if (!b) { S.M[m.id] = { yok: true }; return; } const r = S.M[m.id] = { blob: b, url: URL.createObjectURL(b) };
     if (m.tur === 'resim') await resim(r).catch(() => r.yok = true); const a = await depo.al('analiz', m.id); if (a) await analizBagla(r, a); else coz(m); }));
   emit('medya'); kirlet();
 }
@@ -110,12 +117,13 @@ export function sesParcalari(p, yol = '', dis = t => t, ic_ = t => t, h0 = 1, ka
 
 // ---- Önizleme oynatıcı ----
 let tuval = [], kirli = true, bas = 0, basT = 0, ac, analiz, ana; const havuz = new Map(), IZS = {}; export const oynat = { hiz: 1, dongu: false, kalite: .5, seviye: [-60, -60], iz: {} };
-export const tuvalBagla = c => { tuval.push(c); boyutla(); }; export const kirlet = () => { kirli = true; };
+export const tuvalBagla = c => { tuval.push(c); boyutla(); }; export const tuvalCoz = c => { tuval = tuval.filter(q => q !== c); kirlet(); }; export const kirlet = () => { kirli = true; };
 export const boyutla = () => { tuval.forEach(c => { const w = Math.round(S.p.w * oynat.kalite), h = Math.round(S.p.h * oynat.kalite); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }); kirlet(); };
 const sesAc = () => { if (!ac) { ac = new AudioContext(); ana = ac.createGain(); ana.channelCount = 2; ana.channelCountMode = 'explicit'; analiz = [ac.createAnalyser(), ac.createAnalyser()]; const s = ac.createChannelSplitter(2); ana.connect(ac.destination); ana.connect(s); analiz.forEach((a, i) => { a.fftSize = 1024; s.connect(a, i); }); } ac.resume(); };
 const izHat = id => IZS[id] ||= (() => { const g = ac.createGain(), a = ac.createAnalyser(); a.fftSize = 1024; g.connect(ana); g.connect(a); return { g, a }; })();
-function eleman(a, mid, ses) { let e = havuz.get(a); if (e && e.mid === mid) return e; const r = S.M[mid]; if (!r?.url) return null; if (e) birak(a); const el = document.createElement(ses ? 'audio' : 'video'); el.preload = 'auto'; el.playsInline = true; el.muted = !ses; el.src = r.url; el.preservesPitch = false; e = { el, mid, ses }; el.addEventListener('seeked', kirlet); el.addEventListener('loadeddata', () => { e.hedef = null; kirlet(); }); if (ses && ac) { try { e.g = ac.createGain(); e.p = ac.createStereoPanner(); ac.createMediaElementSource(el).connect(e.g).connect(e.p); } catch { } } havuz.set(a, e); return e; }
+function eleman(a, mid, ses) { let e = havuz.get(a); if (e && e.mid === mid) return e; const r = S.M[mid]; if (!r?.url) return null; if (e) birak(a); const el = (!ses && gorunenP()?.d || document).createElement(ses ? 'audio' : 'video'); el.preload = 'auto'; el.playsInline = true; el.muted = !ses; el.src = r.url; el.preservesPitch = false; e = { el, mid, ses }; el.addEventListener('seeked', kirlet); el.addEventListener('loadeddata', () => { e.hedef = null; kirlet(); }); if (ses && ac) { try { e.g = ac.createGain(); e.p = ac.createStereoPanner(); ac.createMediaElementSource(el).connect(e.g).connect(e.p); } catch { } } havuz.set(a, e); return e; }
 const birak = a => { const e = havuz.get(a); if (!e) return; e.el.pause(); e.g?.disconnect(); e.p?.disconnect(); e.el.removeAttribute('src'); e.el.load(); havuz.delete(a); };
+document.addEventListener('visibilitychange', () => { for (const [k, e] of [...havuz]) if (!e.ses && (gorunenP() || e.el.ownerDocument !== document)) birak(k); kirlet(); });
 export const havuzBosalt = () => [...havuz.keys()].forEach(birak);
 let sesL = null, sesK; on('proje surukle medya sesdegis', () => sesL = null); const sesler = () => { if (!sesL || sesK !== S.p.klipler) { sesL = sesParcalari(S.p); sesK = S.p.klipler; } return sesL; };
 function esle(t) { const tut = new Set(), oy = S.oynuyor && oynat.hiz > 0;
@@ -130,10 +138,10 @@ export const elemanKare = c => { const m = med(c.mid); if (m?.tur === 'resim') r
 export function git(t, y) { S.t = kis(t, 0, Math.max(sure(), t)); if (S.oynuyor) { bas = performance.now(); basT = S.t; } kirlet(); emit('zaman', y); }
 export function oynaDur(z) { const o = z ?? !S.oynuyor; if (o) { sesAc(); if (S.t >= sure() - .05 && oynat.hiz > 0) S.t = 0; bas = performance.now(); basT = S.t; } S.oynuyor = o; kirlet(); emit('oynat'); }
 const dizi = new Float32Array(1024);
-function dongu(n) { requestAnimationFrame(dongu); if (document.hidden) return; if (S.oynuyor) { S.t = basT + (n - bas) / 1000 * oynat.hiz; const a = oynat.dongu ? S.p.giris ?? 0 : 0, b = oynat.dongu && S.p.cikis || sure(); if (S.t >= b) { if (oynat.dongu) git(a); else { S.t = b; oynaDur(false); } } else if (oynat.hiz < 0 && S.t <= 0) { S.t = 0; oynaDur(false); } emit('zaman'); kirli = true;
+function dongu(n) { if (document.hidden && !gorunenP()) return; if (S.oynuyor) { S.t = basT + (n - bas) / 1000 * oynat.hiz; const a = oynat.dongu ? S.p.giris ?? 0 : 0, b = oynat.dongu && S.p.cikis || sure(); if (S.t >= b) { if (oynat.dongu) git(a); else { S.t = b; oynaDur(false); } } else if (oynat.hiz < 0 && S.t <= 0) { S.t = 0; oynaDur(false); } emit('zaman'); kirli = true;
     if (analiz) { const ol = x => { x.getFloatTimeDomainData(dizi); let m = 0; for (const v of dizi) m = Math.max(m, Math.abs(v)); return 20 * Math.log10(m + 1e-4); }; oynat.seviye = analiz.map(ol); for (const i in IZS) oynat.iz[i] = ol(IZS[i].a); } }
-  if (!kirli) return; kirli = false; esle(S.t); for (const c of tuval) if (c.offsetParent) { kareCiz(c.getContext('2d'), c.width, c.height, S.t, S.p, onKare); emit('cizildi', c); } }
-requestAnimationFrame(dongu); on('proje medya', kirlet); setInterval(() => { if (!S.oynuyor && [...havuz.values()].some(e => e.el.readyState < 2)) kirlet(); }, 300);
+  if (!kirli) return; kirli = false; esle(S.t); let ilk; for (const c of tuval) if (c.offsetParent) { const x = c.getContext('2d'); if (ilk && ilk.width === c.width && ilk.height === c.height) { x.drawImage(ilk, 0, 0); } else kareCiz(x, c.width, c.height, S.t, S.p, onKare); ilk ||= c; emit('cizildi', c); } }
+kareDon(dongu); on('proje medya', kirlet); setInterval(() => { if (!S.oynuyor && [...havuz.values()].some(e => e.el.readyState < 2)) kirlet(); }, 300);
 document.addEventListener('visibilitychange', () => document.hidden && S.oynuyor && oynaDur(false));
 
 // ---- Dışa aktarma ----
