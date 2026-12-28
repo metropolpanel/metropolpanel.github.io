@@ -26,7 +26,7 @@ export async function medyaEkle(dosya, kaynakId, ek = {}) {
     if (v && !m.cozulur) m.hata = `Bu tarayıcı ${m.kodek || 'bu'} kodeğini açamıyor. H.264 olarak ekle.`;
     g.dispose?.();
   }
-  await sakla(m, dosya); S.p.medya.push(m); emit('medya'); coz(m); return m;
+  await sakla(m, dosya); S.p.medya.push(m); emit('medya'); coz(m); onzSira(m); return m;
 }
 // Bilgisayarda dosyanın kopyası çıkarılmaz, yalnız yeri hatırlanır (Chrome/Edge). Yer bilgisi yoksa kopyası tarayıcıda saklanır
 const sakla = async (m, dosya) => { if (dosya._h && await depo.koy('dosya', m.id, { h: dosya._h })) { m.yerinde = 1; return; } delete m.yerinde; await depo.koy('dosya', m.id, dosya); };
@@ -38,7 +38,7 @@ export async function yenidenBagla(m, f) { await sakla(m, f); delete S.M[m.id]; 
 const resim = r => new Promise((ok, no) => { const i = new Image(); i.onload = () => { r.img = i; ok(i); }; i.onerror = () => no(new Error('resim açılamadı')); i.src = r.url; });
 export async function medyaHazirla() { // proje açılınca dosyaları depodan bağlar
   await Promise.all(S.p.medya.map(async m => { if (S.M[m.id]?.blob) return; let b = await depo.al('dosya', m.id); if (b?.h) { const h = b.h; try { if (await h.queryPermission({ mode: 'read' }) !== 'granted') { S.M[m.id] = { yok: true, izin: h }; return; } b = await h.getFile(); } catch { S.M[m.id] = { yok: true, tasindi: 1 }; return; } } if (!b) { S.M[m.id] = { yok: true }; return; } const r = S.M[m.id] = { blob: b, url: URL.createObjectURL(b) };
-    if (m.tur === 'resim') await resim(r).catch(() => r.yok = true); const a = await depo.al('analiz', m.id); if (a) await analizBagla(r, a); else coz(m); }));
+    if (m.tur === 'resim') await resim(r).catch(() => r.yok = true); const a = await depo.al('analiz', m.id); if (a) await analizBagla(r, a); else coz(m); onzSira(m); }));
   emit('medya'); kirlet();
 }
 async function analizBagla(r, a) { r.tepe = a.tepe; r.rms = a.rms; if (a.serit) { r.serit = await createImageBitmap(a.serit); r.adim = a.adim; r.kg = a.kg; r.n = a.n; } r.hazir = 1; }
@@ -54,7 +54,19 @@ async function cozumle(m) {
     Object.assign(a, { serit: await new Promise(o => c.toBlob(o, 'image/jpeg', .72)), adim: m.sure / n, kg, n }); }
   g.dispose?.(); await analizBagla(r, a); await depo.koy('analiz', m.id, a); emit('medya'); emit('ciz');
 }
-export async function medyaSil(ids) { ids = new Set([].concat(ids)); S.p.medya = S.p.medya.filter(m => !ids.has(m.id)); for (const id of ids) { const r = S.M[id]; if (r?.url) URL.revokeObjectURL(r.url); delete S.M[id]; } const l = await depo.hepsi('proje'); for (const id of ids) if (!l.some(p => p.id !== S.p.id && p.medya.some(m => m.id === id))) { depo.sil('dosya', id); depo.sil('analiz', id); } emit('medya'); }
+// Önizleme kopyası: telefonla çekilen ağır videolar (4K, 60 kare, HEVC) canlı oynatılırken takılır. Arka planda küçük, sabit kareli bir kopyası
+// çıkarılır; yalnız önizleme onu oynatır, dışa aktarma her zaman asıl dosyayı kullanır
+let onzS = Promise.resolve(), aktarim = 0; const mobilMi = () => /telefon|tablet/.test(document.documentElement.dataset.cihaz || '');
+export const agirMi = m => m.tur === 'video' && !!m.cozulur && m.g * m.y * (m.fps || 30) > (mobilMi() ? 4e7 : 1.3e8);
+const onzSira = m => { if (agirMi(m)) onzS = onzS.then(() => cozS).then(() => onzUret(m)).catch(e => { console.warn('önizleme kopyası', e); const r = S.M[m.id]; if (r) r.onzY = null; emit('medya'); }); };
+async function onzUret(m) { const r = S.M[m.id]; if (!r?.blob || r.onz) return; const ad = m.id + '_onz', bagla = b => { r.onz = URL.createObjectURL(b); r.onzY = null; emit('medya'); kirlet(); }, k0 = await depo.al('analiz', ad); if (k0) return bagla(k0);
+  const oran = (mobilMi() ? 540 : 720) / Math.min(m.g, m.y), w = cift(m.g * oran), h = cift(m.y * oran), ayar = { width: w, height: h, bitrate: 25e5 }; if (oran >= 1 && (m.fps || 30) <= 40 || typeof VideoEncoder === 'undefined' || !await MB.canEncodeVideo('avc', ayar)) return;
+  const g = girdi(r.blob), F = 25, n = Math.max(1, Math.floor(m.sure * F)), c = document.createElement('canvas'), x = c.getContext('2d', { alpha: false }), hedef = new MB.BufferTarget(), out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: hedef }), vs = new MB.CanvasSource(c, { codec: 'avc', bitrate: ayar.bitrate, keyFrameInterval: .5 }); c.width = w; c.height = h; let bitti = false; r.onzY = 0;
+  try { out.addVideoTrack(vs, { frameRate: F }); await out.start(); const tr = await g.getPrimaryVideoTrack(); let i = 0;
+    for await (const q of new MB.CanvasSink(tr, { width: w, height: h, fit: 'fill', poolSize: 2 }).canvasesAtTimestamps((function* () { for (let q = 0; q < n; q++) yield Math.min(q / F, m.sure - .001); })())) { while (S.oynuyor || aktarim) await new Promise(o => setTimeout(o, 250)); if (S.M[m.id] !== r) return; if (q) x.drawImage(q.canvas, 0, 0, w, h); await vs.add(i / F, 1 / F); if (++i % 25 === 0) { r.onzY = i / n; emit('coz', m); } }
+    await out.finalize(); bitti = true; const b = new Blob([hedef.buffer], { type: 'video/mp4' }); if (S.M[m.id] !== r) return; await depo.koy('analiz', ad, b); bagla(b); }
+  finally { g.dispose?.(); if (!bitti) out.cancel().catch(() => { }); } }
+export async function medyaSil(ids) { ids = new Set([].concat(ids)); S.p.medya = S.p.medya.filter(m => !ids.has(m.id)); for (const id of ids) { const r = S.M[id]; if (r?.url) URL.revokeObjectURL(r.url); if (r?.onz) URL.revokeObjectURL(r.onz); delete S.M[id]; } const l = await depo.hepsi('proje'); for (const id of ids) if (!l.some(p => p.id !== S.p.id && p.medya.some(m => m.id === id))) { depo.sil('dosya', id); depo.sil('analiz', id); } emit('medya'); }
 
 // ---- Çizim ----
 const FNT = 'Tahoma, Verdana, "DejaVu Sans", sans-serif';
@@ -76,6 +88,10 @@ function kjCiz(x, W, H, c, zeminli) { const k = Math.min(W / 1080, H / 1920) || 
 function konumCiz(x, W, H, c, l) { const k = W / 1080, s = String(c.v?.yazi || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR'), e = o => 1 - (1 - kis(o, 0, 1)) ** 2; if (!s) return; x.fillStyle = '#fff'; x.fillRect(118 * k, 382 * k, 351 * k, 38 * k); if (l < .24) return;
   x.fillStyle = '#2ba94f'; x.beginPath(); x.arc(154.5 * k, 392.6 * k, 17.4 * k, Math.PI * .86, Math.PI * .14); x.lineTo(154.5 * k, 426 * k); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(154.5 * k, 393 * k, 7.6 * k, 0, 7); x.fill();
   let p = 27; do x.font = `bold ${p * k}px ${FNT}`; while (x.measureText(s).width > 266 * k && --p > 10); x.save(); x.beginPath(); x.rect(176 * k, 380 * k, 293 * k, 42 * k); x.clip(); x.globalAlpha *= kis((l - .4) / .2, 0, 1); x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(s, (314 - 90 * (1 - e((l - .4) / .35))) * k, 411 * k); x.restore(); }
+// "Şirket Haberi" rozeti: PC aracıyla (_kurgu\sirket_haberi.js) aynı görsel ve aynı kare sırası. 0–45 açılış, 46–76 ışık, 77–110 kapanış
+const SIR = new Image(); SIR.onload = () => emit('ciz'); SIR.src = new URL('sirket.png', import.meta.url).href; export const sirketHazir = () => SIR.decode().catch(() => {});
+export const sirketKare = (n, D) => n < 10 || n >= D - 5 || D < 120 ? -1 : n < 56 ? n - 10 : n >= D - 39 ? 116 + n - D : (m => m >= 50 && m <= 80 && D - 39 - n + m > 80 ? m - 4 : 45)((n - 56) % 200);
+function sirketCiz(x, W, H, c, l) { const i = sirketKare(Math.floor(l * 25 + .01), Math.round(c.d * 25)), k = W / 1080; if (i >= 0 && SIR.naturalWidth) x.drawImage(SIR, i % 10 * 260, Math.floor(i / 10) * 92, 260, 92, 714 * k, 278 * k, 260 * k, 92 * k); }
 // Işık geçişi (light leak): PC aracındaki renk, yer ve parlaklık eğrisi
 const LEKE = [[[255, 150, 50], .42, .15, .2, .25, 1], [[255, 210, 110], .26, .35, .25, -.15, .9], [[235, 70, 35], .36, .65, .2, -.2, .8]];
 function isikCiz(x, W, H, c, l) { const u = kis(l / c.d, 0, 1), env = Math.sin(Math.PI * u) ** 2 * .7 * (c.v?.guc ?? 100) / 100, r = i => (Math.sin((c.v?.tohum || 1) * 12.99 + i * 78.2) * 43758.5 % 1 + 1) % 1; if (env < .002) return; x.save(); if (!c.karis) x.globalCompositeOperation = 'screen';
@@ -118,7 +134,7 @@ let taslak = false, bosF = null; export const bosAyar = f => { bosF = f; }; cons
 function sabitHayal(x, W, H, c) { const v = Object.fromEntries(Object.entries(HAYAL[c.sabit] || {}).filter(([k]) => !String(c.v?.[k] || '').trim())); if (!Object.keys(v).length) return; x.save(); x.globalAlpha *= .42; c.tip === 'konum' ? konumCiz(x, W, H, { v }, 9) : kjCiz(x, W, H, { v }, false); x.restore(); }
 // İç içe konan dikey sekansın kendi logosu, KJ'si ve jeneriği ikinci kez çizilmez
 const icDizi = (q, p) => p.izler.some(i => i.sabit) && q !== p ? { ...q, klipler: q.klipler.filter(c => !c.sabit) } : q;
-const grafik = (x, W, H, c, l, p, t) => c.tip === 'kj' ? c.sabit && p?.klipler.some(k => k.tip === 'kj' && !k.sabit && !k.kapali && t >= k.s - .001 && t < son(k) && (c.v.haber ? k.v.haber : k.v.isim)) || (kjCiz(x, W, H, c, !c.sabit && !p?.izler.some(i => i.id === 'gt' && i.sabit)), taslak && c.sabit && sabitHayal(x, W, H, c)) : c.tip === 'karart' ? karartCiz(x, W, H) : c.tip === 'konum' ? (konumCiz(x, W, H, c, l), taslak && c.sabit && sabitHayal(x, W, H, c)) : c.tip === 'isik' ? isikCiz(x, W, H, c, l) : c.tip === 'inf' ? infCiz(x, W, H, c, l) : c.tip === 'renk' ? (x.fillStyle = c.v?.renk || '#000', x.fillRect(0, 0, W, H)) : yaziCiz(x, W, H, c);
+const grafik = (x, W, H, c, l, p, t) => c.tip === 'kj' ? c.sabit && p?.klipler.some(k => k.tip === 'kj' && !k.sabit && !k.kapali && t >= k.s - .001 && t < son(k) && (c.v.haber ? k.v.haber : k.v.isim)) || (kjCiz(x, W, H, c, !c.sabit && !p?.izler.some(i => i.id === 'gt' && i.sabit)), taslak && c.sabit && sabitHayal(x, W, H, c)) : c.tip === 'karart' ? karartCiz(x, W, H) : c.tip === 'konum' ? (konumCiz(x, W, H, c, l), taslak && c.sabit && sabitHayal(x, W, H, c)) : c.tip === 'sirket' ? sirketCiz(x, W, H, c, l) : c.tip === 'isik' ? isikCiz(x, W, H, c, l) : c.tip === 'inf' ? infCiz(x, W, H, c, l) : c.tip === 'renk' ? (x.fillStyle = c.v?.renk || '#000', x.fillRect(0, 0, W, H)) : yaziCiz(x, W, H, c);
 export function kareCiz(x, W, H, t, p, al, yol = '') { const ust = !yol; x.save(); x.globalAlpha = 1; if (filtreVar) x.filter = 'none'; if (ust) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }
   // Ayar katmanı (efekt, renk, yakınlaştırma) sabit parçaların altında işler: logo, KJ ve konum hiçbir efektle kaymaz
   const kl = katmanlar(p, t), s0 = kl.findIndex(k => (k.b || k.a)?.sabit); if (s0 >= 0) { const ay = kl.filter((k, i) => i > s0 && (k.b || k.a).tip === 'ayar'); if (ay.length) { ay.forEach(k => kl.splice(kl.indexOf(k), 1)); kl.splice(s0, 0, ...ay); } }
@@ -143,14 +159,14 @@ export const tuvalBagla = c => { tuval.push(c); boyutla(); }; export const tuval
 export const boyutla = () => { tuval.forEach(c => { const w = Math.round(S.p.w * oynat.kalite), h = Math.round(S.p.h * oynat.kalite); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }); kirlet(); };
 const sesAc = () => { if (!ac) { ac = new AudioContext(); ana = ac.createGain(); ana.channelCount = 2; ana.channelCountMode = 'explicit'; analiz = [ac.createAnalyser(), ac.createAnalyser()]; const s = ac.createChannelSplitter(2); ana.connect(ac.destination); ana.connect(s); analiz.forEach((a, i) => { a.fftSize = 1024; s.connect(a, i); }); } ac.resume(); };
 const izHat = id => IZS[id] ||= (() => { const g = ac.createGain(), a = ac.createAnalyser(); a.fftSize = 1024; g.connect(ana); g.connect(a); return { g, a }; })();
-function eleman(a, mid, ses) { let e = havuz.get(a); if (e && e.mid === mid) return e; const r = S.M[mid]; if (!r?.url) return null; if (e) birak(a); const el = (!ses && gorunenP()?.d || document).createElement(ses ? 'audio' : 'video'); el.preload = 'auto'; el.playsInline = true; el.muted = !ses; el.src = r.url; el.preservesPitch = false; e = { el, mid, ses }; el.addEventListener('seeked', kirlet); el.addEventListener('loadeddata', () => { e.hedef = null; kirlet(); }); if (ses && ac) { try { e.g = ac.createGain(); e.p = ac.createStereoPanner(); ac.createMediaElementSource(el).connect(e.g).connect(e.p); } catch { } } havuz.set(a, e); return e; }
+function eleman(a, mid, ses) { let e = havuz.get(a); const r = S.M[mid], url = !ses && r?.onz || r?.url; if (e && e.mid === mid && (e.url === url || S.oynuyor)) return e; if (!url) return null; if (e) birak(a); const el = (!ses && gorunenP()?.d || document).createElement(ses ? 'audio' : 'video'); el.preload = 'auto'; el.playsInline = true; el.muted = !ses; el.src = url; el.preservesPitch = false; e = { el, mid, ses, url, gec: 0, son: 0 }; el.addEventListener('seeked', () => { if (e.bas) { e.gec = Math.min(1.2, (performance.now() - e.bas) / 1000); e.bas = 0; } kirlet(); }); el.addEventListener('loadeddata', () => { e.hedef = null; kirlet(); }); if (ses && ac) { try { e.g = ac.createGain(); e.p = ac.createStereoPanner(); ac.createMediaElementSource(el).connect(e.g).connect(e.p); } catch { } } havuz.set(a, e); return e; }
 const birak = a => { const e = havuz.get(a); if (!e) return; e.el.pause(); e.g?.disconnect(); e.p?.disconnect(); e.el.removeAttribute('src'); e.el.load(); havuz.delete(a); };
 document.addEventListener('visibilitychange', () => { for (const [k, e] of [...havuz]) if (!e.ses && (gorunenP() || e.el.ownerDocument !== document)) birak(k); kirlet(); });
 export const havuzBosalt = () => [...havuz.keys()].forEach(birak);
 let sesL = null, sesK; on('proje surukle medya sesdegis', () => sesL = null); const sesler = () => { if (!sesL || sesK !== S.p.klipler) { sesL = sesParcalari(S.p); sesK = S.p.klipler; } return sesL; };
 function esle(t) { const tut = new Set(), oy = S.oynuyor && oynat.hiz > 0;
   const kur = (key, mid, ses, h, hz, aktif, q) => { const e = eleman(key, mid, ses); if (!e) return; tut.add(key); h = kis(h, 0, Math.max(0, (med(mid)?.sure || 1e9) - .02)); const el = e.el; if (hz) el.playbackRate = kis(hz * oynat.hiz, .0625, 16); el.preservesPitch = !!q?.c.perde;
-    if (oy && aktif && hz) { if (Math.abs(el.currentTime - h) > (ses ? .12 : .2)) el.currentTime = h; if (el.paused) el.play().catch(() => { }); if (e.g) { e.g.gain.value = Math.min(4, q.sev(t)); e.p.pan.value = q.pan / 100; if (e.iz !== q.iz) { e.p.disconnect(); e.p.connect(izHat(q.iz).g); e.iz = q.iz; } } } else { if (!el.paused) el.pause(); if (e.hedef !== h && el.readyState >= 1) { e.hedef = h; if (Math.abs(el.currentTime - h) > .004) el.currentTime = h; } } };
+    if (oy && aktif && hz) { const z = performance.now(); if (!el.seeking && Math.abs(el.currentTime - h) > (ses ? .12 : .2) && z - e.son > (e.gec > .1 ? 900 : 0)) { e.bas = e.son = z; el.currentTime = h + e.gec * hz * oynat.hiz; } if (el.paused) el.play().catch(() => { }); if (e.g) { e.g.gain.value = Math.min(4, q.sev(t)); e.p.pan.value = q.pan / 100; if (e.iz !== q.iz) { e.p.disconnect(); e.p.connect(izHat(q.iz).g); e.iz = q.iz; } } } else { if (!el.paused) el.pause(); if (e.hedef !== h && el.readyState >= 1) { e.hedef = h; if (Math.abs(el.currentTime - h) > .004) el.currentTime = h; } } };
   for (const g of gerekli(S.p, t)) if (med(g.c.mid)?.tur === 'video') kur(g.key, g.c.mid, false, g.kt, g.hiz, true);
   if (oy) { ana.gain.value = (S.p.anaSes ?? 100) / 100; for (const q of sesler()) if (t >= q.a && t < q.b || q.a > t && q.a < t + 1.6) kur('s' + q.key, q.mid, true, q.kay(Math.max(t, q.a)), q.hiz, t >= q.a, q); for (const g of gerekli(S.p, t + 1.4)) if (!tut.has(g.key) && med(g.c.mid)?.tur === 'video') kur(g.key, g.c.mid, false, g.c.dondur ?? g.c.ic, g.hiz, false); }
   for (const a of [...havuz.keys()]) if (!tut.has(a)) { if (oy || S.oynuyor || havuz.size > 8) birak(a); else if (!havuz.get(a).el.paused) havuz.get(a).el.pause(); } }
@@ -170,7 +186,8 @@ document.addEventListener('visibilitychange', () => document.hidden && S.oynuyor
 export const KODEK = { avc: 'H.264', hevc: 'H.265 (HEVC)', av1: 'AV1', vp9: 'VP9', vp8: 'VP8' }, BICIM = { mp4: ['avc', 'hevc', 'av1', 'vp9'], mov: ['avc', 'hevc'], webm: ['vp9', 'av1', 'vp8'], wav: [] };
 export const kodekVar = async o => { try { return o.bicim === 'wav' || typeof VideoEncoder !== 'undefined' && await MB.canEncodeVideo(o.kodek, { width: o.w, height: o.h, bitrate: o.kbps * 1000 }); } catch { return false; } };
 const cift = n => Math.max(2, Math.round(n / 2) * 2);
-export async function* disaAktar(o, p) { // p: projenin o anki kopyası
+export async function* disaAktar(o, p) { aktarim++; try { return yield* aktar_(o, p); } finally { aktarim--; } }
+async function* aktar_(o, p) { // p: projenin o anki kopyası
   if (o.bicim !== 'wav' && !await kodekVar(o)) throw new Error(`Bu cihaz ${KODEK[o.kodek]} ile ${o.w}×${o.h} çıktı üretemiyor. Başka kodek ya da çözünürlük seç.`);
   const A = p.giris ?? 0, B = Math.min(p.cikis ?? 1e9, sure(p)), D = B - A; if (!(D > .04)) throw new Error('Zaman çizelgesi boş, aktarılacak bir şey yok.');
   const eksik = tumKlipler(p).filter(c => c.tip === 'medya' && !c.kapali && !S.M[c.mid]?.blob && p.klipler.includes(c) && c.s < B && son(c) > A); if (eksik.length) throw new Error('Medya dosyası eksik: ' + eksik[0].ad);

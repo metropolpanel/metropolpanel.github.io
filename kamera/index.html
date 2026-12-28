@@ -59,6 +59,7 @@ video{display:none}
     <input id="konum" placeholder="Konum (şehir/ülke)" maxlength="40" style="display:none">
   </div>
   <button class="ikbtn kapali" id="konumBtn" title="Konum ekle (şehir dışı / yurt dışı)">📍</button>
+  <button class="ikbtn kapali" id="sirketBtn" title="Şirket Haberi yazısı koy (sağ üst)">🏢</button>
   <button class="ikbtn" id="genisBtn" title="Zoom: 0.5× geniş · 1× · 2× · 3× · 4× · 5×" style="font-size:13px;font-weight:700">1×</button>
   <button class="ikbtn" id="kadinBtn" title="Kadın röportaj (kuyumcu önce)">👩</button>
 </div>
@@ -101,6 +102,8 @@ let logo = new Image(); logo.src = '../logo.png';
 let trImg = new Image(); trImg.src = 'transparan.png';
 let konImg = new Image(); konImg.src = 'konum.png';
 let konumAcik = false;
+let sirImg = new Image(); sirImg.src = 'sirket.png';
+let sirketAcik = false, sirKap = 0;
 let arka = true, canli = true, kadin = false, zoom = 1, cizim = null;
 const zoomSeviye = [0.5, 1, 2, 3, 4, 5];
 // zoom uygula: 0.5× geniş → lens destekliyorsa optik; 2-5× → ciz() içinde dijital
@@ -230,7 +233,7 @@ function ciz() {
   cx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   // logo (sol üst — referanstaki yer)
   if (logo.complete && logo.naturalWidth) { const lw = 355, lh = lw * logo.naturalHeight / logo.naturalWidth; cx.drawImage(logo, 110, 285, lw, lh); }
-  konumCiz();
+  konumCiz(); sirketCiz();
   // alt: reklam fazında bant reklamı, değilse KJ
   if (faz === 'reklam' && aktifReklam >= 0 && reklamVideo[aktifReklam]) {
     const rv = reklamVideo[aktifReklam], a = reklamlar[aktifReklam] || {};
@@ -277,6 +280,13 @@ function jenerikCiz() {
     else { sw = jenVideo.videoWidth; sh = jenVideo.videoWidth / hedef; sx = 0; sy = (jenVideo.videoHeight - sh) / 2; }
     cx.drawImage(jenVideo, sx, sy, sw, sh, 0, 0, W, H);
   } else { cx.fillStyle = '#0a3a1a'; cx.fillRect(0, 0, W, H); }
+}
+// "Şirket Haberi" rozeti: kayıt başlayınca üçgenden açılır, durdurunca üçgene kapanır (montaj aracı ve Stüdyo ile aynı görsel)
+function sirketCiz() {
+  if (!sirketAcik || !sirImg.naturalWidth) return; let i = 45;
+  if (sirKap) { i = 77 + Math.floor((performance.now() - sirKap) / 40); if (i > 110) return; }
+  else if (rec && rec.state !== 'inactive') { const n = Math.floor(((rec.state === 'paused' ? durakBas : Date.now()) - recBas - durakMs) / 40) - 10; if (n < 0) return; const m = (n - 46) % 200; i = n < 46 ? n : m >= 50 && m <= 80 ? m - 4 : 45; }
+  cx.drawImage(sirImg, i % 10 * 260, Math.floor(i / 10) * 92, 260, 92, 714, 278, 260, 92);
 }
 function konumCiz() {
   if (!konumAcik) return;
@@ -376,11 +386,16 @@ async function reklamKullanildiYap() {
   } catch (e) { bilgi('Rotasyon kaydı hata'); }
 }
 function kayitDur() {
+  if (sirKap) return;
   if (rec && rec.state === 'paused') { try { rec.resume(); } catch (e) {} }
   // jeneriğe geçerken mikrofonu kes → sadece jenerik müziği kaydedilsin (konuşma girmesin)
   try { micNode && micNode.disconnect(); } catch (e) {}
   reklamVideo.forEach(rv => { try { rv.pause(); } catch (e) {} });
-  faz = 'jenerik'; bilgi('Jenerik…'); $('duraklat').disabled = true;
+  $('duraklat').disabled = true;
+  if (sirketAcik) { sirKap = performance.now(); setTimeout(jenerikGec, 1450); } else jenerikGec();   // önce rozet kapanır, sonra jenerik
+}
+function jenerikGec() {
+  sirKap = 0; faz = 'jenerik'; bilgi('Jenerik…');
   try { jenVideo.currentTime = 0; } catch (e) {}
   jenVideo.play().catch(() => {});
   jenVideo.onended = jenerikBitir;
@@ -401,6 +416,7 @@ $('kayit').onclick = () => { if (!rec || rec.state === 'inactive') kayitBasla();
 $('cevir').onclick = () => { arka = !arka; videoYenile(); };
 $('kadinBtn').onclick = () => { kadin = !kadin; $('kadinBtn').classList.toggle('kapali', !kadin); if (faz === 'bekle' && tumReklam.length) bulutSec(); bilgi(kadin ? 'Kadın modu: 1. reklam kuyumcu' : ''); };
 $('konumBtn').onclick = () => { konumAcik = !konumAcik; $('konumBtn').classList.toggle('kapali', !konumAcik); $('konum').style.display = konumAcik ? 'block' : 'none'; if (konumAcik) $('konum').focus(); };
+$('sirketBtn').onclick = () => { if (rec && rec.state !== 'inactive') return bilgi('Şirket Haberi kayıttan önce seçilir'); sirketAcik = !sirketAcik; $('sirketBtn').classList.toggle('kapali', !sirketAcik); bilgi(sirketAcik ? 'Şirket Haberi yazısı açık' : ''); };
 $('genisBtn').onclick = () => {
   const i = zoomSeviye.indexOf(zoom); zoom = zoomSeviye[(i + 1) % zoomSeviye.length];
   $('genisBtn').textContent = zoom + '×'; $('genisBtn').classList.toggle('kapali', zoom === 1);

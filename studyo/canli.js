@@ -6,7 +6,7 @@ import * as P from './pc.js';
 import * as U from './arayuz.js';
 import * as PL from './plan.js';
 import { ik } from './ikon.js';
-const { S, $, esc, on, emit } = C, { EY, btn, bildir, sor, cizdir } = U, SURUM = 18;
+const { S, $, esc, on, emit } = C, { EY, btn, bildir, sor, cizdir } = U;
 export const CN = { var: false, liste: [], r: null, acan: null, acik: true }; const dolu = l => l.map(a => `<li>${esc(a)}</li>`).join('');
 const ben = () => !!CN.r && CN.r.durum === 'mudahale' && CN.r.kim === P.PC.uid, pcAd = c => { const p = P.PC.pcler.find(x => x.id === c); return p ? p.ad : 'Bilgisayar'; };
 export const kilitli = () => !!S.p.canli && !ben();
@@ -19,7 +19,7 @@ export function isler() {
   for (const p of P.PC.pcler) { if (!P.PC.sahip && p.id !== P.PC.cihaz) continue; for (const m of p.isler) { if (!m.id || Date.now() - Date.parse(m.zaman) > (m.durum === 'yarida' || m.durum === 'hata' ? 6 : 14) * 36e5) continue; l.push({ ...m, pc: p, r: CN.liste.find(x => x.cihaz === p.id && x.montaj === m.id) }); } }
   return l.sort((a, b) => (SIRA[a.durum] ?? 9) - (SIRA[b.durum] ?? 9) || Date.parse(b.zaman) - Date.parse(a.zaman));
 }
-const satir = m => { const eski = m.pc.surum < SURUM, acik = m.pc.acik && !eski, y = m.r?.durum === 'cikiyor' ? m.r.yuzde : +m.yuzde || 0, v = m.pc.id + '|' + m.id, su = S.p.canli?.montaj === m.id;
+const satir = m => { const eski = !m.pc.canli, acik = m.pc.acik && !eski, y = m.r?.durum === 'cikiyor' ? m.r.yuzde : +m.yuzde || 0, v = m.pc.id + '|' + m.id, su = S.p.canli?.montaj === m.id;
   const du = m.r && /duruyor|mudahale|gonderildi/.test(m.r.durum) ? `${m.r.benim ? 'Sen düzeltiyorsun' : `${m.r.kim || 'Biri'} düzeltiyor`}` : m.r?.durum === 'cikiyor' ? 'Düzeltilen video çıkıyor' : asama(m) || 'Bekliyor';
   return `<article class="cnl${m.durum === 'calisiyor' ? ' sur' : ''}" data-k="cn${v}"><header><i class="nk ${m.pc.acik && m.durum === 'calisiyor' ? 'on' : ''}"></i><div><b>${esc(m.ad)}</b><small>${esc(m.pc.ad)} · ${esc(du)}</small></div><span>%${y}</span></header><u style="--y:${y}%"></u><div class="cnD">${eski ? `<small>${esc(m.pc.ad)} güncellenince buradan açılır.</small>` : !m.pc.acik ? '<small>Bilgisayar kapalı.</small>' : su ? '<small>Şu an açık.</small>' : `${btn('cnAc', 'eye', 'Canlı izle', v)}${m.plan ? btn('cnMud', 'hand', 'Müdahale et', v, 'ana') : ''}`}${acik && m.r?.sahibi ? btn('cnSifre', m.r.sifreli ? 'lock' : 'users', '', m.r.id, 'duz', m.r.sifreli ? 'Şifreyle paylaşılıyor' : 'Başkasıyla paylaş') : ''}</div></article>`; };
 export function bolum(tam) {
@@ -48,7 +48,7 @@ export async function ac(cihaz, montaj, no, mudahale) {
 // ---------- izleme ----------
 let z, sonBak = 0, bakiyor = false; const izlemeyeBasla = () => { clearInterval(z); if (!S.p.canli) return; bak(); z = setInterval(bak, 3500); };
 async function bak() {
-  const c = S.p.canli; if (!c || bakiyor || P.PC.durum !== 'bagli' || document.hidden && !ben()) return; bakiyor = true;
+  const c = S.p.canli; if (!c || bakiyor || P.PC.durum !== 'bagli' || (document.hidden || window.studyoArkada) && !ben()) return; bakiyor = true;
   try {
     if (Date.now() - sonBak > 55000) { sonBak = Date.now(); P.rpc('studyo_canli_iste', { p_id: c.no, p_islem: 'bak' }).catch(() => { }); }
     const e = CN.r, r = await P.canliSatir(c.no, c.plan_no); if (S.p.canli !== c) return; if (!r) { CN.r = { durum: 'kapandi', medya: [] }; return bar(); } const once = e && e.durum === 'mudahale' && e.kim === P.PC.uid; CN.r = r; CN.pc = r.pc;

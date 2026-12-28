@@ -20,7 +20,7 @@ export const ROL = { roportaj: 'Röportaj', detay: 'Detay', reklam: 'Reklam', gr
 export const OZ = { x: 0, y: 0, olcek: 100, don: 0, opak: 100, par: 100, kon: 100, doy: 100, ses: 100, pan: 0 };
 export const yeniProje = (ad = 'Adsız proje') => ({
   v: 1, id: uid('p'), ad, w: 1080, h: 1920, fps: 25, zaman: Date.now(), onay: null,
-  kunye: { isim: '', unvan: '', haber: '', haber2: '', konum: '' },
+  kunye: { isim: '', unvan: '', haber: '', haber2: '', konum: '', sirket: '' },
   izler: [['y1', 'y', 'Yazı'], ['g1', 'g', 'Reklam'], ['v2', 'v', 'Detay'], ['v1', 'v', 'Röportaj'], ['a1', 'a', 'Röportaj sesi'], ['a2', 'a', 'Müzik / efekt']].map(([id, tur, ad]) => ({ id, tur, ad, kilit: false, gizli: false, sessiz: false })),
   klipler: [], isaretler: [], medya: [], giris: null, cikis: null, dizi: 'ana', diziAd: 'Ana sekans', diziler: {}, anaSes: 100,
   kaynaklar: Object.keys(ROL).filter(r => r !== 'diger').map(r => ({ id: 'k_' + r, ad: ROL[r], tur: 'yukle', rol: r })),
@@ -38,7 +38,7 @@ const idb = async (depo, kip, f) => { const d = await db(); return new Promise((
 export const depo = {
   al: async (s, k) => { try { const v = await idb(s, 'readonly', o => o.get(k)); return v ?? bellek[s + k]; } catch { return bellek[s + k]; } },
   koy: async (s, k, v) => { try { await idb(s, 'readwrite', o => o.put(v, k)); delete bellek[s + k]; return true; } catch (e) { bellek[s + k] = v; if (S.kalici) { S.kalici = false; emit('uyari', 'Tarayıcı kalıcı kayda izin vermiyor ya da disk dolu. Sayfayı kapatırsan bu proje kaybolur.'); } return false; } },
-  sil: async (s, k) => { delete bellek[s + k]; try { await idb(s, 'readwrite', o => o.delete(k)); } catch { } },
+  sil: async (s, k) => { if (s === 'analiz' && !/_onz$/.test(k)) await depo.sil(s, k + '_onz'); delete bellek[s + k]; try { await idb(s, 'readwrite', o => o.delete(k)); } catch { } },
   hepsi: async s => { try { return await idb(s, 'readonly', o => o.getAll()) || []; } catch { return Object.keys(bellek).filter(k => k.startsWith(s)).map(k => bellek[k]); } }
 };
 let kayitZ;
