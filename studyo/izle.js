@@ -3,7 +3,7 @@ import * as C from './cekirdek.js';
 import * as M from './motor.js';
 import * as U from './arayuz.js';
 import { ik } from './ikon.js';
-const { S, $, esc, emit } = C, { EY, btn, bildir } = U, SUR = '3';
+const { S, $, esc, emit } = C, { EY, btn, bildir } = U, SUR = '4';
 export const VID = [
   { n: 5, ad: 'Telefonda montaj', ac: 'Videoyu yükle, montajı başlat, düzelt, onayla. Hepsi telefondan.', dik: 1, tel: 1 },
   { n: 1, ad: 'Paneli tanıyalım', ac: 'Bilgisayarda ekranda ne nerede duruyor.' },
