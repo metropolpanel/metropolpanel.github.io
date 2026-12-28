@@ -38,7 +38,7 @@ const idb = async (depo, kip, f) => { const d = await db(); return new Promise((
 export const depo = {
   al: async (s, k) => { try { const v = await idb(s, 'readonly', o => o.get(k)); return v ?? bellek[s + k]; } catch { return bellek[s + k]; } },
   koy: async (s, k, v) => { try { await idb(s, 'readwrite', o => o.put(v, k)); delete bellek[s + k]; return true; } catch (e) { bellek[s + k] = v; if (S.kalici) { S.kalici = false; emit('uyari', 'Tarayıcı kalıcı kayda izin vermiyor ya da disk dolu. Sayfayı kapatırsan bu proje kaybolur.'); } return false; } },
-  sil: async (s, k) => { delete bellek[s + k]; try { await idb(s, 'readwrite', o => o.delete(k)); } catch { } },
+  sil: async (s, k) => { if (s === 'analiz' && !/_onz$/.test(k)) await depo.sil(s, k + '_onz'); delete bellek[s + k]; try { await idb(s, 'readwrite', o => o.delete(k)); } catch { } },
   hepsi: async s => { try { return await idb(s, 'readonly', o => o.getAll()) || []; } catch { return Object.keys(bellek).filter(k => k.startsWith(s)).map(k => bellek[k]); } }
 };
 let kayitZ;
