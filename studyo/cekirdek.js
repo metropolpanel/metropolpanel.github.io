@@ -12,14 +12,16 @@ export const kis = (v, a, b) => Math.min(b, Math.max(a, v));
 export const bekle = ms => new Promise(r => setTimeout(r, ms));
 const dinleyici = {};
 export const on = (o, f) => o.split(' ').forEach(x => (dinleyici[x] = dinleyici[x] || []).push(f));
-export const emit = (o, v) => (dinleyici[o] || []).forEach(f => { try { f(v); } catch (e) { console.error(o, e); } });
+// Sabit parçalar (logo, KJ, konum, zemin, jenerik) her değişiklikten sonra, ekran çizilmeden önce yerine oturtulur
+let sabitF = null; export const sabitAyarla = f => { sabitF = f; };
+export const emit = (o, v) => (o === 'proje' && sabitF && sabitF(), dinleyici[o] || []).forEach(f => { try { f(v); } catch (e) { console.error(o, e); } });
 
 export const ROL = { roportaj: 'Röportaj', detay: 'Detay', reklam: 'Reklam', grafik: 'Grafik / logo', ses: 'Müzik / ses', jenerik: 'Jenerik', diger: 'Diğer' };
 export const OZ = { x: 0, y: 0, olcek: 100, don: 0, opak: 100, par: 100, kon: 100, doy: 100, ses: 100, pan: 0 };
 export const yeniProje = (ad = 'Adsız proje') => ({
   v: 1, id: uid('p'), ad, w: 1080, h: 1920, fps: 25, zaman: Date.now(), onay: null,
-  kunye: { isim: '', unvan: '', haber: '', haber2: '' },
-  izler: [['y1', 'y', 'Yazı'], ['g1', 'g', 'Reklam / KJ'], ['g2', 'g', 'Logo'], ['v2', 'v', 'Detay'], ['v1', 'v', 'Röportaj'], ['a1', 'a', 'Röportaj sesi'], ['a2', 'a', 'Müzik / efekt']].map(([id, tur, ad]) => ({ id, tur, ad, kilit: false, gizli: false, sessiz: false })),
+  kunye: { isim: '', unvan: '', haber: '', haber2: '', konum: '' },
+  izler: [['y1', 'y', 'Yazı'], ['g1', 'g', 'Reklam'], ['v2', 'v', 'Detay'], ['v1', 'v', 'Röportaj'], ['a1', 'a', 'Röportaj sesi'], ['a2', 'a', 'Müzik / efekt']].map(([id, tur, ad]) => ({ id, tur, ad, kilit: false, gizli: false, sessiz: false })),
   klipler: [], isaretler: [], medya: [], giris: null, cikis: null, dizi: 'ana', diziAd: 'Ana sekans', diziler: {}, anaSes: 100,
   kaynaklar: Object.keys(ROL).filter(r => r !== 'diger').map(r => ({ id: 'k_' + r, ad: ROL[r], tur: 'yukle', rol: r })),
   ciktilar: [
