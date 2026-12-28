@@ -127,7 +127,7 @@ video.playsInline = true; video.muted = true;
 
 // ---- Reklamları buluttan çek (kurallara göre sırala) ----
 // Reklam kuralları: sıraya uy; kadın→kuyumcu ilk; aynı kategori art arda yok;
-// CW Enerji↔Katman Enerji ve Ebru Tolun↔Derviş Küçük aynı videoda olmaz.
+// CW Enerji↔Katman Enerji, Ebru Tolun↔Derviş Küçük ve Şehzade Gayrimenkul↔Real Broker aynı videoda olmaz.
 function reklamSec(liste) {
   const ad = a => ((a.firma || a.dosya || '') + ' ' + (a.kategori || '')).toLocaleLowerCase('tr');
   const kuyum = a => /kuyum/.test(ad(a));
@@ -135,7 +135,8 @@ function reklamSec(liste) {
   const katman = a => /katman/.test(ad(a));
   const ebru = a => /ebru.?tolun/.test(ad(a));
   const dervis = a => /(derviş|dervis).*(küçük|kucuk)|(küçük|kucuk).*sigorta/.test(ad(a));
-  const ayniVideo = (a, b) => (cw(a) && katman(b)) || (katman(a) && cw(b)) || (ebru(a) && dervis(b)) || (dervis(a) && ebru(b)) || (cw(a) && cw(b)) || (katman(a) && katman(b));
+  const emlak = a => /[şs]ehzade|real.?broker/.test(ad(a));  // aynı sektör: birlikte girmez
+  const ayniVideo = (a, b) => (emlak(a) && emlak(b)) || (cw(a) && katman(b)) || (katman(a) && cw(b)) || (ebru(a) && dervis(b)) || (dervis(a) && ebru(b)) || (cw(a) && cw(b)) || (katman(a) && katman(b));
   const artArda = (a, b) => (kuyum(a) && kuyum(b)) || (cw(a) && katman(b)) || (katman(a) && cw(b));
   let havuz = liste.slice(), secili = [];
   if (kadin) { const k = havuz.find(kuyum); if (k) { secili.push(k); havuz = havuz.filter(x => x !== k); } }
