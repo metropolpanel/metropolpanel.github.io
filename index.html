@@ -1096,6 +1096,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div id="uzEk">
   <input id="uFirma" placeholder="Firma adı (klasör adı olur)">
   <input id="uKonum" placeholder="Konum (istersen, örn. Ankara · boşsa konmaz)">
+  <label class="uzO" id="uSirE"><input type="checkbox" id="uSir"> <span>"Şirket Haberi" yazısı koy <span class="m" id="uSirN">sağ üstte, logonun hizasında</span></span></label>
   <div class="m adim">İstediğini yaz <span style="text-transform:none;letter-spacing:0;font-weight:400">· boşsa normal kurallara göre yapılır</span></div>
   <textarea id="uNot" placeholder="Örn. fiyat söylediği yer kesilsin, fabrika derken insert koy, uzun röportajı kullan" style="min-height:76px" maxlength="1500"></textarea>
   <details id="uEk" class="uzD"><summary><i class="ti ti-adjustments"></i> Ek istekler <span class="m">boşsa kurallar aynen uygulanır</span></summary>
@@ -1134,6 +1135,7 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div class="pcdUst"><b id="uzPB"></b><button class="pcdX" onclick="uzPKapa()" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
   <div class="m" id="uzPI" style="display:none;margin-bottom:8px"></div>
   <textarea id="uzPN" aria-label="Ne değişsin?" maxlength="2000" style="min-height:120px"></textarea>
+  <div class="g2" id="uzPS" style="display:none;margin:0 0 10px"><button type="button" onclick="uzPSir(1)"><i class="ti ti-plus"></i> Şirket Haberi ekle</button><button type="button" onclick="uzPSir(0)"><i class="ti ti-minus"></i> Şirket Haberi çıkar</button></div>
   <div class="hata" id="uzPH" role="alert"></div>
   <button class="bg" id="uzPG"><i class="ti ti-send"></i> Revizeyi gönder</button>
 </div></div>
@@ -1504,16 +1506,17 @@ const uzFirma = u => { const g = /[\s,\-–]+(yönetim kurulu|yönetim|kurulu|yk
   let t = ' ' + String(u || '').trim(), e; do { e = t; t = t.toLocaleLowerCase('tr-TR').match(g) ? t.slice(0, t.length - t.toLocaleLowerCase('tr-TR').match(g)[0].length) : t; } while (t !== e); return t.replace(/\s*\([^)]*\)/g, '').trim(); };
 let uFirmaElle = false;
 // Ek istekler: kurallardaki "istenirse yapılır" maddeleri; sadece doldurulanlar gönderilir
-const uzEkK = { uIns: 'insert', uInf: 'infografik', uFot: 'foto', uSes: 'ses_dokunma', uKpk: 'kapaksiz' }, uzEkY = { uKj: 'kj', uRek: 'ilk_reklam', uNot: 'ek' };
+const uzEkK = { uIns: 'insert', uInf: 'infografik', uFot: 'foto', uSes: 'ses_dokunma', uKpk: 'kapaksiz', uSir: 'sirket_haberi' }, uzEkY = { uKj: 'kj', uRek: 'ilk_reklam', uNot: 'ek' };
 const uzEkOku = () => { const o = {}; for (const i in uzEkK) if ($(i).checked) o[uzEkK[i]] = true; for (const i in uzEkY) if ($(i).value.trim()) o[uzEkY[i]] = $(i).value.trim(); return o; };
 const uzEkSil = () => { for (const i in uzEkK) $(i).checked = false; for (const i in uzEkY) $(i).value = ''; $('uEk').open = false; };
-const uzEkAd = v => [v.insert && 'Insert', v.infografik && 'İnfografik', v.foto && 'Fotoğraflı', v.ses_dokunma && 'Ses olduğu gibi', v.kapaksiz && 'Kapaksız', v.kj && 'KJ: ' + v.kj, v.ilk_reklam && 'İlk reklam: ' + v.ilk_reklam, v.ek && 'Not: ' + v.ek].filter(Boolean).join(' · ');
+const sirketPc = c => Number(((cihazlar[c] || {}).bilgi || {}).surum) >= 18;   // v50: "Şirket Haberi" rozetini bilen PC
+const uzEkAd = v => [v.sirket_haberi && 'Şirket Haberi', v.insert && 'Insert', v.infografik && 'İnfografik', v.foto && 'Fotoğraflı', v.ses_dokunma && 'Ses olduğu gibi', v.kapaksiz && 'Kapaksız', v.kj && 'KJ: ' + v.kj, v.ilk_reklam && 'İlk reklam: ' + v.ilk_reklam, v.ek && 'Not: ' + v.ek].filter(Boolean).join(' · ');
 $('uEk').addEventListener('toggle', async () => { if (!$('uEk').open || $('uRek').options.length > 1) return; const { data } = await sb.from('reklam_bulut').select('firma,dosya').eq('aktif', true).order('firma'); (data || []).forEach(a => { const t = a.firma || a.dosya; $('uRek').add(new Option(t, t)); }); });
 $('uUnvan').addEventListener('input', () => { if (!uFirmaElle) $('uFirma').value = uzFirma($('uUnvan').value); });
 $('uFirma').addEventListener('input', () => uFirmaElle = !!$('uFirma').value.trim());
 function uzakEkrani(id) {
   clearInterval(uzZ); $('uzListe').innerHTML = ''; uzIs = uzAlt = []; uzOn = {}; ['uFirma', 'uKonum'].forEach(i => $(i).value = ''); uzEkSil(); uFirmaElle = false; uzHata('');
-  const v = uzakVar(cihazlar[id]); $('uzEk').style.display = v ? '' : 'none'; $('uzEski').style.display = v || id === 'yayin' ? 'none' : '';
+  const v = uzakVar(cihazlar[id]); $('uzEk').style.display = v ? '' : 'none'; { const s = sirketPc(id); $('uSir').disabled = !s; $('uSirE').style.opacity = s ? '' : '.55'; $('uSirN').textContent = s ? 'sağ üstte, logonun hizasında' : 'bu PC v50 güncellemesini kurunca açılır'; } $('uzEski').style.display = v || id === 'yayin' ? 'none' : '';
   $('pcdIndir').innerHTML = `<i class="ti ti-send"></i> ${v ? 'Bu PC\'ye gönder' : 'Gönder · montaja başla'}`;
   if (id === 'yayin') return; uzakYukle(); uzZ = setInterval(() => !document.hidden && seciliPc && uzakYukle(), 3000);
 }
@@ -1593,8 +1596,9 @@ window.uzakOnayla = (id, kisim, s, tekrar, b) => { const isi = uzIs.find(x => Nu
   if (!confirm(`Emin misin?\n${kim ? kim + ': ' : ''}${kisim === 'video' ? 'video' + ((uzOn[id] || {}).kapak && !uzOn[id].kapak_surum ? ' ve kapak' : '') : kisim === 'kapak' ? 'kapak' : 'haber metni'} Telegram grubuna ${tekrar ? 'yeniden gönderilecek' : 'gidecek'}.`)) return;
   return uzakYap(b, () => sb.rpc('uzak_onayla', { p_is: id, p_kisim: kisim, p_surum: s })); };
 let uzPIs = null;
-window.uzakRevizeAc = (id, kisim) => { const v = (uzIs.find(x => Number(x.id) === id) || {}).veri || {}; uzPAc({ id, kisim, not: v.otopilot && (uzOn[id] || {})[kisim + '_durum'] === 'gitti' ? CK_NOT : '' }, v.isim); };
-const uzPAc = (p, isim) => { const kisim = p.kisim, v = kisim === 'video'; uzPIs = p; $('uzPB').textContent = `${v ? 'Videoyu' : kisim === 'kapak' ? 'Kapağı' : 'Metni'} revize et · ${isim || ''}`; $('uzPN').value = ''; $('uzPN').placeholder = v ? 'Ne değişsin? (örn. KJ şöyle olsun, ikinci reklam çıksın, fabrika derken insert koy)' : kisim === 'kapak' ? 'Ne değişsin? (örn. başka kare olsun, gülümseyen kare seç, unvan şöyle yazılsın)' : 'Ne değişsin? (örn. unvan şöyle olsun, son cümle kısalsın)'; $('uzPH').textContent = ''; $('uzPI').textContent = p.not || ''; $('uzPI').style.display = p.not ? '' : 'none'; $('uzP').classList.add('acik'); $('uzPN').focus(); };
+window.uzakRevizeAc = (id, kisim) => { const v = (uzIs.find(x => Number(x.id) === id) || {}).veri || {}; uzPAc({ id, kisim, pc: seciliPc, not: v.otopilot && (uzOn[id] || {})[kisim + '_durum'] === 'gitti' ? CK_NOT : '' }, v.isim); };
+const uzPAc = (p, isim) => { const kisim = p.kisim, v = kisim === 'video'; uzPIs = p; $('uzPB').textContent = `${v ? 'Videoyu' : kisim === 'kapak' ? 'Kapağı' : 'Metni'} revize et · ${isim || ''}`; $('uzPN').value = ''; $('uzPN').placeholder = v ? 'Ne değişsin? (örn. KJ şöyle olsun, ikinci reklam çıksın, fabrika derken insert koy)' : kisim === 'kapak' ? 'Ne değişsin? (örn. başka kare olsun, gülümseyen kare seç, unvan şöyle yazılsın)' : 'Ne değişsin? (örn. unvan şöyle olsun, son cümle kısalsın)'; $('uzPH').textContent = ''; $('uzPI').textContent = p.not || ''; $('uzPI').style.display = p.not ? '' : 'none'; $('uzPS').style.display = v && sirketPc(p.pc) ? '' : 'none'; $('uzP').classList.add('acik'); $('uzPN').focus(); };
+window.uzPSir = e => { const t = $('uzPN'), n = `Şirket Haberi yazısını ${e ? 'ekle' : 'kaldır'}`, s = t.value.split('\n').filter(x => x.trim() && !/^Şirket Haberi yazısını (ekle|kaldır)$/.test(x.trim())); t.value = [...s, n].join('\n'); t.focus(); };
 window.uzPKapa = () => { uzPIs = null; $('uzP').classList.remove('acik'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && uzPIs) uzPKapa(); });
 $('uzPG').onclick = async () => { const t = $('uzPN').value.trim(), p = uzPIs; if (!p) return; if (!t) { $('uzPN').focus(); return $('uzPH').textContent = 'Önce ne değişeceğini yaz.'; }
@@ -2016,7 +2020,7 @@ async function ckTopluDevret() {
 }
 window.ckDevret = async () => { if (ckF.pc === '*') return ckTopluDevret(); const m = ckSecili(); if (!m && !ckAdTam(ckF.ad)) return; if (await ckYap(0, () => sb.rpc('otopilot_devret', { p_cihaz: ckF.pc, p_montaj: m ? m.id : null, p_isim: m ? null : ckF.ad.trim(), p_ek: ckF.ek.trim() || null }))) { ckF = { pc: ckF.pc, id: '', ad: '', ek: '' }; ckYeni = false; ckCiz(); ckGit(); } };
 window.ckOnayla = (n, k) => ckYap(n, () => sb.rpc('uzak_onayla', { p_is: n, p_kisim: k, p_surum: ckBul(n)[k].surum }));
-window.ckRevize = (n, k) => { const o = ckBul(n), yok = o[k].durum === 'yok'; uzPAc({ id: n, kisim: k, oto: true, not: o[k].durum === 'gitti' ? CK_NOT : '' }, o.isim);
+window.ckRevize = (n, k) => { const o = ckBul(n), yok = o[k].durum === 'yok'; uzPAc({ id: n, kisim: k, oto: true, pc: o.cihaz, not: o[k].durum === 'gitti' ? CK_NOT : '' }, o.isim);
   if (yok) { $('uzPB').textContent = `${k === 'metin' ? 'Metni yazdır' : CK_K[k][1] + ' yaptır'} · ${o.isim || ''}`; $('uzPN').value = k === 'metin' ? 'Haber metnini yaz' : k === 'kapak' ? 'Kapağı hazırla' : ''; }
   if ((o[k].revize || {}).durum === 'hata') { let x = null; try { x = JSON.parse(localStorage.getItem('ckNot')); } catch {} if (x && x[0] === n && x[1] === k) $('uzPN').value = x[2]; } };
 window.ckDene = n => { const e = $('ckN' + n), t = e ? e.value.trim() : ''; return ckYap(n, () => sb.rpc('otopilot_dene', { p_is: n, p_ek: t || null })); };
