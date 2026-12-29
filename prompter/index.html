@@ -78,7 +78,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 .bolum .sat button{flex:1}
 .bolum button{min-height:52px;padding:8px 12px;flex:none}
 .bolum .bilgi{font-size:13px;color:#a9b5ae;line-height:1.45}
-#yDur{border-radius:16px;padding:18px 14px;text-align:center;font-size:24px;font-weight:800;background:#121a16;border:1px solid var(--ciz);color:#a9b5ae}
+#yDur{border-radius:16px;padding:18px 14px;text-align:center;font-size:24px;font-weight:800;line-height:1.25;white-space:pre-line;font-variant-numeric:tabular-nums;background:#121a16;border:1px solid var(--ciz);color:#a9b5ae}
 #y10{flex:2!important;background:#fff;border-color:#fff;color:#0b0f0d;font-weight:700}
 [data-y=canli],[data-r=canli]{background:#d81f26!important;border-color:#d81f26!important;color:#fff!important}
 [data-y=reklam],[data-r=reklam]{background:#178a3a!important;border-color:#178a3a!important;color:#fff!important}
@@ -100,12 +100,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 /* Yayın durumu: okurken renkli çerçeve ve zemin, okumuyorken tam ekran renk */
 #cerceve{position:fixed;inset:0;z-index:2;border:8px solid transparent;pointer-events:none;display:none}
 #cerceve[data-r]{display:block;background:none!important}
-#cerceve b{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:10px;font-size:18px;white-space:nowrap}
+#cerceve b{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:10px;font-size:18px;line-height:1.2;text-align:center;white-space:pre;font-variant-numeric:tabular-nums}
 @media (max-width:480px){#cerceve b{font-size:14px;padding:6px 11px;top:calc(env(safe-area-inset-top) + 14px)}}
 #oku[data-z=canli]{--z:#2b0406}#oku[data-z=reklam]{--z:#03240d}#oku[data-z=bitti]{--z:#262003}
 #tam{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;gap:2vh;user-select:none;-webkit-user-select:none}
 #tam.acik{display:flex}
-#tamY{font-size:min(17vw,34vh);line-height:1.05;padding:0 12px}
+#tamY,#tamK{font-size:min(17vw,34vh);line-height:1.05;padding:0 12px;font-variant-numeric:tabular-nums}
+#tam[data-r=bitti] #tamY,#tam[data-r=bitti] #tamK{font-size:min(17vw,25vh)}
 #tam.sayac{background:rgba(0,0,0,.86);color:#fff}
 #tam.sayac #tamY{font-size:min(52vw,58vh);font-variant-numeric:tabular-nums}
 #tam.sayac.az #tamY{color:#ff4a50}
@@ -114,6 +115,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
 #sayIptal{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 84px);height:50px;padding:0 24px}
 #sNot{position:fixed;z-index:7;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 66px);display:none;background:#fff;color:#0b0f0d;border-radius:16px;padding:14px 18px;text-align:center;font-weight:800;font-size:clamp(28px,6vw,60px);line-height:1.15;overflow-wrap:anywhere;box-shadow:0 10px 40px #000}
 #sNot.acik{display:block}
+/* Kronometreyi sıfırla: her ekranda sağ altta */
+#krSil{position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);height:50px;padding:0 16px;font-size:14px;line-height:1.15;background:#1c2622;border-color:#4d5f57;color:#fff}
+#krSil.emin{background:#fff;border-color:#fff;color:#b3131a}
+body.kr #yaz,body.kr #sayfaK{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+@media (max-width:760px){body.oku #krSil{right:calc(env(safe-area-inset-right) + 8px);width:78px;padding:0 2px;font-size:11px;bottom:calc(env(safe-area-inset-bottom) + 74px)}}
+@media (max-width:760px) and (pointer:coarse){body.oku #krSil{bottom:calc(env(safe-area-inset-bottom) + 138px)}}
+@media (min-width:761px) and (pointer:coarse){body.oku #krSil{bottom:calc(env(safe-area-inset-bottom) + 78px)}}
 .tersY{transform:scaleX(-1)!important}
 #cerceve b.tersY{transform:translateX(-50%) scaleX(-1)!important}
 </style>
@@ -132,13 +140,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <button id="basla">Başlat</button>
   </div>
   <div class="bolum" id="bYayin" role="tabpanel" hidden>
-    <div id="yDur" role="status"></div>
+    <div id="yDur"></div>
     <div class="sat"><button id="y10" data-s="10">10'dan geri say</button><button data-s="5">5'ten</button><button data-s="30">30'dan</button></div>
     <button data-y="canli">Yayındayız</button>
     <button data-y="reklam">Reklam</button>
     <button data-y="bitti">Yayın bitti</button>
     <button data-y="">Rengi kapat</button>
-    <div class="bilgi">Bağlı bütün telefon ve tabletlerde aynı anda çıkar. Sayaç bitince ekran kendiliğinden kırmızı olur.</div>
+    <div class="bilgi">Bağlı bütün telefon ve tabletlerde aynı anda çıkar. Sayaç bitince ekran kendiliğinden kırmızı olur. Kronometre yayında işler, reklamda ve yayın bitince durur.</div>
   </div>
   <div class="bolum" id="bNot" role="tabpanel" hidden>
     <div class="bilgi">Not bu cihazda çıkmaz, bağlı öteki ekranda 20 saniye görünür.</div>
@@ -181,7 +189,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
   <div id="sayfaU"><div class="bolumler" role="tablist"><button data-b="Yayin" role="tab">Yayın</button><button data-b="Not" role="tab">Sunucuya not</button></div><button id="sayfaX" aria-label="Kapat">✕</button></div>
   <div id="sayfaIc"></div>
 </div></div>
-<div id="tam" role="status"><div id="tamU"></div><div id="tamY"></div><div id="tamA"></div><button id="sayIptal">Sayacı durdur</button></div>
+<div id="tam" role="status"><div id="tamU"></div><div id="tamY"></div><div id="tamK" aria-hidden="true"></div><div id="tamA"></div><button id="sayIptal">Sayacı durdur</button></div>
+<button id="krSil" hidden>Kronometreyi sıfırla</button>
 <div id="sNot" role="alert"></div>
 <script>
 const $ = i => document.getElementById(i), K = 'metropol_prompter';
@@ -209,20 +218,34 @@ $('menu').onclick = sayfaAc; $('sayfaX').onclick = sayfaKapat; $('sayfa').onclic
 
 // ---- Yayın durumu: say (geri sayım) → canli (kırmızı) · reklam (yeşil) · bitti (sarı) ----
 const YAZI = { canli: 'YAYINDA', reklam: 'REKLAM', bitti: 'YAYIN BİTTİ' };
-var yy = { d: '', z: 0, bitis: 0 }, yBen = false, yGizli = false, yT = null; // yBen: son komutu bu cihaz verdi
-function yayinYap(d, sn) { yy = { d, z: sonra(yy.z), bitis: Date.now() + (sn || 0) * 1000 }; yBen = true; yGizli = false; yCiz(); yay(); }
-function yayinAl(m) { if (!m || !(m.yz > yy.z) || !['', 'say', 'canli', 'reklam', 'bitti'].includes(m.yd)) return; yy = { d: m.yd, z: m.yz, bitis: Date.now() + sayi(m.yk, -1, 60000, -1) }; yBen = yGizli = false; yCiz(); }
+var yy = { d: '', z: 0, bitis: 0, kr: 0, kt: 0, s: false }, yBen = false, yGizli = false, yT = null; // yBen: son komutu bu cihaz verdi
+// Kronometre: kr = birikmiş süre, kt = işlemeye başladığı an. Yalnız YAYINDA iken işler; s = son komut sıfırlamaydı
+const krSure = () => { const n = Date.now(); return yy.kr + Math.max(0, yy.d === 'canli' ? n - yy.kt : yy.d === 'say' ? n - yy.bitis : 0); };
+const krYaz = ms => { const t = Math.floor(ms / 1000), i = n => String(n).padStart(2, '0'), sa = Math.floor(t / 3600); return (sa ? sa + ':' : '') + i(Math.floor(t / 60) % 60) + ':' + i(t % 60); };
+const yayinda = () => yy.d === 'canli' || (yy.d === 'say' && Date.now() >= yy.bitis);
+function krSifirla() { yy = { d: yayinda() ? 'canli' : yy.d, z: sonra(yy.z), bitis: yy.bitis, kr: 0, kt: Date.now(), s: true }; yCiz(); yay(); }
+let krT = null; const krSor = e => { clearTimeout(krT); $('krSil').classList.toggle('emin', e); $('krSil').textContent = e ? 'Emin misin? Dokun' : 'Kronometreyi sıfırla'; if (e) krT = setTimeout(() => krSor(false), 3000); };
+$('krSil').onclick = () => { const e = $('krSil').classList.contains('emin'); $('krSil').blur(); krSor(!e); if (e) krSifirla(); }; // yanlış dokunuşa karşı iki dokunuş
+// Sayfa yenilenirse süre kaybolmasın (son 15 dakika içinde açıksa)
+const krSakla = () => { try { yy.d || yy.kr ? localStorage.setItem(K + '_yayin', JSON.stringify({ yy, yBen, an: Date.now() })) : localStorage.removeItem(K + '_yayin'); } catch (e) {} };
+try { const o = JSON.parse(localStorage.getItem(K + '_yayin') || 'null'); if (o && o.yy && Date.now() - o.an < 9e5) { Object.assign(yy, o.yy); yBen = !!o.yBen; } } catch (e) {}
+setInterval(krSakla, 5000); addEventListener('pagehide', krSakla);
+function yayinYap(d, sn) { yy = { d, z: sonra(yy.z), bitis: Date.now() + (sn || 0) * 1000, kr: krSure(), kt: Date.now(), s: false }; yBen = true; yGizli = false; yCiz(); yay(); }
+function yayinAl(m) { if (!m || !(m.yz > yy.z) || !['', 'say', 'canli', 'reklam', 'bitti'].includes(m.yd)) return; const once = yayinda() ? 'canli' : yy.d, kr = sayi(m.ye, 0, 864e5, krSure());
+  yy = { d: m.yd, z: m.yz, bitis: Date.now() + sayi(m.yk, 0, 60000, 0), kr, kt: Date.now(), s: !!m.ys }; if (!(yy.s && once === (yayinda() ? 'canli' : yy.d))) yBen = yGizli = false; yCiz(); }
 function yCiz() {
   if (!yy) return; clearTimeout(yT); const kalan = yy.bitis - Date.now(), say = yy.d === 'say' && kalan > 0, d = say ? '' : yy.d === 'say' ? 'canli' : yy.d, n = Math.ceil(kalan / 1000);
   if (say) yT = setTimeout(yCiz, kalan - (n - 1) * 1000 + 4);
+  const ks = krSure(), kv = !say && (d === 'canli' || ks > 0), kron = kv ? krYaz(ks) : ''; if (d === 'canli') yT = setTimeout(yCiz, 1004 - ks % 1000);
+  $('krSil').hidden = !kv; document.body.classList.toggle('kr', kv); document.body.classList.toggle('oku', acik);
   const renk = (e, ad) => d ? e.setAttribute(ad, d) : e.removeAttribute(ad);
-  renk($('yDur'), 'data-r'); $('yDur').textContent = say ? 'Yayına ' + n : YAZI[d] || 'Yayın kapalı';
+  renk($('yDur'), 'data-r'); $('yDur').textContent = say ? 'Yayına ' + n : (YAZI[d] || 'Yayın kapalı') + (kron && '\n' + kron);
   document.querySelectorAll('[data-y]').forEach(b => b.classList.toggle('on', !!d && b.dataset.y === d));
   const tam = say || (!!d && !acik && !yBen && !yGizli), c = $('cerceve'), b = c.firstElementChild;
-  renk(c, 'data-r'); renk(b, 'data-r'); renk($('oku'), 'data-z'); b.textContent = YAZI[d] || ''; b.hidden = !acik;
+  renk(c, 'data-r'); renk(b, 'data-r'); renk($('oku'), 'data-z'); b.textContent = (YAZI[d] || '') + (kron && '\n' + kron); b.hidden = !acik;
   const t = $('tam'); t.className = tam ? 'acik' + (say ? ' sayac' + (n <= 3 ? ' az' : '') : '') : ''; if (tam && d) t.setAttribute('data-r', d); else t.removeAttribute('data-r');
-  $('tamU').textContent = say ? 'YAYINA' : ''; $('tamY').textContent = say ? n : YAZI[d] || ''; $('tamA').textContent = say ? '' : 'Kapatmak için dokun'; $('sayIptal').hidden = !say;
-  for (const e of [b, $('tamU'), $('tamY'), $('sNot')]) e.classList.toggle('tersY', a.ayna); // camda düz okunsun
+  $('tamU').textContent = say ? 'YAYINA' : ''; $('tamY').textContent = say ? n : YAZI[d] || ''; $('tamK').textContent = kron; $('tamA').textContent = say ? '' : 'Kapatmak için dokun'; $('sayIptal').hidden = !say;
+  for (const e of [b, $('tamU'), $('tamY'), $('tamK'), $('sNot')]) e.classList.toggle('tersY', a.ayna); // camda düz okunsun
 }
 document.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { sayfaKapat(); yayinYap('say', +b.dataset.s); }; });
 document.querySelectorAll('button[data-y]').forEach(b => { b.onclick = () => yayinYap(b.dataset.y); });
@@ -322,7 +345,7 @@ document.addEventListener('visibilitychange', () => {
 // ---- Cihaz bağlama: aynı koddaki cihazlar metni, hızı, yazı boyunu, yeri ve başlat/durdur'u paylaşır. "Ters" dahil her komut bütün cihazlarda birden çalışır. ----
 // v = son hareketin zamanı (eski haber yenisini ezmez), a.z = metnin son yazıldığı zaman.
 function yay(metinle) { if (!kanal) return; v = Math.max(Date.now(), v + 1); surucu = true; bayat = false; if (metinle) metinGit = true; if (!gonT) gonT = setTimeout(gonder, Math.max(0, 90 - (Date.now() - gonZ))); }
-function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)), yd: yy.d, yz: yy.z, yk: yy.bitis - Date.now() }; }
+function durum(metinle) { return { kim: KIM, v, z: a.z, metin: metinle ? a.metin : undefined, hiz: a.hiz, oran: a.punto / innerWidth, pz: a.pz, ayna: a.ayna, az: a.az, acik, ak: akiyor, tut: !!((tut && tut.oynadi) || zum), say: !!sayT, yer: Math.min(1, Math.max(0, (pos + fark) / boy)), yd: yy.d, yz: yy.z, yk: yy.bitis - Date.now(), ye: krSure(), ys: yy.s }; }
 function gonder(olay) { clearTimeout(gonT); gonT = null; gonZ = Date.now(); if (!kanal || !bagli) return; const m = metinGit || olay === 'tam' || olay === 'iste'; metinGit = false; kanal.send({ type: 'broadcast', event: olay === 'iste' ? 'iste' : 'durum', payload: durum(m) }); }
 const iste = () => gonder('iste');
 setInterval(() => { if (surucu && acik && akiyor && !document.hidden) gonder(); }, 2000); // akarken arada bir hizala
