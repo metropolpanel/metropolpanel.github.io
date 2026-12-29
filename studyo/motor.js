@@ -3,7 +3,7 @@ import * as MB from './mediabunny.js';
 import * as SV from './seviye.js';
 import { S, on, emit, med, klip, iz, son, deger, kaynakT, sure, depo, uid, kis, OZ, ROL, diziAl, tumKlipler, gorunenP, kareDon, fpsSec } from './cekirdek.js';
 import * as G from './gpu.js';
-import { titrAl } from './titreme.js';
+import { titrAl, titrYukle } from './titreme.js';
 Object.assign(OZ, Object.fromEntries(Object.entries(G.RENK).map(([k, v]) => [k, v[4]])));
 export { MB };
 const girdi = b => new MB.Input({ source: new MB.BlobSource(b), formats: MB.ALL_FORMATS });
@@ -40,6 +40,7 @@ const resim = r => new Promise((ok, no) => { const i = new Image(); i.onload = (
 export async function medyaHazirla() { // proje açılınca dosyaları depodan bağlar
   await Promise.all(S.p.medya.map(async m => { if (S.M[m.id]?.blob) return; let b = await depo.al('dosya', m.id); if (b?.h) { const h = b.h; try { if (await h.queryPermission({ mode: 'read' }) !== 'granted') { S.M[m.id] = { yok: true, izin: h }; return; } b = await h.getFile(); } catch { S.M[m.id] = { yok: true, tasindi: 1 }; return; } } if (!b) { S.M[m.id] = { yok: true }; return; } const r = S.M[m.id] = { blob: b, url: URL.createObjectURL(b) };
     if (m.tur === 'resim') await resim(r).catch(() => r.yok = true); const a = await depo.al('analiz', m.id); if (a) await analizBagla(r, a); else coz(m); onzSira(m); }));
+  for (const c of tumKlipler(S.p)) if (c.titre) await titrYukle(c.mid);
   emit('medya'); kirlet();
 }
 async function analizBagla(r, a) { r.tepe = a.tepe; r.rms = a.rms; if (a.serit) { r.serit = await createImageBitmap(a.serit); r.adim = a.adim; r.kg = a.kg; r.n = a.n; } r.hazir = 1; }
@@ -188,7 +189,7 @@ export const KODEK = { avc: 'H.264', hevc: 'H.265 (HEVC)', av1: 'AV1', vp9: 'VP9
 export const kodekVar = async o => { try { return o.bicim === 'wav' || typeof VideoEncoder !== 'undefined' && await MB.canEncodeVideo(o.kodek, { width: o.w, height: o.h, bitrate: o.kbps * 1000, ...(o.hiz ? { hardwareAcceleration: o.hiz } : {}) }); } catch { return false; } };
 const cift = n => Math.max(2, Math.round(n / 2) * 2);
 // Dosya hâlâ okunuyor mu? Okunmuyorsa saklanan kopyasına geçilir
-async function dosyaTaze(p) { for (const id of new Set(tumKlipler(p).filter(c => c.tip === 'medya' && !c.kapali).map(c => c.mid))) { const m = p.medya.find(q => q.id === id), r = S.M[id]; if (!m || m.tur === 'resim') continue; const oku = async b => { try { await b.slice(0, 64).arrayBuffer(); await b.slice(Math.max(0, b.size - 64)).arrayBuffer(); return true; } catch { return false; } }; if (r?.blob && await oku(r.blob)) continue; const b = await depo.al('dosya', id); if (b instanceof Blob && await oku(b)) { if (r?.url) URL.revokeObjectURL(r.url); S.M[id] = { ...(r || {}), yok: undefined, blob: b, url: URL.createObjectURL(b) }; } else if (r?.blob) throw kesin(`${m.ad} dosyası bu cihazda artık açılmıyor. Yükle bölümünden yeniden ekle.`); } }
+async function dosyaTaze(p) { for (const c of tumKlipler(p)) if (c.titre) await titrYukle(c.mid); for (const id of new Set(tumKlipler(p).filter(c => c.tip === 'medya' && !c.kapali).map(c => c.mid))) { const m = p.medya.find(q => q.id === id), r = S.M[id]; if (!m || m.tur === 'resim') continue; const oku = async b => { try { await b.slice(0, 64).arrayBuffer(); await b.slice(Math.max(0, b.size - 64)).arrayBuffer(); return true; } catch { return false; } }; if (r?.blob && await oku(r.blob)) continue; const b = await depo.al('dosya', id); if (b instanceof Blob && await oku(b)) { if (r?.url) URL.revokeObjectURL(r.url); S.M[id] = { ...(r || {}), yok: undefined, blob: b, url: URL.createObjectURL(b) }; } else if (r?.blob) throw kesin(`${m.ad} dosyası bu cihazda artık açılmıyor. Yükle bölümünden yeniden ekle.`); } }
 const kesin = m => Object.assign(new Error(m), { kesin: 1 });
 // Telefon ilk yöntemle çıkaramazsa iş hataya düşmez: önce az bellekle, sonra işlemciyle, en son 720p denenir.
 // iPhone, panel arkaya geçince görüntü işlemeyi keser. Bu bir hata sayılmaz: dönünce aynı yöntemle, biten parçaların ardından sürer

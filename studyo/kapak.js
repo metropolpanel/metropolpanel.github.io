@@ -2,6 +2,7 @@
 import * as C from './cekirdek.js';
 import * as A from './ajanlar.js';
 import * as U from './arayuz.js';
+import * as M from './motor.js';
 const { S, $, emit } = C, { bildir, alan } = U, W = 1080, H = 1920, FY = 393, FH = 1292;
 // Şablondaki siyah geçişin koyuluk eğrisi (yükseklik oranı, koyuluk)
 const KOYU = [[0, 0], [.3, 0], [.42, .05], [.52, .17], [.58, .26], [.65, .41], [.71, .55], [.78, .69], [.84, .79], [.88, .86], [.91, .91], [.94, .97], [.97, 1], [1, 1]];
@@ -16,12 +17,14 @@ export function kapakCiz(x, zemin, kare, k, yer) {
   x.fillStyle = '#fff'; x.fillRect(21.4, 458, 2, 1158); x.fillRect(22.4, 1613.7, W, 2); x.fillStyle = '#cf1010'; x.fillRect(49.4, 1508.9, 55.4, 3);
   x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; yaz(x, buyuk(k.isim), 1486, 53.3); yaz(x, buyuk(k.unvan), 1571, 45);
 }
-export async function kapakPencere(kare, ad) {
+// sec.an: ağzı kapalı, gözü açık bulunan anlar (en iyisi başta). “Başka kare” sıradakine geçer, “Çizgideki kare” elle seçilen yeri alır
+export async function kapakPencere(kare, ad, sec = { an: [] }) {
   let zemin; try { zemin = await yukle(); } catch { return bildir('Kapak şablonu yüklenemedi. İnternetini kontrol edip yeniden dene.', 'kotu'); }
   const k = { isim: S.p.kunye.isim || '', unvan: S.p.kunye.unvan || '' }, dik = kare.height > kare.width, yer = { z: 1, x: .5, y: dik ? .48 : .5 }, d = C.buraya($('pencere')); if (d.open) { d.close(''); await C.bekle(60); }
-  d.innerHTML = `<form method="dialog" class="kpk"><h2>Kapak</h2><canvas width="${W}" height="${H}" aria-label="Kapak önizlemesi, sürükleyince fotoğraf kayar"></canvas><p class="bos">Fotoğrafı parmağınla kaydır.</p><label>Yakınlık<input type="range" name="z" min="1" max="2.5" step="0.01" value="1"></label>${alan('isim', 'İsim soyisim', k.isim)}${alan('unvan', 'Unvan', k.unvan)}<div class="ds"><button type="button" data-k="x">Vazgeç</button><button type="button" data-k="ok" class="ana">Kaydet / paylaş</button></div></form>`;
+  d.innerHTML = `<form method="dialog" class="kpk"><h2>Kapak</h2><canvas width="${W}" height="${H}" aria-label="Kapak önizlemesi, sürükleyince fotoğraf kayar"></canvas><p class="bos">Fotoğrafı parmağınla kaydır.</p><div class="mSat">${sec.an.length > 1 ? '<button type="button" data-k="baska">Başka kare</button>' : ''}${sec.an.length ? '<button type="button" data-k="cizgi">Çizgideki kare</button>' : ''}</div><label>Yakınlık<input type="range" name="z" min="1" max="2.5" step="0.01" value="1"></label>${alan('isim', 'İsim soyisim', k.isim)}${alan('unvan', 'Unvan', k.unvan)}<div class="ds"><button type="button" data-k="x">Vazgeç</button><button type="button" data-k="ok" class="ana">Kaydet / paylaş</button></div></form>`;
   const cv = d.querySelector('canvas'), x = cv.getContext('2d'), f = d.querySelector('form'), ciz = () => kapakCiz(x, zemin, kare, k, yer); ciz();
   f.oninput = () => { yer.z = +f.z.value; k.isim = f.isim.value; k.unvan = f.unvan.value; ciz(); }; f.onsubmit = e => e.preventDefault();
+  let sr = 0; const al = async (b, t) => { b.disabled = true; try { const y = await M.hamKare(t); if (y) { kare = y; ciz(); } } catch (q) { console.warn(q); } b.disabled = false; }, bs = f.querySelector('[data-k=baska]'), cz = f.querySelector('[data-k=cizgi]'); if (bs) bs.onclick = () => al(bs, sec.an[sr = (sr + 1) % sec.an.length]); if (cz) cz.onclick = () => al(cz, sec.t);
   let tut = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); tut = [e.clientX, e.clientY, yer.x, yer.y]; };
   cv.onpointermove = e => { if (!tut) return; const o = Math.max(W / kare.width, FH / kare.height) * yer.z, b = W / cv.clientWidth, bx = kare.width * o - W, by = kare.height * o - FH; if (bx > 1) yer.x = C.kis(tut[2] - (e.clientX - tut[0]) * b / bx, 0, 1); if (by > 1) yer.y = C.kis(tut[3] - (e.clientY - tut[1]) * b / by, 0, 1); ciz(); };
   cv.onpointerup = cv.onpointercancel = () => { tut = null; };

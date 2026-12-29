@@ -11,3 +11,5 @@
 ## Stüdyo kuralları
 
 1. Telefonda çıktı alınırken panel arkaya atılır ya da kapanırsa video **baştan başlamaz**, biten parçaların ardından sürer; bitince bildirim gelir. (Tunahan, 29.12.2026)
+2. Kapak karesi: konuşanın (birden çok kişiyse hepsinin) **ağzı kapalı**, gözleri açık, yüzü en düz ve net olduğu an seçilir; mikrofon varsa kadrajda mikrofonla birlikte ağzı kapalıyken. (Tunahan, 29.12.2026)
+3. Otomatik ve Hibrit montaj, PC'lerdeki `CLAUDE.md` röportaj kurallarına uyar; o dosya değişince `studyo/ajanlar.js` ve `studyo/parca.js` de uyarlanır. Sözün anlamına bakan kesimler (muhabir sorusu, selamlaşma, teşekkür, "bugün" gibi ifadeler) stüdyoda kendiliğinden yapılmaz, bunlar için ofis bilgisayarı kullanılır. (Tunahan, 29.12.2026)
