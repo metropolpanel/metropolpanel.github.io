@@ -491,6 +491,13 @@ body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:
 .onzT{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:960;padding:12px 18px;border-radius:14px;background:#1b211d;border:1px solid rgba(255,255,255,.12);color:#eef2ef;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);transition:all .3s}
 .onzT.g{opacity:1;transform:translate(-50%,0)}
 .navLogo{display:none}@media (min-width:760px){.nav:before{display:none!important}.navLogo{display:block;height:46px;width:auto;max-width:170px;object-fit:contain;object-position:left;margin:0 6px 18px}}
+.cmK{position:relative;border:1.5px solid #ff3b30!important;background:linear-gradient(180deg,#3a0d0b,#1c0807)!important;animation:cmYan 1.6s ease-in-out infinite}
+.cmK .m{color:#f3cfcb!important}.cmU{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;color:#ff6b60;font-size:13px;font-weight:800;letter-spacing:.06em;animation:cmSon 1.6s ease-in-out infinite}.cmU i{font-size:20px}
+.cmB{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}.cmB i{color:#ff6b60}
+.cmI{display:block;text-align:center;text-decoration:none;padding:15px;border-radius:14px;background:#d92d20;color:#fff;font-size:16px;font-weight:700}.cmI:active{transform:scale(.97)}
+@keyframes cmYan{0%,100%{box-shadow:0 0 6px rgba(255,59,48,.3)}50%{box-shadow:0 0 30px 5px rgba(255,59,48,.75)}}@keyframes cmSon{0%,100%{opacity:1}50%{opacity:.45}}
+body.acik .cmK{background:linear-gradient(180deg,#fff0ee,#ffdeda)!important}body.acik .cmK .m{color:#5c1a14!important}body.acik .cmB{color:#3a0d0b}body.acik .cmU,body.acik .cmB i{color:#c4221a}
+@media (prefers-reduced-motion:reduce){.cmK,.cmU{animation:none}.cmK{box-shadow:0 0 18px rgba(255,59,48,.55)}}
 .cmPer{display:none}body.personel .cmPer{display:block}.sahipK{display:none}body.sahip .sahipK{display:block}body.olarakgor .sahipK{display:none}.duyK{display:none}body.duyurucu .duyK{display:block}body.olarakgor .duyK{display:none}
 .mkS{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.mkS:last-child{border-bottom:none}.mkB{display:flex;align-items:center;gap:8px;margin-bottom:3px}.mkB b{font-size:14.5px}
 .mkK{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(229,72,77,.15);color:#f09595}
@@ -864,10 +871,11 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
     <div class="vlcForm" id="vlcForm" style="display:none"><input id="vlcUrl" placeholder="Yayın adresi (rtmp://… veya …m3u8)"><div class="g2"><button class="bg" id="vlcKaydet">Kaydet</button></div></div>
   </div>
   <div id="pcListe2"></div>
-  <div class="cd">
-    <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-shield-check" style="color:#22a447"></i> CoinMiner Yok Edici</div>
-    <div class="m" style="margin-bottom:10px">USB disklerden bulaşan virüsü bilgisayardan ve takılı disklerden temizler. Bilgisayarda aç: indir, çift tıkla, Evet de. Bilgisayar yeniden başlayabilir, önce açık işini kaydet.</div>
-    <a class="b" href="araclar/COINMINER_YOK_EDICI.bat" download style="display:block;text-align:center;text-decoration:none"><i class="ti ti-download"></i> İndir</a>
+  <div class="cd cmK">
+    <div class="cmU"><i class="ti ti-alert-triangle"></i> DİKKAT · VİRÜS UYARISI</div>
+    <div class="cmB"><i class="ti ti-shield-check"></i> CoinMiner Yok Edici</div>
+    <div class="m" style="margin-bottom:12px">USB disklerden bulaşan virüsü bilgisayardan ve takılı disklerden temizler. Bilgisayarda aç: indir, çift tıkla, Evet de. Bilgisayar yeniden başlayabilir, önce açık işini kaydet.</div>
+    <a class="cmI" href="araclar/COINMINER_YOK_EDICI.bat" download><i class="ti ti-download"></i> İndir ve temizle</a>
   </div>
 </div>
 <div class="pg" id="p-reklam"><div class="rkA">
@@ -922,10 +930,11 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
     <div class="m" style="margin-bottom:10px">Metni yaz ya da yapıştır, ekranda aksın; sunucu okusun.</div>
     <a class="lGonder" href="prompter/" style="display:block;text-align:center;text-decoration:none"><i class="ti ti-text-size"></i> Prompter'ı aç</a>
   </div>
-  <div class="cd cmPer">
-    <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-shield-check" style="color:#22a447"></i> CoinMiner Yok Edici</div>
-    <div class="m" style="margin-bottom:10px">USB disklerden bulaşan virüsü bilgisayardan ve takılı disklerden temizler. Bilgisayarda aç: indir, çift tıkla, Evet de. Bilgisayar yeniden başlayabilir, önce açık işini kaydet.</div>
-    <a class="b" href="araclar/COINMINER_YOK_EDICI.bat" download style="display:block;text-align:center;text-decoration:none"><i class="ti ti-download"></i> İndir</a>
+  <div class="cd cmK cmPer">
+    <div class="cmU"><i class="ti ti-alert-triangle"></i> DİKKAT · VİRÜS UYARISI</div>
+    <div class="cmB"><i class="ti ti-shield-check"></i> CoinMiner Yok Edici</div>
+    <div class="m" style="margin-bottom:12px">USB disklerden bulaşan virüsü bilgisayardan ve takılı disklerden temizler. Bilgisayarda aç: indir, çift tıkla, Evet de. Bilgisayar yeniden başlayabilir, önce açık işini kaydet.</div>
+    <a class="cmI" href="araclar/COINMINER_YOK_EDICI.bat" download><i class="ti ti-download"></i> İndir ve temizle</a>
   </div>
   <div class="cd sahipK">
     <div style="font-weight:600;margin-bottom:8px"><i class="ti ti-lock" style="color:#22a447"></i> Reklam deposu <span class="m" style="font-weight:400">· sadece sen</span></div>
