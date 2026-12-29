@@ -38,14 +38,14 @@ async function dok(p, m, not, al, canli) { const eksik = { d: [], r: [] };
 }
 export async function planKur({ p, h, dir, ad }, dosyalar, kok) {
   const not = [], R = bul(dosyalar, p.roportaj); if (!R) throw new Error(`Röportaj videosu (${taban(p.roportaj)}) bu klasörde yok. Onu da içeren üst klasörü seç.`);
-  const isim = String(p.cikti || p.kj?.isim || 'Claude montajı').split(/[\\/]/).pop().replace(/\.mp4$/i, ''), y = C.yeniProje(isim), hb = [].concat(p.kj?.haber || []); y.kunye = { isim: p.kj?.isim || '', unvan: p.kj?.unvan || '', haber: hb[0] || '', haber2: hb[1] || '', konum: p.konum || '', sirket: p.sirket_haberi ? '1' : '' };
+  const isim = String(p.cikti || p.kj?.isim || 'Claude montajı').split(/[\\/]/).pop().replace(/\.mp4$/i, ''), y = C.yeniProje(isim), hb = [].concat(p.kj?.haber || []); y.kunye = { isim: p.kj?.isim || '', unvan: p.kj?.unvan || '', haber: hb[0] || '', haber2: hb[1] || '', konum: p.konum || '', sirket: p.sirket_haberi ? '1' : '', ...(p.reklam_sec?.kadin ? { kadin: '1', kadinEl: '1' } : {}) };
   await U.projeAc(y); const m = await M.medyaEkle(await dosyaAl(R), 'k_roportaj', { yol: p.roportaj }); if (m.hata) throw new Error(m.hata);
   await dok(p, m, not, async y => { const f = bul(dosyalar, y); return f && dosyaAl(f); });
   S.p.klipler.forEach(c => delete c.el); S.p.plan = { ham: p, ad, klasor: kok.name, z: Date.now(), kokYol: String(p.roportaj).replace(/\\/g, '/').split('/').slice(0, -R.yol.length).join('/'), imza: '' }; S.p.plan.imza = imza(); await C.depo.koy('ayar', 'plan_' + S.p.id, { h, dir, kok }); S.gecmis = []; await C.kaydetSimdi(); emit('proje'); setTimeout(() => EY.sigdir(), 80);
   if (p.arkaplan !== false && p.arkaplan !== 'kapali') not.push('Arka plan sesi temizliğini Claude yapar. Çıktıyı stüdyodan alacaksan Ses sekmesinden sesi ayır.');
   if (not.length) sor('Montaj açıldı', `<p>Claude’un montajı çizelgede. Şunları bil:</p><ul class="nt">${[...new Set(not)].map(a => `<li>${esc(a)}</li>`).join('')}</ul>`, 'Tamam'); else bildir('Claude’un montajı açıldı.'); return not;
 }
-const kunyeAl = p => { const hb = [].concat(p.kj?.haber || []); return { isim: p.kj?.isim || '', unvan: p.kj?.unvan || '', haber: hb[0] || '', haber2: hb[1] || '', konum: p.konum || '', sirket: p.sirket_haberi ? '1' : '' }; };
+const kunyeAl = p => { const hb = [].concat(p.kj?.haber || []); return { isim: p.kj?.isim || '', unvan: p.kj?.unvan || '', haber: hb[0] || '', haber2: hb[1] || '', konum: p.konum || '', sirket: p.sirket_haberi ? '1' : '', ...(p.reklam_sec?.kadin ? { kadin: '1', kadinEl: '1' } : {}) }; };
 // Canlı iş (canli.js): dosya yerine bilgisayardan gelen küçük kopyalarla aynı çizelge kurulur; plan değişince yerinde tazelenir
 export async function canliKur(p, al, ad) { const not = [], f = await al(p.roportaj); if (!f) throw new Error('Röportajın küçük kopyası gelmedi'); const y = C.yeniProje(ad || 'Canlı iş'); y.kunye = kunyeAl(p); await U.projeAc(y); const m = await M.medyaEkle(f, 'k_roportaj', { yol: p.roportaj }); if (m.hata) throw new Error(m.hata); await canliDiz(p, m, not, al); setTimeout(() => EY.sigdir(), 80); return not; }
 async function canliDiz(p, m, not, al) { const eksik = await dok(p, m, not, al, 1); S.p.plan = { ham: p, canli: 1, z: Date.now(), imza: '', eksik }; S.p.plan.imza = imza(); S.gecmis = []; S.ileri = []; S.sec.clear(); emit('proje'); emit('secim'); }
