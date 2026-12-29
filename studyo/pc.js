@@ -45,6 +45,10 @@ export const kalitePc = () => PC.pcler.filter(p => p.acik && +p.surum >= 19 && (
 export const kaliteIste = async (cihaz, url) => { const { data, error } = await sb.from('komut').insert({ tur: 'ses_kalite', cihaz, veri: { url } }).select('id').single(); if (error) throw new Error(error.message); return data.id; };
 // v54: konuşma kesimi, düzeltme ve denetim PC'nin kendi motorunda (_kurgu/studyo_kes.js) yapılır. Komutta istem metni yoktur, yalnız ses adresi gider
 export const motorPc = () => PC.pcler.filter(p => p.acik && +p.surum >= 20 && (PC.rol === 'yonetici' || p.id === PC.cihaz)).sort((a, b) => kesimSira(a) - kesimSira(b))[0];
+// v55: arka plan sesi ve detay sıralaması (yardim.js) da aynı bilgisayara gider; ajan v21 ister
+export const yardimPc = () => PC.durum === 'bagli' ? PC.pcler.filter(p => p.acik && +p.surum >= 21 && (PC.rol === 'yonetici' || p.id === PC.cihaz)).sort((a, b) => kesimSira(a) - kesimSira(b))[0] : null;
+// Bilgisayarın sonucu yükleyeceği tek kullanımlık adresler (kişinin kendi klasöründe)
+export const yukleAdres = async (n, uz) => { const o = []; for (let i = 0; i < n; i++) { const yol = `${PC.uid}/studyo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${uz}`, { data, error } = await sb.storage.from('sesli').createSignedUploadUrl(yol); if (error || !data) throw new Error('Yükleme adresi alınamadı'); o.push({ yol, adres: data.signedUrl }); } return o; };
 export const motorIste = async (cihaz, veri) => { const { data, error } = await sb.from('komut').insert({ tur: 'studyo_kes', cihaz, veri }).select('id').single(); if (error) throw new Error(error.message); return data.id; };
 export const sesYukle = async (b, uz) => { const y = `${PC.uid}/studyo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${uz}`, { error } = await sb.storage.from('sesli').upload(y, b, { contentType: b.type }); if (error) throw new Error('Ses gönderilemedi: ' + error.message); return y; };
 export const sesAdres = async l => Promise.all(l.map(async y => { const { data, error } = await sb.storage.from('sesli').createSignedUrl(y, 7200); if (error || !data) throw new Error('Ses adresi alınamadı'); return data.signedUrl; }));
