@@ -717,6 +717,30 @@ body.personel .ayk .akB{pointer-events:none;background:none;min-height:0;padding
 body.personel .ayk .akB>i:first-child{font-size:16px;color:#22a447}
 body.personel .ayk .ak:not(.duyK) .akB small,body.personel .ayk .akO,body.personel .ayk .akK{display:none}
 body.personel .ayk .akI{display:block;padding:10px 14px 12px}
+/* Canlı yayın kontrol merkezi (29.12.2026) */
+.kmzL{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#9aa39c;margin:2px 0 6px}
+#p-canli .yk2 input.kmzB{font-size:19px;font-weight:600;min-height:56px;margin:0 0 4px;border-radius:12px}
+.kmzBh{color:#f09595;font-size:13px;min-height:0;margin-bottom:10px}.kmzB.eksik,.kmzG input.eksik{border-color:#e5484d!important;box-shadow:0 0 0 2px rgba(229,72,77,.3)}
+.kmzEs{padding:11px 13px;border:1px solid rgba(240,180,76,.5);border-radius:12px;margin-bottom:10px;color:#f0b44c}
+.kmzSec{display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin:12px 0}.kmzSec button,.kmzTop button{margin:0;border-radius:12px;font-weight:600}
+.kmzOn{background:#1f5f9e;border-color:#1f5f9e;color:#fff}
+#pfListe.pf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;max-width:none}@media(min-width:1500px){#pfListe.pf{grid-template-columns:repeat(4,1fr)}}
+.kmz{display:flex;flex-direction:column;gap:12px;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;background:rgba(255,255,255,.025);min-width:0}
+.kmz.sec{border-color:rgba(255,255,255,.26)}.kmz.canli{border-color:#e5484d;background:rgba(229,72,77,.07)}
+.kmzU{display:flex;align-items:center;gap:11px;cursor:pointer;min-height:44px}.kmzU>i{font-size:27px;color:var(--r)}.kmzU b{font-size:15px;display:block}.kmzU small{font-size:12px;color:#8f978f}
+.kmzU>span{flex:1;min-width:0}#p-canli .yk2 .kmzU input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:#22a447}
+.kmzLv{font-size:11px;font-weight:800;letter-spacing:.08em;background:#e5484d;color:#fff;padding:4px 8px;border-radius:6px}
+.kmzD{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;font-weight:600}.kmzD small{display:block;font-weight:400;font-size:12.5px;color:#a3aaa4;margin-top:3px;overflow-wrap:anywhere}
+.kmzN{width:11px;height:11px;border-radius:50%;background:#6b716c;flex:none;margin-top:4px}.kmzN.s{background:#eab308}.kmzN.y{background:#22c55e}.kmzN.c{background:#e5484d}.kmzN.t{background:#f08c2e}.kmzN.k{background:none;border-radius:0;width:0;height:0;border:6px solid transparent;border-bottom:11px solid #f0b44c;border-top:0}
+.kmzG{display:grid;gap:8px}.kmzG input{margin:0!important;font-size:14px}.kmzG .anah{margin:0}.kmzG .m{font-size:12.5px}
+.kmzA{display:grid;gap:8px;margin-top:auto}.kmzA button,.kmzA a{margin:0;border-radius:12px;font-weight:700;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box;font-size:14px}
+.kmzA .ik{font-weight:600;min-height:44px;font-size:13px}.kmzA a{border:1px solid rgba(255,255,255,.2);color:inherit}
+.kmzBas{background:#1d8a3e;border-color:#1d8a3e;color:#fff}.kmzBit{background:#7d2529;border-color:#94343a;color:#fff}
+.kmzTop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.kmzTop button{min-height:52px}
+.kmzSs{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:13px;color:#a3aaa4;text-decoration:none}
+#p-canli .yk2 button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:600px){.kmzSec{grid-template-columns:1fr 1fr}.kmzSec .kmzOn{grid-column:1/-1;min-height:52px}.kmzTop{grid-template-columns:1fr}#pfListe.pf{grid-template-columns:1fr}}
+body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-color:#8b948d}body.acik .kmz.canli{border-color:#d93a3a;background:#fff5f5}body.acik .kmzL,body.acik .kmzU small,body.acik .kmzD small,body.acik .kmzSs{color:#5c655e}body.acik .kmzBh{color:#b3261e}body.acik .kmzEs{color:#7a5200;background:#fff8e8}body.acik #ykart button.kmzBas{background:#1d8a3e;border-color:#1d8a3e;color:#fff}body.acik #ykart button.kmzBit{background:#a32d32;border-color:#a32d32;color:#fff}body.acik #ykart button.kmzOn{background:#1f5f9e;border-color:#1f5f9e;color:#fff}body.acik .kmzA a{border-color:#c9cfca}
 </style>
 </head>
 <body>
@@ -813,22 +837,20 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
   <div class="yk2" id="ykart">
     <div class="ykUst"><div><div class="yDurum" id="yDurum"><span class="dt"></span> Yayında değil</div><div class="ySure" id="ySure">00:00:00</div></div>
       <div class="m" id="canliDurum" style="text-align:right">Yayın PC kapalı</div></div>
-    <input id="yBaslik" maxlength="100" placeholder="Yayın başlığı (örn. Denizli ekonomi gündemi)">
+    <label class="kmzL" for="yBaslik">Ortak yayın başlığı / KJ</label>
+    <input id="yBaslik" class="kmzB" maxlength="100" autocomplete="off" placeholder="Örn. Denizli ekonomi gündemi">
+    <div class="kmzBh" id="yBasHata" role="alert"></div>
     <div class="alarmS"><i class="ti ti-bell-ringing"></i><div style="flex:1;min-width:0"><b>Yayın kesildi alarmı</b><div class="m" id="alDurum">Yöneticilerin telefonuna bildirim gelir</div></div><button id="alBtn">Açık</button></div>
     <button id="alSus" class="alSus"><i class="ti ti-bell-off"></i> Yayını bilerek bitiriyorum · 15 dk alarm verme</button>
-    <button class="otoBtn" id="yOto"><i class="ti ti-wand"></i> Anahtarları otomatik al <small>Facebook · LinkedIn · YouTube (Denizli Metropol)</small></button>
-    <a class="ssb" href="https://socialsmart.tv/login.php" target="_blank" rel="noopener">
-      <span class="isik"></span><span class="ssb-ic"><i class="ti ti-brand-youtube"></i></span>
-      <span class="ssb-y"><b>Social Smart YouTube</b><small>vMix → YouTube · giriş yap</small></span>
-      <i class="ti ti-external-link ssb-ok"></i>
-    </a>
+    <div class="kmzEs m" id="kmzEski" style="display:none"></div>
+    <div class="kmzSec"><button id="kmzHep"><i class="ti ti-checks"></i> Hepsini seç</button><button id="kmzHic"><i class="ti ti-square-off"></i> Seçimleri kaldır</button><button class="kmzOn" id="kmzOniz"><i class="ti ti-eye-up"></i> Seçilenleri ön izlemeye gönder</button></div>
     <div class="pf" id="pfListe"></div>
-    <div class="liSon" id="liSon"><i class="ti ti-brand-linkedin"></i><div><b>Son adım: LinkedIn sayfasında yayını başlat</b><div id="liSonL"></div></div></div>
-    <button class="yBas" id="yBas" disabled><i class="ti ti-broadcast"></i> Hepsini yayına ver</button>
-    <div class="yAlt"><button class="yBit" id="yBit"><i class="ti ti-player-stop"></i> Toplu yayını kapat</button>
-    <button class="yGiz" id="yGiz" style="display:none"><i class="ti ti-eye-off"></i> Yayını gizle</button></div>
+    <div class="kmzTop"><button class="kmzBas" id="kmzBasS"><i class="ti ti-broadcast"></i> Seçilen hazır yayınları başlat</button><button class="kmzBas" id="kmzBasT"><i class="ti ti-broadcast"></i> Tüm hazır yayınları başlat</button>
+      <button class="kmzBit" id="kmzBitS"><i class="ti ti-player-stop"></i> Seçilen yayınları sonlandır</button><button class="kmzBit" id="kmzBitT"><i class="ti ti-player-stop"></i> Tüm sosyal medya yayınlarını sonlandır</button></div>
+    <a class="kmzSs" href="https://socialsmart.tv/login.php" target="_blank" rel="noopener"><i class="ti ti-brand-youtube"></i> Social Smart YouTube · giriş yap <i class="ti ti-external-link"></i></a>
+    <div class="yAlt"><button class="yGiz" id="yGiz" style="display:none"><i class="ti ti-eye-off"></i> Son yayını gizle</button></div>
     <div class="m yGizD" id="yGizD"></div>
-    <div class="m" style="margin-top:6px;text-align:center;font-size:11px">Toplu yayını kapatmak 7/24 yayını kapatmaz.</div>
+    <div class="m" style="margin-top:6px;text-align:center;font-size:11px">Site yayını (Stream 1) ve 7/24 yayın (Stream 2) bu ekrandan etkilenmez.</div>
     <div class="m cnNot" id="cnNot"></div>
     <div class="m" id="yNot" style="margin-top:8px;text-align:center"></div>
   </div>
@@ -2383,42 +2405,59 @@ function canliDurumCiz() {
 }
 // Çoklu canlı yayın
 // Toplu canlı yayın (20.12.2026). Yayın PC toplu.js komutları karşılar, durumu veri.canli_durum'a yazar (15 sn'de bir).
-// Komutlar (cihaz='yayin', sunucuda k_canli_sart: yönetici + Yayın PC açık): canli_hazirla {platformlar, baslik, linkler:{linkedin}}, canli_baslat {platformlar}, canli_bitir {}
-// LinkedIn anahtarı hiçbir yere kaydedilmez; komut bitince sunucu veri.linkler'i siler (komut_linkler_temizle).
-const PLATFORM = [['facebook','Facebook','ti-brand-facebook','#1877f2'],['linkedin','LinkedIn','ti-brand-linkedin','#0a66c2'],['youtube','YouTube (Denizli Metropol)','ti-brand-youtube','#ff3b30']];
-const ELLE_ANAHTAR = { linkedin: 1 };
-let pfSecili = PLATFORM.map(p => p[0]);
+// Komutlar (cihaz='yayin', sunucuda k_canli_sart: yönetici + Yayın PC açık): canli_hazirla {platformlar, baslik, linkler}, canli_baslat {platformlar, isaretle}, canli_bitir {platformlar}
+// Anahtarlar hiçbir yere kaydedilmez; komut bitince sunucu veri.linkler'i siler (komut_linkler_temizle).
+const PLATFORM = [['youtube','YouTube','ti-brand-youtube','#ff3b30','Denizli Metropol · Stream 5'],['facebook','Facebook','ti-brand-facebook','#1877f2','Denizli Metropol · Stream 3'],['linkedin','LinkedIn','ti-brand-linkedin','#3b8ede','Stream 4'],['instagram','Instagram','ti-brand-instagram','#e1567c','Stream 5']];
+const PAD = Object.fromEntries(PLATFORM.map(p => [p[0], p[1]]));
+const ELLE_ANAHTAR = { linkedin: 'https://www.linkedin.com/video/golive/now', instagram: 'https://www.instagram.com/' };
+let pfSecili = (() => { try { const l = JSON.parse(localStorage.kmzSecili); if (Array.isArray(l)) return l.filter(k => PAD[k]); } catch (e) {} return ['youtube', 'facebook']; })();
 let yBaslangic = null, ySayac = null, canliD = null, cdYuk = false;
-let liLink = { sunucu: '', anahtar: '' };
-window.pfLinkYaz = (k, alan, v) => { if (k === 'linkedin') liLink[alan] = v; };
+const elleLink = { linkedin: { sunucu: '', anahtar: '' }, instagram: { sunucu: '', anahtar: '' } };
+window.pfLinkYaz = (k, alan, el) => { elleLink[k][alan] = el.value.trim(); el.classList.remove('eksik'); };
 async function pfLinkYukle() { const { data } = await sb.from('yayin_link').select('platform,link').eq('platform', 'vlc');
   (data || []).forEach(x => { if (x.link !== vlcAdres) { vlcAdres = x.link; vlcDurdur(); } vlcKontrol(); }); vlcIzleCiz(); }
 async function canliDurumYukle() { const { data } = await sb.from('veri').select('deger').eq('anahtar', 'canli_durum').maybeSingle(); canliD = data ? data.deger : null; cdYuk = true; yayinCiz(); }
-$('pfListe').innerHTML = PLATFORM.map(([k, ad, ik, renk]) => `<div class="pfs" id="pf_${k}" style="--r:${renk}">
-  <div class="pfk" onclick="pfDegis('${k}')"><i class="ti ${ik}"></i><div><div class="pa">${ad}</div><div class="pd"></div></div><span class="isk"></span><i class="ti ti-chevron-down ok"></i></div>
-  <div class="pfl">${ELLE_ANAHTAR[k] ? `<input placeholder="Sunucu URL (rtmps://…)" autocomplete="off" oninput="pfLinkYaz('${k}','sunucu',this.value.trim())"><div class="anah"><input placeholder="Yayın anahtarı (kaydedilmez)" type="password" autocomplete="off" oninput="pfLinkYaz('${k}','anahtar',this.value.trim())"><button type="button" class="goz" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password';this.innerHTML=i.type==='password'?'<i class=\'ti ti-eye\'></i>':'<i class=\'ti ti-eye-off\'></i>'"><i class="ti ti-eye"></i></button></div>` : `<div class="ssm">Anahtar gerekmez · Yayın PC "Anahtarları otomatik al" ile hazırlar.</div>`}</div>
+$('pfListe').innerHTML = PLATFORM.map(([k, ad, ik, renk, alt]) => `<div class="kmz" id="pf_${k}" style="--r:${renk}">
+  <label class="kmzU"><i class="ti ${ik}"></i><span><b>${ad}</b><small>${alt}</small></span><em class="kmzLv" style="display:none;font-style:normal">LIVE</em><input type="checkbox" aria-label="${ad} seç" onchange="pfDegis('${k}',this.checked)"></label>
+  <div class="kmzD"><span class="kmzN"></span><span class="kmzY"></span></div>
+  <div class="kmzG">${ELLE_ANAHTAR[k] ? `<input class="kmzSu" aria-label="${ad} sunucu adresi" placeholder="Sunucu adresi (rtmps://…)" autocomplete="off" oninput="pfLinkYaz('${k}','sunucu',this)"><div class="anah"><input class="kmzAn" aria-label="${ad} yayın anahtarı" placeholder="Yayın anahtarı (kaydedilmez)" type="password" autocomplete="new-password" oninput="pfLinkYaz('${k}','anahtar',this)"><button type="button" class="goz" aria-label="Anahtarı göster" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password'"><i class="ti ti-eye"></i></button></div>` : '<div class="m"><i class="ti ti-key"></i> Sunucu ve anahtar otomatik alınır, yapıştırmak gerekmez.</div>'}</div>
+  <div class="kmzA"></div>
 </div>`).join('');
-window.pfDegis = k => { pfSecili = pfSecili.includes(k) ? pfSecili.filter(x => x !== k) : pfSecili.concat(k); yayinCiz();
-  if (pfSecili.includes(k) && ELLE_ANAHTAR[k]) { const i = $('pf_' + k).querySelector('input'); if (i && !i.value) setTimeout(() => i.focus(), 200); } };
+window.pfDegis = (k, sec) => { pfSecili = pfSecili.filter(x => x !== k).concat(sec ? k : []); try { localStorage.kmzSecili = JSON.stringify(pfSecili); } catch (e) {} yayinCiz(); };
 const cdTaze = () => !!(canliD && canliD.zaman && Date.now() - new Date(canliD.zaman) < 60000);
-const PD_YAZI = { hazirlaniyor: 'Hazırlanıyor…', bekliyor: 'Bekliyor…', hazir: 'Hazır', yayinda: 'YAYINDA', hata: 'Hata' };
+const KMZ_YAZI = { hazirlaniyor: ['s', 'RTMP hazırlanıyor'], bekliyor: ['s', 'Yayın sinyali gönderiliyor'], hazir: ['y', 'Ön izleme hazır'], baslatiliyor: ['s', 'Yayın başlatılıyor'], yayinda: ['c', 'CANLI YAYINDA'], bitiriliyor: ['t', 'Yayın sonlandırılıyor'], hata: ['k', 'Bağlantı veya yayın hatası'] };
+const kmzDurum = k => cdTaze() ? ((canliD.platformlar || {})[k] || {}).durum || null : null;
+const kmzYeni = () => !!(canliD && canliD.surum >= 2);
+const kmzBekler = (tur, k) => cnListe.some(c => c.tur === tur && /^(bekliyor|calisiyor)$/.test(c.durum) && Date.now() - new Date(c.olusturma) < 6 * 60000 && (!(c.platformlar || []).length || c.platformlar.includes(k)));
+const kmzHazir = () => PLATFORM.map(p => p[0]).filter(k => kmzDurum(k) === 'hazir' && !ELLE_ANAHTAR[k]);
+const kmzAcik = () => PLATFORM.map(p => p[0]).filter(k => kmzDurum(k));
 function yayinCiz() {
-  if (!$('pfListe')) return;
-  const d = canliD || {}, taze = cdTaze(), P = d.platformlar || {}, asama = d.asama || 'bos';
-  PLATFORM.forEach(([k]) => { const e = $('pf_' + k), sec = pfSecili.includes(k), p = P[k] || {}, du = taze ? p.durum : null;
-    e.classList.toggle('sec', sec); e.classList.toggle('yayinda', du === 'yayinda');
-    e.querySelector('.isk').className = 'isk ' + ({ hazir: 'y', hazirlaniyor: 's', bekliyor: 's', hata: 'k', yayinda: 'c' }[du] || '');
-    const pd = e.querySelector('.pd'); pd.className = 'pd' + (du === 'hata' ? ' k' : '');
-    pd.innerHTML = !sec ? 'Seçili değil' : !du ? (d.izinler && d.izinler[k] === false ? 'İzin yok (Yayın PC)' : 'Hazırlanmadı')
-      : esc(PD_YAZI[du] || du) + (p.mesaj ? ' · ' + esc(p.mesaj) : '') + (du === 'yayinda' && p.link ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">izle</a>` : ''); });
-  const canli = taze && (asama === 'yayinda' || PLATFORM.some(([k]) => (P[k] || {}).durum === 'yayinda'));
+  if (!$('pfListe') || typeof cnListe === 'undefined') return;
+  const d = canliD || {}, taze = cdTaze(), P = d.platformlar || {}, pc = taze && kmzYeni() && !cnGonderiyor;
+  PLATFORM.forEach(([k, ad]) => { const e = $('pf_' + k), p = P[k] || {}, du = kmzDurum(k), elle = !!ELLE_ANAHTAR[k];
+    e.classList.toggle('sec', pfSecili.includes(k)); e.classList.toggle('canli', du === 'yayinda'); e.querySelector('.kmzU input').checked = pfSecili.includes(k); e.querySelector('.kmzLv').style.display = du === 'yayinda' ? '' : 'none';
+    let [n, y] = KMZ_YAZI[du] || ['', (taze && (d.biten || {})[k]) ? 'Yayın sona erdi · ' + saat(d.biten[k]) : 'Hazırlanmadı'], alt = du ? p.mesaj || '' : '';
+    if (!taze) { y = 'Yayın PC\'den bilgi gelmiyor'; alt = ''; } else if (du === 'hazir' && elle) { n = 's'; y = 'Yayın sinyali gidiyor'; }
+    else if (!du && d.izinler && d.izinler[k] === false) alt = 'Bu platformun izni yok (Yayın PC)';
+    if (!du && elle && taze) alt = 'Başlık ve son yayın tuşu ' + ad + ' sayfasında elle yapılır';
+    const yh = esc(y) + (alt ? `<small>${esc(alt)}</small>` : '') + (du === 'yayinda' && p.link ? `<small><a href="${esc(p.link)}" target="_blank" rel="noopener" style="color:inherit">Yayını izle</a></small>` : '');
+    e.querySelector('.kmzN').className = 'kmzN ' + n; const ye = e.querySelector('.kmzY'); if (ye.dataset.h !== yh) { ye.innerHTML = yh; ye.dataset.h = yh; }
+    if (elle) { e.querySelector('.kmzG').style.display = !du || (du === 'hata' && !p.kanal) ? '' : 'none'; if (du === 'hazir' && elleLink[k].anahtar) { elleLink[k] = { sunucu: '', anahtar: '' }; e.querySelectorAll('.kmzG input').forEach(i => i.value = ''); } }
+    const b = (c, ikon, yazi, is, kilit) => `<button class="${c}" ${kilit ? 'disabled' : ''} onclick="${is}"><i class="ti ${ikon}"></i> ${yazi}</button>`, hz = !pc || kmzBekler('canli_hazirla', k), bs = !pc || kmzBekler('canli_baslat', k), bt = !pc || kmzBekler('canli_bitir', k);
+    const L = { x: () => b('ik', 'ti-eye-up', 'Ön izlemeye gönder', `kmzOnizle(['${k}'])`, hz), sinyal: y => b('ik', 'ti-plug-x', y, `kmzBitir(['${k}'])`, bt) };
+    const h = !du ? L.x() : du === 'hazirlaniyor' || du === 'bekliyor' ? L.sinyal('Vazgeç') : du === 'baslatiliyor' || du === 'bitiriliyor' ? b('ik', 'ti-loader-2', 'Bekleniyor', '', true)
+      : du === 'hazir' ? (elle ? `<a href="${ELLE_ANAHTAR[k]}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> ${ad} sayfasını aç</a>` + b('ik', 'ti-copy', 'Başlığı kopyala', 'kmzKopya(this)', false) + b('ik', 'ti-check', 'Yayını orada başlattım', `kmzIsaretle('${k}')`, bs) : b('kmzBas', 'ti-broadcast', 'YAYINI BAŞLAT', `kmzBaslat(['${k}'])`, bs)) + L.sinyal('Sinyali durdur')
+      : du === 'yayinda' ? b('kmzBit', 'ti-player-stop', 'YAYINI SONLANDIR', `kmzBitir(['${k}'])`, bt)
+      : (p.kanal ? b('ik', 'ti-refresh', 'Sinyali yeniden aç', `kmzSinyal('${k}')`, hz) : b('ik', 'ti-refresh', 'Yeniden dene', `kmzOnizle(['${k}'])`, hz)) + b(p.yayindaydi ? 'kmzBit' : 'ik', 'ti-player-stop', p.yayindaydi ? 'YAYINI SONLANDIR' : 'Kapat', `kmzBitir(['${k}'])`, bt);
+    const ae = e.querySelector('.kmzA'); if (ae.dataset.h !== h) { ae.innerHTML = h; ae.dataset.h = h; } });
+  const canli = taze && PLATFORM.some(([k]) => kmzDurum(k) === 'yayinda'), hazir = kmzHazir(), acik = kmzAcik();
   $('ykart').classList.toggle('canli', canli);
   $('yDurum').lastChild.textContent = canli ? ' YAYINDA' : ' Yayında değil';
-  $('yBas').disabled = !(taze && d.hepsi_hazir === true) || canli;
-  const li = taze && (P.linkedin || {}).durum === 'yayinda';
-  $('liSon').classList.toggle('acik', li); $('liSonL').innerHTML = li && P.linkedin.link ? `<a href="${esc(P.linkedin.link)}" target="_blank" rel="noopener">LinkedIn'i aç</a>` : '';
-  if (!taze && cdYuk && rol === 'yonetici') $('yNot').innerHTML = `<span class="h"><i class="ti ti-alert-triangle"></i> Yayın PC'den toplu yayın bilgisi gelmiyor${canliD && canliD.zaman ? ' · son bilgi ' + saat(canliD.zaman) : ''}</span>`;
-  else if (taze && d.hata) $('yNot').innerHTML = `<span class="h">${esc(d.hata)}</span>`;
+  $('kmzOniz').disabled = !pc || !pfSecili.length; $('kmzBasS').disabled = !pc || !hazir.some(k => pfSecili.includes(k)); $('kmzBasT').disabled = !pc || !hazir.length;
+  $('kmzBitS').disabled = !pc || !acik.some(k => pfSecili.includes(k)); $('kmzBitT').disabled = !pc || !acik.length;
+  $('kmzEski').style.display = taze && !kmzYeni() ? '' : 'none'; $('kmzEski').textContent = 'Yayın PC programı eski sürümde. Bu ekran güncelleme kurulunca çalışır.';
+  if (taze && d.baslik && !$('yBaslik').value && document.activeElement !== $('yBaslik')) $('yBaslik').value = d.baslik;
+  if (!taze && cdYuk && rol === 'yonetici') $('yNot').innerHTML = `<span class="h"><i class="ti ti-alert-triangle"></i> Yayın PC'den canlı yayın bilgisi gelmiyor${canliD && canliD.zaman ? ' · son bilgi ' + saat(canliD.zaman) : ''}. Süren yayınlar etkilenmez.</span>`;
   else if (taze && $('yNot').querySelector('.h')) $('yNot').textContent = '';
   const bz = d.baslangic ? new Date(d.baslangic) : null; yBaslangic = canli ? (bz && !isNaN(bz) ? bz : (yBaslangic || new Date())) : null;
   clearInterval(ySayac); const sure = () => { const s = yBaslangic ? Math.max(0, (Date.now() - yBaslangic) / 1000 | 0) : 0; $('ySure').textContent = [s / 3600, s / 60 % 60, s % 60].map(x => String(x | 0).padStart(2, '0')).join(':'); };
@@ -2426,30 +2465,28 @@ function yayinCiz() {
   if (typeof cnCiz === 'function' && $('cnNot')) cnCiz();
   if (typeof miniCiz === 'function') miniCiz();
 }
-// Komut kilidi: sunucudaki son canli_* komutuna bakar; bir yönetici gönderince diğer cihazlarda da kilitli görünür
-const CN_TUR = { canli_hazirla: 'Anahtarları al', canli_baslat: 'Hepsini yayına ver', canli_bitir: 'Toplu yayını kapat', canli_gizle: 'Yayını gizle' };
-let cnSon = null, cnGonderiyor = false;
-const cnSuruyor = () => !!cnSon && (cnSon.durum === 'bekliyor' || cnSon.durum === 'calisiyor') && Date.now() - new Date(cnSon.olusturma) < 10 * 60000;
+// Süren komutlar sunucudan okunur; bir yönetici gönderince diğer cihazlarda da o platformun tuşu kilitli görünür
+const CN_TUR = { canli_hazirla: 'Ön izleme', canli_baslat: 'Yayını başlat', canli_bitir: 'Sonlandır', canli_gizle: 'Yayını gizle' };
+let cnSon = null, cnGonderiyor = false, cnListe = [];
+const cnSuruyor = () => cnListe.some(c => /^(bekliyor|calisiyor)$/.test(c.durum) && Date.now() - new Date(c.olusturma) < 10 * 60000);
 async function cnKomutYukle() { if (rol !== 'yonetici') return;
-  const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma').eq('cihaz', 'yayin').in('tur', Object.keys(CN_TUR)).order('id', { ascending: false }).limit(1);
-  cnSon = (data || [])[0] || null; yayinCiz(); }
+  const { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,platformlar:veri->platformlar').eq('cihaz', 'yayin').in('tur', Object.keys(CN_TUR)).order('id', { ascending: false }).limit(10);
+  cnListe = data || []; cnSon = cnListe[0] || null; yayinCiz(); }
 async function cnGonder(tur, veri) {
-  if (cnGonderiyor || cnSuruyor()) return false;
+  if (cnGonderiyor) return false;
   cnGonderiyor = true; yayinCiz();
   const { data, error } = await sb.from('komut').insert({ tur, veri, cihaz: 'yayin' }).select('id,tur,durum,sonuc,olusturma').single();
   cnGonderiyor = false;
   if (error) { $('cnNot').innerHTML = `<span class="h">Gönderilemedi: ${esc(/row-level security/i.test(error.message) ? 'Yayın PC kapalı ya da yönetici yetkin yok' : error.message)}</span>`; yayinCiz(); return false; }
-  cnSon = data; yayinCiz(); return true; }
+  cnSon = { ...data, platformlar: veri.platformlar || [] }; cnListe.unshift(cnSon); yayinCiz(); return true; }
 function cnCiz() {
-  const kilit = cnGonderiyor || cnSuruyor(), d = canliD || {}, taze = cdTaze();
-  ['yOto', 'yBit', 'yGiz'].forEach(i => $(i).disabled = kilit);
-  if (kilit) $('yBas').disabled = true;
+  const d = canliD || {}, taze = cdTaze(); $('yGiz').disabled = cnGonderiyor || cnSuruyor();
   let n = '';
   if (cnGonderiyor) n = 'Gönderiliyor…';
   else if (cnSon) { const ad = CN_TUR[cnSon.tur] || cnSon.tur, du = cnSon.durum;
     const dn = { bekliyor: "Yayın PC'nin almasını bekliyor…", calisiyor: 'Yayın PC uyguluyor…', bitti: 'Tamamlandı', hata: 'Hata' };
     n = `<b>${esc(ad)}</b> · <span class="${du === 'hata' ? 'h' : du === 'bitti' ? 'ok' : ''}">${esc(dn[du] || du)}</span> · ${saat(cnSon.olusturma)}`
-      + (cnSon.sonuc && du === 'hata' ? `<div class="h">${esc(String(cnSon.sonuc).slice(0, 300))}</div>` : ''); }
+      + (cnSon.sonuc && /^(hata|bitti)$/.test(du) ? `<div class="${du === 'hata' ? 'h' : ''}">${esc(String(cnSon.sonuc).slice(0, 300))}</div>` : ''); }
   if (!$('cnNot').querySelector('.h') || cnSon || cnGonderiyor) $('cnNot').innerHTML = n;
   // Gizle: son_yayin varsa ve en az bir platform gizli değilse görünür; hepsi gizliyse "Gizlendi"
   const sy = taze && d.son_yayin && d.son_yayin.platformlar ? d.son_yayin : null, pl = sy ? Object.values(sy.platformlar) : [];
@@ -2458,28 +2495,30 @@ function cnCiz() {
   $('yGizD').className = 'm yGizD' + (hepsiGizli ? ' ok' : '');
   $('yGizD').innerHTML = sy && hepsiGizli ? `<i class="ti ti-circle-check"></i> Gizlendi · ${esc(sy.baslik || '')}` : sy && acikVar ? `Son yayın: ${esc(sy.baslik || '')}${sy.zaman ? ' · ' + saat(sy.zaman) : ''}` : '';
 }
-function baslikAl() { const b = $('yBaslik').value.trim();
-  if (!b) { $('yNot').textContent = 'Önce yayın başlığını yaz.'; $('yBaslik').focus(); return null; }
-  if (b.length > 100) { $('yNot').textContent = 'Başlık en fazla 100 karakter olabilir.'; return null; }
-  if (/[<>]/.test(b)) { $('yNot').textContent = 'Başlıkta < ve > kullanılamaz.'; return null; }
-  return b; }
-$('yOto').onclick = () => {
-  const baslik = baslikAl(); if (!baslik) return;
-  if (!pfSecili.length) { $('yNot').textContent = 'En az bir platform seç.'; return; }
-  const veri = { platformlar: pfSecili.slice(), baslik };
-  if (pfSecili.includes('linkedin') && (liLink.sunucu || liLink.anahtar)) veri.linkler = { linkedin: { sunucu: liLink.sunucu, anahtar: liLink.anahtar } };
-  cnGonder('canli_hazirla', veri).then(ok => { if (ok) $('yNot').innerHTML = `<i class="ti ti-loader-2 donen"></i> Yayın PC ${pfSecili.join(', ')} için yayını hazırlıyor…`; });
-};
-$('yBas').onclick = () => {
-  const baslik = baslikAl(); if (!baslik) return;
-  if (!(cdTaze() && canliD.hepsi_hazir === true)) { $('yNot').textContent = 'Önce tüm platformlar hazır olmalı.'; return; }
-  if (!confirm(`Şu başlıkla yayına girilecek:\n"${baslik}"\n\nPlatformlar: ${PLATFORM.filter(p => pfSecili.includes(p[0])).map(p => p[1]).join(', ')}`)) return;
-  cnGonder('canli_baslat', { platformlar: pfSecili.slice() }).then(ok => { if (ok) $('yNot').textContent = 'Yayına verme komutu Yayın PC\'ye gönderildi…'; });
-};
-$('yBit').onclick = () => { if (!confirm('Toplu yayın (Facebook, LinkedIn, YouTube Denizli Metropol) kapatılsın mı?\n7/24 yayın kapanmaz.')) return; cnGonder('canli_bitir', {}).then(ok => { if (ok) $('yNot').textContent = 'Kapatma komutu gönderildi…'; }); };
+function baslikAl() { const el = $('yBaslik'), b = el.value.trim(), h = !b ? 'Lütfen canlı yayın başlığını giriniz.' : b.length > 100 ? 'Başlık en fazla 100 karakter olabilir.' : /[<>]/.test(b) ? 'Başlıkta < ve > kullanılamaz.' : '';
+  $('yBasHata').textContent = h; el.classList.toggle('eksik', !!h); if (!h) return b;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); return null; }
+$('yBaslik').addEventListener('input', () => { $('yBasHata').textContent = ''; $('yBaslik').classList.remove('eksik'); });
+// Başlık değişince henüz yayına girmemiş platformlarda da değişir
+$('yBaslik').addEventListener('change', () => { if (kmzYeni() && canliD.baslik && $('yBaslik').value.trim() !== canliD.baslik && kmzAcik().some(k => /^(bekliyor|hazir)$/.test(kmzDurum(k)))) { const b = baslikAl(); if (b) cnGonder('canli_hazirla', { sadece_baslik: true, baslik: b, platformlar: ['-'] }); } });
+const kmzAdlar = l => l.map(k => PAD[k]).join(', ');
+window.kmzOnizle = l => { const baslik = baslikAl(); if (!baslik) return; const linkler = {}, eksik = [];
+  l = l.filter(k => !/^(hazirlaniyor|bekliyor|baslatiliyor|yayinda|bitiriliyor)$/.test(kmzDurum(k) || '')).filter(k => { if (!ELLE_ANAHTAR[k] || kmzDurum(k) === 'hazir') return true; const x = elleLink[k], s = /^rtmps?:\/\/[^\s,]+$/.test(x.sunucu), a = /^[^\s,]+$/.test(x.anahtar);
+    $('pf_' + k).querySelector('.kmzSu').classList.toggle('eksik', !s); $('pf_' + k).querySelector('.kmzAn').classList.toggle('eksik', !a); if (s && a) { linkler[k] = { ...x }; return true; } eksik.push(k); return false; });
+  $('yNot').textContent = eksik.length ? `${kmzAdlar(eksik)} gönderilmedi: RTMP adresi veya anahtarı eksik ya da hatalı.` : '';
+  if (l.length) cnGonder('canli_hazirla', { platformlar: l, baslik, ...(Object.keys(linkler).length ? { linkler } : {}) }); };
+window.kmzBaslat = l => { const baslik = baslikAl(); if (!baslik || !l.length) return; if (!confirm(`HERKESE AÇIK canlı yayın başlayacak.\n\nBaşlık: ${baslik}\nPlatform: ${kmzAdlar(l)}`)) return; cnGonder('canli_baslat', { platformlar: l, baslik }); };
+window.kmzIsaretle = k => { const baslik = baslikAl(); if (baslik && confirm(`${PAD[k]} yayınını kendi sayfasından başlattın mı?\n\nPanel bunu doğrulayamaz, senin işaretinle CANLI gösterir.`)) cnGonder('canli_baslat', { platformlar: [k], isaretle: true, baslik }); };
+window.kmzBitir = l => { l = l.filter(k => kmzDurum(k)); if (!l.length) return; const c = l.filter(k => kmzDurum(k) === 'yayinda'), el = c.filter(k => ELLE_ANAHTAR[k]);
+  if (!confirm(`${c.length ? 'Canlı yayın sonlandırılacak' : 'Sinyal durdurulacak'}: ${kmzAdlar(l)}${el.length ? `\n\nÖnce ${kmzAdlar(el)} sayfasında yayını bitir.` : ''}\n\nSite ve 7/24 yayın kapanmaz.`)) return; cnGonder('canli_bitir', { platformlar: l }); };
+window.kmzSinyal = k => { const baslik = baslikAl(); if (baslik) cnGonder('canli_hazirla', { sinyal: true, platformlar: [k], baslik }); };
+window.kmzKopya = async b => { try { await navigator.clipboard.writeText($('yBaslik').value.trim()); b.lastChild.textContent = ' Kopyalandı'; } catch (e) { $('yBaslik').select(); } };
+$('kmzHep').onclick = () => { pfSecili = PLATFORM.map(p => p[0]); pfDegis(pfSecili[0], true); }; $('kmzHic').onclick = () => { pfSecili = []; pfDegis('', false); };
+$('kmzOniz').onclick = () => kmzOnizle(pfSecili.slice()); $('kmzBasS').onclick = () => kmzBaslat(kmzHazir().filter(k => pfSecili.includes(k))); $('kmzBasT').onclick = () => kmzBaslat(kmzHazir());
+$('kmzBitS').onclick = () => kmzBitir(kmzAcik().filter(k => pfSecili.includes(k))); $('kmzBitT').onclick = () => kmzBitir(kmzAcik());
 $('yGiz').onclick = () => { if (!confirm('Son yayın Facebook ve YouTube\'dan gizlensin mi?')) return; cnGonder('canli_gizle', {}).then(ok => { if (ok) $('yNot').textContent = 'Gizleme komutu gönderildi…'; }); };
 // Küçük ekranlar: hangi platformda yayın var, herkes görür (personel dahil; sunucu kuralı v_canli_durum_oku)
-const MINI = [['youtube', 'YouTube', 'ti-brand-youtube', '#ff3b30'], ['facebook', 'Facebook', 'ti-brand-facebook', '#1877f2'], ['linkedin', 'LinkedIn', 'ti-brand-linkedin', '#0a66c2']];
+const MINI = [['youtube', 'YouTube', 'ti-brand-youtube', '#ff3b30'], ['facebook', 'Facebook', 'ti-brand-facebook', '#1877f2'], ['linkedin', 'LinkedIn', 'ti-brand-linkedin', '#0a66c2'], ['instagram', 'Instagram', 'ti-brand-instagram', '#e1567c']];
 const miniAnahtar = {}, miniAcik = {};
 window.miniAc = k => { miniAcik[k] = !miniAcik[k]; miniCiz(); };
 function ytId(u) { const m = String(u || '').match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/); return m ? m[1] : null; }
