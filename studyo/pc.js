@@ -40,6 +40,9 @@ export async function claudeSor(istem) { const p = sorPc(), { data, error } = aw
 // Sıra (Tunahan, 29.12.2026): önce Tuna PC, kapalıysa Hüseyin PC, o da kapalıysa Duygu PC. Personel yalnız kendi bilgisayarını kullanır
 const KESIM = ['ofis', 'huseyin', 'duygu'], kesimSira = p => { const i = KESIM.indexOf(p.id); return i < 0 ? 9 : i; };
 export const konusmaPc = () => PC.pcler.filter(p => p.acik && p.id !== 'nurgul' && (PC.rol === 'yonetici' || p.id === PC.cihaz)).sort((a, b) => kesimSira(a) - kesimSira(b))[0];
+// Bitmiş sesin denetimi (kural.js): yapay zekâ değil, bilgisayardaki kalite.js çalışır; ajan v19 ister
+export const kalitePc = () => PC.pcler.filter(p => p.acik && +p.surum >= 19 && (PC.rol === 'yonetici' || p.id === PC.cihaz)).sort((a, b) => kesimSira(a) - kesimSira(b))[0];
+export const kaliteIste = async (cihaz, url) => { const { data, error } = await sb.from('komut').insert({ tur: 'ses_kalite', cihaz, veri: { url } }).select('id').single(); if (error) throw new Error(error.message); return data.id; };
 export const sesYukle = async (b, uz) => { const y = `${PC.uid}/studyo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${uz}`, { error } = await sb.storage.from('sesli').upload(y, b, { contentType: b.type }); if (error) throw new Error('Ses gönderilemedi: ' + error.message); return y; };
 export const sesAdres = async l => Promise.all(l.map(async y => { const { data, error } = await sb.storage.from('sesli').createSignedUrl(y, 7200); if (error || !data) throw new Error('Ses adresi alınamadı'); return data.signedUrl; }));
 export const sesSil = l => l?.length ? sb.storage.from('sesli').remove(l).catch(() => { }) : null;

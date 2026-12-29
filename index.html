@@ -22,6 +22,7 @@ addEventListener('pageshow', function (e) { if (e.persisted) try { sessionStorag
 <title>Metropol Panel</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="guncelleme.css?v=47">
+<link rel="stylesheet" href="kural.css?v=1">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{max-width:100%}body{overflow-x:hidden}
@@ -903,12 +904,14 @@ body.personel .ayk .akI{display:block;padding:10px 14px 12px}
 </div>
 
 <div class="pg" id="p-guncelleme"></div>
+<div class="pg" id="p-kural"></div>
 <div class="pg" id="p-ayar">
   <button class="geri" data-git="ana"><i class="ti ti-arrow-left"></i> İşler</button>
   <div class="hd"><span class="rz"><i class="ti ti-settings"></i></span><div><p class="t1">Ayarlar</p><p class="t2" id="benKim"></p></div></div>
   <div class="ayk">
   <button class="cd akGir" data-git="akademi"><i class="ti ti-school"></i><span><b>Metropol Akademi</b><small>Eğitim ve gelişim platformu</small></span><i class="ti ti-chevron-right"></i></button>
   <button class="cd akGir yon" data-git="guncelleme"><i class="ti ti-cloud-download"></i><span><b>Güncelleme merkezi</b><small id="gnMenu">Sürümler, bilgisayarlar, yayınlama</small></span><i class="ti ti-chevron-right"></i></button>
+  <div class="sahipK"><button class="cd akGir" data-git="kural" style="width:100%"><i class="ti ti-gavel"></i><span><b>Montaj Kuralları</b><small>Zorunlu kurallar, eşitleme, kalite denetimi</small></span><i class="ti ti-chevron-right"></i></button></div>
   <div class="cd ak">
     <button type="button" class="akB" id="akB1" aria-expanded="false" aria-controls="akI1"><i class="ti ti-id-badge-2"></i><span><b>Profil</b><small>Fotoğraf, isim ve ünvan</small></span><i class="ti ti-chevron-down akO"></i></button>
     <div class="akI" id="akI1" role="region" aria-labelledby="akB1">
@@ -1190,10 +1193,10 @@ let cihazlar = {};
 function git(sayfa) {
   if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
-  const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
+  const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' || sayfa === 'kural' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
   sayfa === 'canli' ? canliAc() : canliKapat();
-  suankiSekme = sayfa; if (sayfa === 'guncelleme' && window.guncellemeAc) guncellemeAc(); if (typeof akt === 'function') akt('sekme', sayfa);
+  suankiSekme = sayfa; if (sayfa === 'guncelleme' && window.guncellemeAc) guncellemeAc(); if (sayfa === 'kural' && window.kuralAc) kuralAc(); if (typeof akt === 'function') akt('sekme', sayfa);
 }
 document.querySelectorAll('.nv[data-p]').forEach(b => b.onclick = () => git(b.dataset.p));
 document.querySelectorAll('[data-git]').forEach(b => b.onclick = () => git(b.dataset.git));
@@ -3325,5 +3328,6 @@ document.addEventListener('visibilitychange',sira);ciz()})();
 </script>
 <script src="reklam/rapor.js"></script>
 <script src="guncelleme.js?v=47"></script>
+<script src="kural.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+/* Metropol Panel – Montaj Kuralları (v53, 29.12.2026) */
+#p-kural [hidden]{display:none!important}
+#p-kural .cd{max-width:900px}#p-kural .gnBs{max-width:900px}
+.krOz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:900px}@media(min-width:620px){.krOz{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#p-kural .krOz .cd{margin:0;padding:12px 14px}.krOz b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.krOz small{color:#9aa49c;font-size:12.5px}
+.krK{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.krK:last-child{border-bottom:none}
+.krU{display:flex;align-items:center;gap:10px}.krU>div{flex:1;min-width:0}.krU b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.krU small{display:block;color:#9aa49c;font-size:12.5px;line-height:1.45;margin-top:2px}.krU.pasif b{color:#8d978f}
+.krU button{width:44px;height:44px;flex:none;padding:0;margin:0;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.krSoz{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.krSoz span{padding:3px 9px;border-radius:8px;font-size:12px;background:rgba(255,255,255,.06);color:#cfd5d1}
+.krF{margin-top:12px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}.krF label{display:block;font-size:13px;color:#9aa49c;margin:10px 0 4px}.krF label:first-child{margin-top:0}.krF input:not([type=checkbox]),.krF textarea,.krF select{margin:0}.krF .krC{display:flex;align-items:center;gap:10px;color:inherit;font-size:14px;min-height:40px}.krF .krC input{width:20px;height:20px;margin:0;accent-color:#22a447}
+.krE{display:grid;gap:10px}@media(min-width:620px){.krE{grid-template-columns:1fr 1fr}}.krE label{font-size:13px;color:#9aa49c}.krE input{margin:4px 0 0}
+.krS{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin-top:12px;border-radius:14px;background:#12261a;border:1px solid #23522f}.krS span{flex:1 1 160px;font-size:13.5px}.krS button{width:auto;margin:0;padding:10px 16px}
+.krI{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.5}.krI li{display:flex;gap:10px;padding:3px 0}.krI time{flex:none;min-width:44px;font-variant-numeric:tabular-nums;color:#e8c460}.krI .ok time{color:#7bd88f}.krI li>span{overflow-wrap:anywhere}
+body.acik .krS{background:#e8f6ec;border-color:#b6e0c2}body.acik .krSoz span{background:#eceeec;color:#37423b}body.acik .krF{background:#f7f9f7;border-color:#e2e6e2}body.acik .krK{border-color:#e2e6e2}body.acik .krI time{color:#8a6100}body.acik .krI .ok time{color:#167a34}
