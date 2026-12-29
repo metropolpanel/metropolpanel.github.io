@@ -37,8 +37,8 @@ export function reklamKoy(m, t = reklamSon()) { const c = C.yerlestir(C.yeniKlip
 export const SB = { gj: ['İsim, unvan KJ', 'g'], gh: ['Haber KJ', 'g'], gk: ['Konum', 'g'], gs: ['Şirket Haberi', 'g'], g2: ['Logo', 'g'], gt: ['Siyah transparan', 'g'], jv: ['Jenerik', 'v'], ja: ['Jenerik sesi', 'a', 1] };
 export const sabitVar = (p = S.p) => (p.dizi === 'ana' || /^s/.test(p.dizi || '')) && p.h > p.w * 1.2;
 const sonP = (p, mk) => { const e = iz => p.klipler.filter(c => c.iz === iz && !c.sabit && mk(c.mid)?.rol !== 'jenerik').reduce((m, c) => Math.max(m, son(c)), 0), v = p.izler.filter(i => i.tur === 'v' && !i.sabit); return e('v1') || Math.max(0, ...v.map(i => e(i.id))); };
-// PC kuralı: KJ ancak üç reklam bittikten sonra, en az 5 sn röportaj kalıyorsa girer. Otomatik ve Hibrit montajda uygulanır; hiç reklam yoksa (panel kapalı) uzun videoda KJ kalır
-export const kjGirer = p => { if (!p.pcKural) return true; const mk = id => p.medya.find(m => m.id === id), n = p.klipler.filter(c => c.iz === 'g1' && mk(c.mid)?.rol === 'reklam').length; return n >= 3 || !n && sonP(p, mk) >= 45; };
+// PC kuralı: KJ ancak üç reklam bittikten sonra, en az 5 sn röportaj kalıyorsa girer. Otomatik ve Hibrit montajda uygulanır; üç reklam yoksa KJ hiç konmaz (CLAUDE.md v52)
+export const kjGirer = p => { if (!p.pcKural) return true; const mk = id => p.medya.find(m => m.id === id), n = p.klipler.filter(c => c.iz === 'g1' && mk(c.mid)?.rol === 'reklam').length; return n >= 3; };
 export function sabitle(p = S.p) {
   if (!sabitVar(p)) { if (p.izler.some(i => i.sabit)) { p.klipler = p.klipler.filter(c => !c.sabit); p.izler = p.izler.filter(i => !i.sabit || i.id === 'g2').map(i => { if (i.sabit) { i = { ...i, kilit: false }; delete i.sabit; } return i; }); } return; }
   const mk = id => p.medya.find(m => m.id === id), eskiKj = c => c.tip === 'kj' && !c.sabit && c.iz === 'g1', ids = Object.keys(SB);
