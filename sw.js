@@ -1,4 +1,4 @@
-﻿const K = 'metropol-v242';
+﻿const K = 'metropol-v243';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json', 'guncelleme.js?v=47', 'guncelleme.css?v=47']))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { const a = await caches.keys(); await Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
@@ -11,6 +11,6 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = e.notification.data.url || './';
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ url }); return c.focus(); } return clients.openWindow(url); }));
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { l = [...l].sort((a, b) => (b.frameType === 'top-level') - (a.frameType === 'top-level')); for (const c of l) if ('focus' in c) { c.postMessage({ url }); return c.focus(); } return clients.openWindow(url); }));
 });

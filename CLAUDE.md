@@ -7,3 +7,7 @@
    - `git config user.email "damatreis2303@gmail.com"`
    - E-posta kullanılamıyorsa (gizlilik engeli gibi) yazar adı aynı kalır, e-posta yerine `yazar@metropolpanel.invalid` yazılır. (Tunahan onayladı, 29.12.2026)
 4. Geçmişi yeniden yazma, zorla gönderme (force push) yapma; Tunahan açıkça isterse önce yedek al.
+
+## Stüdyo kuralları
+
+1. Telefonda çıktı alınırken panel arkaya atılır ya da kapanırsa video **baştan başlamaz**, biten parçaların ardından sürer; bitince bildirim gelir. (Tunahan, 29.12.2026)

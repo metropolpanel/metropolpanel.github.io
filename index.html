@@ -1652,6 +1652,10 @@ window.stVid = e => { const yeni = !stF; if (stAc(e)) return true; if (yeni) stF
 window.stKapat = () => { if (!stAcik()) return; stGoster(false); if (history.state && history.state.st) history.back(); };
 addEventListener('popstate', e => { const v = !!(e.state && e.state.st); if (!stF || v === stAcik()) return; if (!v) { let kal = false; try { kal = stPen().studyoGeri(); } catch {} if (kal) return history.pushState({ st: 1 }, ''); } stGoster(v); });   // telefonda geri tuşu kurguyu yarıda kesmesin
 if (history.state && history.state.st) history.replaceState(null, '');
+// Yarım kalan video varsa ya da stüdyo bildirimine dokunulduysa panel açılınca stüdyo da açılır, video kaldığı yerden sürer
+const stIste = new URLSearchParams(location.search).has('studyo'); if (stIste) history.replaceState(null, '', location.pathname);
+const stDonus = () => { let y = false; try { y = localStorage.getItem('stYarimCikti') === '1'; } catch {} if ((y || stIste) && !stAcik()) window.stAc(); };
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', ev => { if (/[?&]studyo=1/.test((ev.data && ev.data.url) || '') && rol) window.stAc(); });
 window.uzakOnzKapat = b => { const k = b.closest('.uzV'); k.innerHTML = k.dataset.b; };
 // Bildirime dokununca ilgili PC açılır
 const uzPcAc = u => { const p = new URL(u, location.href).searchParams.get('pc'); if (p && cihazlar[p]) pcAc(p); };
@@ -2172,7 +2176,7 @@ function baslat() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { duyuruKontrol(); ayarKontrol(); } });
   if (rol === 'yonetici') { kullanimYukle(); msYukle(); setInterval(() => { if (!document.hidden && suankiSekme === 'ayar') { kullanimYukle(); msYukle(); } }, 120000); }
   setTimeout(bildirimHazirla, 4500); sohbetBaslat(); alarmCiz(); setInterval(alarmCiz, 60000);
-  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); ckBaslat(); vsBaslat(); if (sahip) setTimeout(ckHatirlat, 4000);
+  ayarKontrol(); duyuruKontrol(); if (sahip) merkezYukle(); duyListeYukle(); setTimeout(() => sezonKontrol().catch(() => {}).then(mesaiAyKontrol), 2500); ckBaslat(); vsBaslat(); stDonus(); if (sahip) setTimeout(ckHatirlat, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cihazYukle(); komutlariYukle(); olaylariYukle(); } });
 }
 
