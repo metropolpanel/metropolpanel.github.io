@@ -1650,7 +1650,7 @@ window.stAc = e => { if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return tru
 // Herkesin videoları: stüdyo açık değilse listeyle açılır, açıksa liste onun üstünde görünür
 window.stVid = e => { const yeni = !stF; if (stAc(e)) return true; if (yeni) stF.src = 'studyo/?ac=videolar'; else try { stPen().studyo.U.EY.herkes(); } catch {} return false; };
 window.stKapat = () => { if (!stAcik()) return; stGoster(false); if (history.state && history.state.st) history.back(); };
-addEventListener('popstate', e => { const v = !!(e.state && e.state.st); if (stF ? v !== stAcik() : false) stGoster(v); });
+addEventListener('popstate', e => { const v = !!(e.state && e.state.st); if (!stF || v === stAcik()) return; if (!v) { let kal = false; try { kal = stPen().studyoGeri(); } catch {} if (kal) return history.pushState({ st: 1 }, ''); } stGoster(v); });   // telefonda geri tuşu kurguyu yarıda kesmesin
 if (history.state && history.state.st) history.replaceState(null, '');
 window.uzakOnzKapat = b => { const k = b.closest('.uzV'); k.innerHTML = k.dataset.b; };
 // Bildirime dokununca ilgili PC açılır
@@ -1811,7 +1811,7 @@ const skPc = id => (cihazlar[id] || {}).ad || ({ ofis: 'Tuna PC', duygu: 'Duygu 
 const skAcik = () => $('rKayit') && $('p-reklam').classList.contains('on') && !document.hidden;
 async function reklamKayitCiz() {
   if (!skAcik()) return;
-  const [k, e] = await Promise.all([sb.from('reklam_kayit').select('kaynak,video,durum,reklamlar,zaman').in('durum', ['ayrildi', 'kullanildi']).order('zaman', { ascending: false }).limit(12), skEkip ? null : sb.rpc('ekip_listesi')]);
+  const [k, e] = await Promise.all([sb.from('reklam_kayit').select('kaynak,video,durum,reklamlar,zaman,kisi').in('durum', ['ayrildi', 'kullanildi']).order('zaman', { ascending: false }).limit(12), skEkip ? null : sb.rpc('ekip_listesi')]);
   if (e && e.data) skEkip = Object.fromEntries(e.data.map(x => [x.uid, x.ad]));
   if (k.data) skVeri = k.data;
   skCiz();
@@ -1823,8 +1823,8 @@ function skCiz() {
   const satir = (ad, sag, canli, alt, alt2) => `<div class="skS"><div><b>${esc(ad)}</b><span class="${canli ? 'skH' : 'm'}">${esc(sag)}</span></div>${alt ? `<div class="m skV">${esc(alt)}</div>` : ''}${alt2 ? `<div${skTum ? '' : ' class="skV"'}>${esc(alt2)}</div>` : ''}</div>`;
   const ayrik = new Set(skVeri.filter(k => k.durum === 'ayrildi').map(k => k.kaynak));
   const simdi = Object.keys(cihazlar).filter(id => id !== 'yayin' && !ayrik.has(id) && mt(id)).map(id => { const m = mt(id); return satir(skPc(id), (m.durum === 'revize' ? 'revize yapıyor' : 'montajda') + yz(m), true, m.video, ''); });
-  const son = skVeri.map(k => { const tel = k.kaynak === 'telefon', kisi = tel && (skEkip || {})[String(k.video).replace(/^tel-/, '')], hz = k.durum === 'ayrildi';
-    return satir(tel ? (kisi ? kisi + ' · telefon' : 'Telefon') : skPc(k.kaynak), hz ? (tel ? 'çekiyor' : 'hazırlanıyor' + yz(mt(k.kaynak))) + ' · ' + saat(k.zaman) : saat(k.zaman), hz, tel ? '' : k.video.replace(/\.mp4$/i, ''), (k.reklamlar || []).slice().sort((a, b) => a.poz - b.poz).map(r => `${Number(r.poz)}. ${r.firma || r.dosya}`).join(' · ')); });
+  const son = skVeri.map(k => { const tel = k.kaynak === 'telefon', kisi = tel && (skEkip || {})[k.kisi || String(k.video).replace(/^tel-/, '')], hz = k.durum === 'ayrildi';
+    return satir(tel ? (kisi ? kisi + ' · telefon' : 'Telefon') : skPc(k.kaynak), hz ? (tel ? 'çekiyor' : 'hazırlanıyor' + yz(mt(k.kaynak))) + ' · ' + saat(k.zaman) : saat(k.zaman), hz, /^(tel-.*)?$/.test(k.video) ? '' : k.video.replace(/\.mp4$/i, ''), (k.reklamlar || []).slice().sort((a, b) => a.poz - b.poz).map(r => `${Number(r.poz)}. ${r.firma || r.dosya}`).join(' · ')); });
   const l = document.querySelector('#rKayit .skL'), y = l ? l.scrollTop : 0;
   $('rKayit').innerHTML = `<button type="button" class="skU" aria-expanded="${skTum}" onclick="skTum=!skTum;skCiz()"><span>Son kullanımlar</span><i class="ti ti-chevron-${skTum ? 'up' : 'down'}"></i></button><div class="skL${skTum ? ' tum' : ''}">${simdi.concat(son).slice(0, skTum ? 20 : 6).join('') || '<div class="m">Henüz kullanım yok</div>'}</div>`;
   document.querySelector('#rKayit .skL').scrollTop = y;

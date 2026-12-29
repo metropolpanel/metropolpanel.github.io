@@ -89,6 +89,7 @@ video{display:none}
     <button id="yeniden">↺ Yeniden çek</button>
     <a id="indir" class="kaydet" download="metropol-reels.mp4">⬇ Kaydet / Paylaş</a>
   </div>
+  <button id="denemeBtn" style="display:none">Denemeydi, reklamları sayma</button>
   <a href="../" style="color:rgba(255,255,255,.6);font-size:14px;text-decoration:none;margin-top:4px">← Panele dön</a>
 </div>
 
@@ -194,7 +195,7 @@ async function kameraBaslat(ilk = true) {
       const dis = devs.find(d => d.kind === 'audioinput' && /usb|type.?c|dji|rode|wireless|external|kablosuz|mikrofon|headset|airpod/i.test(d.label || ''));
       if (dis) { ses = { deviceId: { exact: dis.deviceId } }; }
     } catch (e) {}
-    const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
+    const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
     akis = await navigator.mediaDevices.getUserMedia({ video: vk, audio: ses });
     // 0.5x geniş açı dene (destekleyen cihazlarda)
     await zoomUygula();
@@ -210,7 +211,7 @@ async function kameraBaslat(ilk = true) {
 // Ön/arka + 0.5x geçişi: sadece video track'i değiştir — reklamlar/KJ/ses yerli yerinde kalsın
 async function videoYenile() {
   try {
-    const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
+    const vk = { facingMode: arka ? 'environment' : 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
     const yeni = await navigator.mediaDevices.getUserMedia({ video: vk, audio: false });
     const yv = yeni.getVideoTracks()[0];
     if (akis) { akis.getVideoTracks().forEach(t => { try { akis.removeTrack(t); t.stop(); } catch (e) {} }); akis.addTrack(yv); }
@@ -224,6 +225,7 @@ async function videoYenile() {
 let sonCizim = 0;
 function ciz() {
   cancelAnimationFrame(cizim); cizim = requestAnimationFrame(ciz);
+  if (performance.now() - sonCizim < 27) return;   // kayıt 30 kare: ekran 60–120 kez yenilense de fazladan çizilmez, telefon yorulup donmaz
   sonCizim = performance.now();
   const W = 1080, H = 1920;
   if (faz === 'jenerik') { jenerikCiz(); return; }
@@ -244,7 +246,15 @@ function ciz() {
     kjCiz();
   }
 }
+// KJ ve karartma yalnız yazı değişince yeniden hazırlanır; her karede gölgeli yazı çizmek telefonu yavaşlatıyordu
+let kjKat = null, kjImza = '';
 function kjCiz() {
+  const im = ['isim', 'unvan', 'haber1', 'haber2'].map(i => ($(i).value || '').trim()).join('|') + '|' + trImg.naturalWidth;
+  if (/^\|*\d+$/.test(im)) return;
+  if (im !== kjImza) { kjKat = kjKat || Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 }); const k = kjKat.getContext('2d'); k.clearRect(0, 0, 1080, 1920); kjYaz(k); kjImza = im; }
+  cx.drawImage(kjKat, 0, 0);
+}
+function kjYaz(cx) {
   const W = 1080;
   const isim = ($('isim').value || '').trim(), unvan = ($('unvan').value || '').trim();
   const h1 = ($('haber1').value || '').trim(), h2 = ($('haber2').value || '').trim();
@@ -378,12 +388,17 @@ function jenerikBitir() {
   faz = 'bekle'; bilgi('');
   try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
 }
+// Deneme çekimiyse sayılan reklamlar sıraya geri döner
+let sonKayit = null;
+$('denemeBtn').onclick = async () => { if (!sonKayit) return; const b = $('denemeBtn'); b.disabled = true; const { error } = await sb.rpc('reklam_deneme_geri', { p_kayit: sonKayit }); b.disabled = false; if (error) { b.textContent = 'Olmadı, tekrar dene'; return; } sonKayit = null; b.textContent = '✓ Reklamlar geri çekildi, sayılmadı'; b.disabled = true; };
 async function reklamKullanildiYap() {
+  sonKayit = null; $('denemeBtn').style.display = 'none'; $('denemeBtn').disabled = false; $('denemeBtn').textContent = 'Denemeydi, reklamları sayma';
   const ids = kayitIds.slice(0, aktifReklam + 1); kayitIds = []; const ay = ayrim; ayrim = null; // sadece ekrana gelen reklamlar sayılır
   if (!ids.length) return;
   try {
-    const { error } = ay ? await sb.rpc('reklam_onay_tel', { p_kayit: ay, p_ids: ids }) : await sb.rpc('reklam_kullan', { p_ids: ids });
-    if (error) bilgi('Rotasyon kaydı hata: ' + error.message);
+    const ad = ($('isim').value || '').trim(), hb = ($('haber1').value || '').trim();
+    const { data, error } = await sb.rpc('reklam_tel_bitir', { p_kayit: ay, p_ids: ids, p_video: [ad, hb].filter(Boolean).join(' - ') || 'Telefon çekimi' });
+    if (error) bilgi('Rotasyon kaydı hata: ' + error.message); else { sonKayit = data; $('denemeBtn').style.display = ''; }
   } catch (e) { bilgi('Rotasyon kaydı hata'); }
 }
 function kayitDur() {

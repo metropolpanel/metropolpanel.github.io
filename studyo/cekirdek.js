@@ -7,6 +7,8 @@ export const $ = i => { let e = document.getElementById(i); if (!e) for (const p
 // Ekran döngüsü: ana pencere tamamen örtülürse kareyi görünen ayrı pencere sürdürür
 const don = []; let donN = 0; const donBas = () => { const t = ++donN; (gorunenP()?.w || window).requestAnimationFrame(() => { if (t !== donN) return; donBas(); for (const f of don) try { f(performance.now()); } catch (e) { console.error(e); } }); }; export const gorunenP = () => document.hidden ? [...PENC.values()].find(p => !p.w.closed && !p.d.hidden) : null; export const kareDon = f => { don.push(f); if (don.length === 1) donBas(); }; export const donYenile = donBas; document.addEventListener('visibilitychange', donBas);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// Çekimin kare hızına takılmadan uyan çıktı hızı: 60, 120 ve 240 → 30, 50 → 25, 48 → 24 (tam bölünür); 20, 45 gibi hızlar olduğu gibi kalır
+export const fpsSec = f => { if (!(f > 0)) return 25; const y = [24, 25, 30, 48, 50, 60, 120, 240].map(s => [Math.abs(f - s) / s, s]).sort((a, b) => a[0] - b[0])[0]; return y[0] < .035 ? { 48: 24, 50: 25, 60: 30, 120: 30, 240: 30 }[y[1]] || y[1] : Math.min(60, Math.max(15, Math.round(f))); };
 export const uid = (o = 'k') => o + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const kis = (v, a, b) => Math.min(b, Math.max(a, v));
 export const bekle = ms => new Promise(r => setTimeout(r, ms));
@@ -43,7 +45,7 @@ export const depo = {
 };
 let kayitZ;
 export const kaydet = () => { clearTimeout(kayitZ); emit('kayit', 'bekliyor'); kayitZ = setTimeout(kaydetSimdi, 500); };
-export const kaydetSimdi = async () => { clearTimeout(kayitZ); S.p.zaman = Date.now(); const k = await depo.koy('proje', S.p.id, JSON.parse(JSON.stringify(S.p))); await depo.koy('ayar', 'son', S.p.id); emit('kayit', k ? 'tamam' : 'yok'); };
+export const kaydetSimdi = async () => { clearTimeout(kayitZ); S.p.zaman = Date.now(); const y = JSON.parse(JSON.stringify(S.p)); if (S.adimOnce?.prj === S.p.id) Object.assign(y, JSON.parse(S.adimOnce.f), { kunye: y.kunye }); const k = await depo.koy('proje', S.p.id, y); await depo.koy('ayar', 'son', S.p.id); emit('kayit', k ? 'tamam' : 'yok'); };
 
 // ---- Geçmiş ----
 const DIZIA = ['w', 'h', 'fps', 'izler', 'klipler', 'isaretler', 'giris', 'cikis'], ALAN = [...DIZIA, 'kunye', 'onay', 'dizi', 'diziAd', 'diziler', 'anaSes'];
@@ -54,8 +56,12 @@ export const gecmiseKoy = (ad, once, kim) => { S.gecmis.push({ ad, once, kim, z:
 export const elIsaretle = once => { const e = new Map(JSON.parse(once).klipler.map(c => [c.id, JSON.stringify(c)])); S.p.klipler.forEach(c => { if (e.get(c.id) !== JSON.stringify(c)) c.el = 1; }); };
 let kilit_ = () => false; export const kilitAyar = f => kilit_ = f;
 export function degistir(ad, f, kim) { if (S.mesgul && !kim) return emit('mesgul'); if (!kim && kilit_()) return emit('canlikilit'); const o = foto(); const s = f(); if (foto() !== o) { if (!kim) elIsaretle(o); if (S.p.onay && !/onay/i.test(ad)) S.p.onay = null; gecmiseKoy(ad, o, kim); kaydet(); } emit('proje'); return s; }
-export function geriAl() { if (S.mesgul) return emit('mesgul'); const g = S.gecmis.pop(); if (!g) return; S.ileri.push({ ...g, sonra: foto() }); fotoYukle(g.once); kaydet(); emit('proje'); }
-export function yinele() { if (S.mesgul) return emit('mesgul'); const g = S.ileri.pop(); if (!g) return; S.gecmis.push(g); fotoYukle(g.sonra); kaydet(); emit('proje'); }
+export function geriAl() { if (S.mesgul) return emit('mesgul'); const g = S.gecmis.pop(); if (!g) return; S.ileri.push({ ...g, sonra: foto() }); if (g.medya) S.p.medya.push(...g.medya.filter(m => !med(m.id))); fotoYukle(g.once); kaydet(); emit('proje'); }
+export function yinele() { if (S.mesgul) return emit('mesgul'); const g = S.ileri.pop(); if (!g) return; S.gecmis.push(g); if (g.medya) S.p.medya = S.p.medya.filter(m => !g.medya.some(q => q.id === m.id)); fotoYukle(g.sonra); kaydet(); emit('proje'); }
+
+// Dosyayı projeden çıkarır ama hemen silmez: Geri al ile döner. Dosyanın kendisi proje kapanınca ya da stüdyo yeniden açılınca temizlenir
+export async function medyaCikar(ids, ad = 'Dosya silindi') { if (S.mesgul) return emit('mesgul'); if (kilit_()) return emit('canlikilit'); const s = new Set(ids), once = foto(), l = S.p.medya.filter(m => s.has(m.id)), at = q => q.filter(c => !s.has(c.mid)); if (!l.length) return; S.p.klipler = at(S.p.klipler); S.p.diziler = Object.fromEntries(Object.entries(S.p.diziler).map(([k, d]) => [k, { ...d, klipler: at(d.klipler) }])); S.p.medya = S.p.medya.filter(m => !s.has(m.id)); S.p.onay = null; gecmiseKoy(ad, once); S.gecmis[S.gecmis.length - 1].medya = l; S.sec = new Set([...S.sec].filter(klip)); kaydet(); emit('proje'); emit('medya'); await depo.koy('ayar', 'cop', [...new Set([...(await depo.al('ayar', 'cop') || []), ...s])]); return true; }
+export async function copBosalt() { const c = await depo.al('ayar', 'cop'); if (!c?.length) return; const l = await depo.hepsi('proje'), var_ = new Set([S.p, ...l].flatMap(p => (p.medya || []).map(m => m.id))); for (const i of c) if (!var_.has(i)) { await depo.sil('dosya', i); await depo.sil('analiz', i); } await depo.sil('ayar', 'cop'); }
 
 // ---- Sorgular ----
 export const klip = id => S.p.klipler.find(c => c.id === id);
