@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metropol Business</title>
+<meta name="claude:search" content="Metropol Business: modüler işletme yönetim paneli demosu. Beş örnek firma arasında geçiş, yönetici ve personel hesapları, hızlı satış, barkod okutma, stok, cari, görev, duyuru ve sektörel iş akışı modülleri. Mobilde alt menü, masaüstünde sol menü; açık ve koyu tema. ERP, POS, stok takip ve servis yönetimi uygulamasına benzer.">
+<meta name="theme-color" content="#121316">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#111214);--sf:light-dark(#ffffff,#1a1b1f);--sf2:light-dark(#efede8,#23242a);--ln:light-dark(#e4e1da,#2c2d34);--ink:light-dark(#17171a,#eeeef0);--mu:light-dark(#6d6c72,#9a9aa3);--ac:#ff6b2c;--r:18px;--sh:light-dark(0 1px 2px #0000000d,0 1px 0 #ffffff08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.ttl{font-family:Outfit,Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s,background .2s,opacity .2s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;width:100%}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:18px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--ln);background:var(--sf)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 17px Outfit}
+.cosel{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--sf2);text-align:left;width:100%;margin-bottom:10px}
+.codot{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--mu);font-weight:500;width:100%;text-align:left}
+.nav:hover{background:var(--sf2);color:var(--ink)}
+.nav.on{background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--ink)}
+.nav .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--mc);background:color-mix(in srgb,var(--mc) 14%,transparent)}
+.nav.on .ic{background:var(--mc);color:#fff}
+.main{padding:0 0 100px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px)}
+.top h1{font-size:26px;flex:1}
+.seg{display:flex;background:var(--sf2);border-radius:12px;padding:3px}
+.seg button{padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mu)}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px #0002}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sf2);position:relative}
+.badge{position:absolute;top:4px;right:4px;min-width:17px;height:17px;border-radius:9px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.pg{padding:6px 28px;animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.card h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .more{margin-left:auto;font:500 13px Inter;color:var(--mu)}
+.hero{border-radius:24px;padding:24px;color:#fff;background:var(--ac);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.hero:after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:#ffffff1f}
+.hero .big{font:700 clamp(34px,5vw,50px)/1 Outfit;letter-spacing:-.02em;margin:6px 0}
+.hero .sub{opacity:.85;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#ffffff2e}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .l{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.kpi .v{font:600 26px Outfit;letter-spacing:-.01em}
+.kpi .d{font-size:12px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:4px;display:inline-block}
+.bars{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px}
+.bars .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bars .s{flex:1;width:100%;display:flex;align-items:flex-end;gap:4px}
+.bars i{flex:1;border-radius:7px 7px 3px 3px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bars span{font-size:12px;color:var(--mu)}
+.hb{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;padding:5px 0}
+.hb .t{height:10px;border-radius:6px;background:var(--sf2);overflow:hidden}.hb .t i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}
+.row .m{flex:1}.row .m b{display:block;font-weight:600}.row .m small{color:var(--mu)}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:600 14px Outfit;color:#fff;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:13px;font-weight:600;background:var(--sf2);min-height:44px}
+.btn.p{background:var(--ac);color:#fff}
+.btn.k{background:var(--ink);color:var(--bg)}
+.btn.s{padding:6px 11px;min-height:34px;font-size:13px;border-radius:10px}
+.tag{display:inline-block;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:600}
+.ai{background:light-dark(#1c1b22,#24222e);color:#f3f1ff;border:0}
+.ai p{margin:6px 0;color:#d9d6ea}
+.cursor{display:inline-block;width:8px;height:16px;background:#c6b8ff;vertical-align:-3px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--sf);border:1px solid var(--ln);font-size:13px;font-weight:600;color:var(--mu)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pr{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative}
+.pr:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0000001a}
+.ph{aspect-ratio:4/3;border-radius:11px;display:grid;place-items:center;color:#fff;font:700 24px Outfit;position:relative;overflow:hidden}
+.ph:after{content:"";position:absolute;inset:auto -20% -50% auto;width:80%;aspect-ratio:1;border-radius:50%;background:#ffffff26}
+.pr b{font-size:14px;line-height:1.25}.pr small{color:var(--mu);font-size:12px}
+.pr .pz{font:600 16px Outfit}
+.low{position:absolute;top:16px;left:16px;z-index:1;background:#ff3b5c;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px}
+.cart{position:sticky;top:80px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;border-top:1px solid var(--ln)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:10px;background:var(--sf2);display:grid;place-items:center}
+.qty input{width:62px;text-align:center;padding:5px;border-radius:9px}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pay button{padding:12px 6px;border-radius:13px;background:var(--sf2);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent}
+.pay button.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font:600 30px Outfit;margin:8px 0 12px}
+.tot span{font:500 14px Inter;color:var(--mu)}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{background:var(--sf2);border-radius:18px;padding:12px;scroll-snap-align:start}
+.col h4{margin:2px 4px 10px;font:600 14px Outfit;display:flex;gap:8px;align-items:center}
+.kc{background:var(--sf);border-radius:14px;padding:12px;margin-bottom:10px;border:1px solid var(--ln);animation:up .3s}
+.kc b{display:block}.kc small{color:var(--mu);display:block}
+.kc .f{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mu);font-size:12px;padding:8px 10px}
+td{padding:10px;border-top:1px solid var(--ln)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.bnav{display:none}
+.ov{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--sf);border-radius:24px;padding:20px;width:min(480px,100%);max-height:88vh;overflow:auto;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.sheet h2{font-size:22px;margin-bottom:14px;display:flex;align-items:center}
+.sheet h2 button{margin-left:auto}
+.fld{display:grid;gap:6px;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--mu)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toasts{position:fixed;top:16px;right:16px;z-index:60;display:grid;gap:8px;width:min(340px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;animation:tin .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px #0003}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+.scan{position:relative;aspect-ratio:4/3;border-radius:18px;background:#0b0b0d;overflow:hidden;display:grid;place-items:center;margin-bottom:12px}
+.scan .fr{width:70%;height:46%;border:3px solid #fff;border-radius:14px;position:relative;opacity:.9}
+.scan .las{position:absolute;left:8%;right:8%;height:2px;background:#ff3b5c;box-shadow:0 0 12px #ff3b5c;animation:las 1.4s ease-in-out infinite alternate}
+@keyframes las{from{top:28%}to{top:70%}}
+.bc{display:flex;gap:2px;height:46px;align-items:stretch}.bc i{background:#fff}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--ln);position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--ac)}.sw.on:after{left:21px}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.lan{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:8px 10px;border-radius:10px;background:var(--sf2);margin-top:auto}
+.led{width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 4px #2fbf7133}
+.mcart{display:none}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.pos{grid-template-columns:minmax(0,1fr)}.cart{display:none}.mcart{display:flex}}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}.side{display:none}
+.top{padding:12px 16px}.top h1{font-size:22px}.pg{padding:4px 16px}
+.g3,.g2,.hero{grid-template-columns:minmax(0,1fr)}
+.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:color-mix(in srgb,var(--sf) 88%,transparent);backdrop-filter:blur(18px);border:1px solid var(--ln);border-radius:22px;padding:6px;justify-content:space-around;box-shadow:0 10px 30px #0000002e}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mu);padding:6px 0;border-radius:15px}
+.bnav button.on{color:var(--mc);background:color-mix(in srgb,var(--mc) 13%,transparent)}
+.mcart{position:fixed;left:16px;right:16px;bottom:84px;z-index:29}
+.hide-m{display:none}
+.ov{align-items:flex-end;padding:0}.sheet{border-radius:24px 24px 0 0;width:100%}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mu)}.stack td:empty{display:none}.g4{gap:10px}.kpi .v{font-size:21px}}
+.hero .g3{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:600px){.hero .ttl{font-size:15px!important}}
+html.film *{animation:none!important;transition:none!important;scrollbar-width:none}html.film .toasts{display:none}html.film.ph .top{padding-top:60px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="root"><p style="padding:40px;font-family:Outfit,sans-serif;font-size:22px">Metropol Business yükleniyor…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+{
+const {useState,useEffect,useRef,useMemo}=React;
+const html=htm.bind(React.createElement);
+const FILM=/film/.test(location.search);if(FILM){document.documentElement.classList.add('film');if(/film=ph/.test(location.search))document.documentElement.classList.add('ph')}
+
+/* ---------- ikonlar ---------- */
+const P={
+home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+cart:'M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6M9 20h.01M17 20h.01',
+box:'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+flow:'M4 6h6v5H4zM14 13h6v5h-6zM10 8.5h4a2 2 0 0 1 2 2V13',
+wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h.01',
+check:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
+bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+server:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+sun:'M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M4 12H2M22 12h-2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10',
+moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5',
+scan:'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8',
+plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M18 6 6 18M6 6l12 12',
+search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',
+spark:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',arrow:'M5 12h14M13 6l6 6-6 6',
+grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+card:'M2 6h20v12H2zM2 10h20',cash:'M2 7h20v10H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+note:'M4 4h12l4 4v12H4zM8 12h8M8 16h5',swap:'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+up:'M12 19V5M6 11l6-6 6 6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+wifi:'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01',
+file:'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6'
+};
+const I=({n,s=20,w=1.9})=>html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${P[n]}/></svg>`;
+
+/* ---------- yardımcılar ---------- */
+const tl=v=>'₺'+Math.round(v).toLocaleString('tr-TR');
+const nf=v=>(+v).toLocaleString('tr-TR',{maximumFractionDigits:1});
+const now=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const ini=s=>s.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const rnd=seed=>()=>(seed=(seed*9301+49297)%233280)/233280;
+const HUES=['#ff6b2c','#f2b705','#e2557a','#6c5ce7','#e63946','#ff9f1c','#0fa968','#3a86ff','#c2410c','#d946ef','#8a6c4d','#475569'];
+const DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const MC={dash:'var(--ac)',sale:'#ff5a4e',stock:'#e0a000',flow:'#6c5ce7',cari:'#d946ef',task:'#ff8a3d',ann:'#ec4899',team:'#3a86ff',log:'#8a6c4d',sys:'#475569'};
+
+/* ---------- örnek firmalar (kurgusal) ---------- */
+const CO=[
+{id:'eki',name:'Ekizoğlu Hırdavat',sec:'Hırdavat & Yapı Market',color:'#ff6b2c',icon:'box',base:38000,dep:['Mağaza','Ana Depo'],
+flow:{t:'Sipariş toplama',ic:'box',st:['Yeni','Toplanıyor','Hazır','Teslim']},
+p:[['Darbeli Matkap 750W','Voltra','Elektrikli Alet','adet',1850,2690,6,14,4],['Vida Seti 200 parça','Kuvvet','Bağlantı','paket',95,165,40,120,25],['Silikon Şeffaf 280ml','Akyapı','Kimyasal','adet',58,99,3,30,10],['Bahçe Hortumu ½"','Yeşilhat','Bahçe','m',14,26,180,400,50],['Çekiç 500g','Demirtaş','El Aleti','adet',140,235,22,30,8],['Boya Rulosu 25cm','Renkpa','Boya','adet',45,85,35,60,10],['Kablo NYA 2,5mm','Akım','Elektrik','m',22,38,260,900,100],['Dübel 8mm','Kuvvet','Bağlantı','paket',30,59,60,140,20],['Su Terazisi 60cm','Demirtaş','El Aleti','adet',210,345,2,8,4],['Çivi 5cm','Yerli','Bağlantı','kg',48,82,35,90,15],['Lazer Metre 40m','Voltra','Ölçüm','adet',980,1490,5,6,3],['Zımpara P120','Renkpa','Boya','paket',36,70,18,40,10]],
+c:[['Usta Kerem Yalın',4200],['Yıldız Tadilat',12850],['Selin Arıkan',0],['Bora Elektrik',6400],['Nur Apartman Yön.',1900]],
+s:['Emre Kaya','Zeynep Ak','Murat Tan','Elif Su'],
+f:[['Bora Elektrik – 120m kablo','Teslimat 14:00',0,5400],['Yıldız Tadilat – boya seti','Kurye',1,3120],['Okul tadilatı – vida/dübel','Toplu',2,8800],['Selin Arıkan – bahçe','Mağazadan alım',3,690],['Nur Apt. – silikon x20','Mağaza',0,1980]]},
+{id:'ozg',name:'Özgürler İnşaat',sec:'İnşaat Malzemesi & Taahhüt',color:'#e0a000',icon:'flow',base:96000,dep:['Merkez Depo','Şantiye Depo'],
+flow:{t:'Teklif → Şantiye',ic:'flow',st:['Teklif','Onaylandı','Sevkiyatta','Şantiyede']},
+p:[['Portland Çimento 50kg','Kaleçim','Bağlayıcı','paket',185,245,320,900,200],['İnşaat Demiri Ø12','Demsan','Demir','kg',21,27,8000,22000,5000],['Gazbeton 60x25','Hafifblok','Duvar','adet',62,84,1200,3000,800],['Tuğla 13.5','Kızıltoprak','Duvar','adet',6,8.5,9000,15000,5000],['Kum (elenmiş)','Ocak','Agrega','kg',0.6,0.9,60000,120000,30000],['Alçı Sıva 30kg','Beyazsıva','Sıva','paket',165,215,140,400,100],['XPS Levha 5cm','Termo','Yalıtım','adet',210,280,90,300,120],['PVC Boru Ø100','Akışkan','Tesisat','m',58,79,400,1200,300],['Hasır Çelik Q188','Demsan','Demir','adet',890,1090,60,140,40],['Su Yalıtım Membranı','Termo','Yalıtım','m',75,104,300,500,150]],
+c:[['Akdeniz Konut A.Ş.',184000],['Yamaç Villaları',62500],['Belde Yapı Koop.',0],['Taşçı Müteahhitlik',41800],['Güneşli Sitesi',9300]],
+s:['Hakan Öz','Ayşe Gül','Serkan Er','Okan Taş'],
+f:[['Akdeniz Konut – B blok demir','24 ton',2,648000],['Yamaç Villaları – gazbeton','3 tır',1,252000],['Taşçı – çimento 400 torba','Teklif v2',0,98000],['Güneşli Sitesi – yalıtım','Şantiye 2',3,74500],['Belde Koop. – kum/çakıl','Teklif',0,36000],['Akdeniz Konut – hasır çelik','Sevk 2/3',2,130800]]},
+{id:'irm',name:'İrem Mobilya',sec:'Mobilya Üretim & Satış',color:'#e2557a',icon:'grid',base:54000,dep:['Showroom','Atölye'],
+flow:{t:'Ölçü → Üretim → Montaj',ic:'grid',st:['Ölçü','Üretimde','Montaj planı','Teslim']},
+p:[['Köşe Takımı Lina','İrem','Oturma','adet',21000,32900,2,3,2],['Yemek Masası Meşe','İrem','Yemek','adet',9800,15400,3,4,2],['Sandalye Nova','İrem','Yemek','adet',1450,2390,16,24,12],['Gardırop 3 Kapaklı','İrem','Yatak Odası','adet',12500,19800,1,2,2],['Baza + Başlık 160','Uyku','Yatak Odası','adet',7400,11900,4,5,2],['TV Ünitesi Arya','İrem','Oturma','adet',5600,8900,3,2,2],['Döşemelik Kumaş','Tekstilya','Hammadde','m',180,260,40,220,60],['MDF Lam 18mm','Orman','Hammadde','adet',890,1150,10,64,20],['Menteşe Frenli','Baglı','Aksesuar','paket',140,220,8,40,10],['Sünger D32','Yumuş','Hammadde','kg',95,135,30,160,40]],
+c:[['Defne Uçar',18400],['Kaan & Melis Durmaz',0],['Otel Lavanta',96500],['Arda Kılıç',7400],['Ofis Merkez Plaza',33200]],
+s:['İrem Ş.','Can Yurt','Deniz Ay','Tolga Ece'],
+f:[['Defne Uçar – mutfak dolabı','Ölçü: Sal 10:00',0,46000],['Otel Lavanta – 24 baza','Üretim %60',1,285600],['Arda Kılıç – gardırop özel','Montaj Cuma',2,23800],['Ofis Merkez – toplantı masası','Üretim %20',1,41000],['Kaan & Melis – köşe takımı','Teslim edildi',3,32900]]},
+{id:'ozb',name:'Özbu Oto Çelik',sec:'Toptan Çelik & Tedarik',color:'#6c5ce7',icon:'swap',base:142000,dep:['Merkez Depo','Liman Antrepo'],
+flow:{t:'Toptan tedarik',ic:'swap',st:['Talep','Tedarikçide','Yolda','Depoda']},
+p:[['DKP Sac 2mm','Ereğli Tip','Sac','kg',32,41,18000,40000,10000],['Kutu Profil 40x40','ÇelikPro','Profil','m',62,82,2400,6000,1500],['Çelik Boru Ø50','ÇelikPro','Boru','m',88,116,900,3000,800],['Köşebent 50x5','Demsan','Profil','m',44,59,1600,3500,1000],['Lama 40x5','Demsan','Lama','kg',30,39,5000,9000,3000],['Galvaniz Sac 1mm','Parlak','Sac','adet',780,990,120,400,150],['Kaynak Teli 1.0','Arkon','Sarf','kg',96,135,300,800,250],['Çelik Halat 10mm','Halatsan','Halat','m',38,54,1200,2200,800],['Paslanmaz Levha 304','İnoks','Sac','kg',148,189,900,2000,600]],
+c:[['Karoser Sanayi Ltd.',212000],['Demirci Usta Atölye',14800],['Yapı Çelik Konstr.',98600],['Ege Römork',47200],['Kuzey Tarım Makine',0]],
+s:['Okan Bulut','Gizem Sarı','Ali Rıza','Burcu Kar'],
+f:[['Ereğli tip sac – 40 ton','Tedarikçi onayı',1,1280000],['Profil 40x40 – 6.000m','TIR 34 ABC 12',2,372000],['Kaynak teli – 2 ton','Talep',0,192000],['Paslanmaz 304 – 5 ton','Antrepoya girdi',3,740000],['Galvaniz – 600 levha','Talep',0,468000]]},
+{id:'kap',name:'Kaplanlar Oto',sec:'Oto Servis & Yedek Parça',color:'#e63946',icon:'cash',base:46000,dep:['Servis Rafı','Yedek Parça Depo'],
+flow:{t:'Servis iş emirleri',ic:'flow',st:['Araç kabul','Arıza tespiti','Parça bekliyor','Tamirde','Teslime hazır']},
+p:[['Motor Yağı 5W-30 4L','Motorex','Yağ','adet',890,1290,14,40,12],['Yağ Filtresi','Filtron','Filtre','adet',140,240,22,60,15],['Fren Balatası Ön','Stopmax','Fren','paket',780,1250,6,18,6],['Akü 72Ah','Enerjik','Elektrik','adet',2900,3990,3,9,4],['Silecek Takımı','Netgörüş','Aksesuar','paket',260,420,12,20,6],['Antifriz 3L','Soğuksu','Sıvı','adet',240,380,18,30,8],['Buji (4\'lü)','Ateşli','Ateşleme','paket',520,840,4,16,6],['Hava Filtresi','Filtron','Filtre','adet',190,320,15,30,10],['Triger Seti','Kayışlı','Motor','paket',3400,4950,2,5,2],['İşçilik (saat)','Servis','Hizmet','adet',0,900,999,0,0]],
+c:[['34 KLM 482 – Mert A.',3850],['06 BRS 119 – Filo Kargo',28400],['35 TY 2207 – Seda K.',0],['16 NB 640 – Taksi Durağı',11200],['41 ZE 330 – Ufuk B.',2100]],
+s:['Kaan Kaplan','Yusuf Er','Mert Usta','Ece Nil'],
+f:[['34 KLM 482 – periyodik bakım','Kabul 09:10',0,4200],['06 BRS 119 – fren sesi','Tespit: balata+disk',1,6900],['16 NB 640 – triger','Parça yolda',2,8700],['41 ZE 330 – akü/şarj','Tamirde',3,4800],['35 TY 2207 – klima gazı','Hazır, arandı',4,1750],['06 BRS 207 – yağ değişimi','Kabul',0,2300]]}
+];
+
+const NAMES={dash:'Panel',sale:'Hızlı Satış',stock:'Stok & Ürün',flow:'',cari:'Cari Hesap',task:'Görevler',ann:'Duyurular',team:'Ekip & Yetki',log:'İşlem Geçmişi',sys:'Sistem'};
+const ICN={dash:'home',sale:'cart',stock:'box',cari:'wallet',task:'check',ann:'bell',team:'users',log:'hist',sys:'server'};
+const PERMS=['Satış','İndirim','Stok düzenle','Cari','Raporlar','Transfer'];
+
+function build(co,i){
+  const r=rnd(i*97+13);
+  const products=co.p.map((a,k)=>({id:co.id+k,name:a[0],brand:a[1],cat:a[2],unit:a[3],buy:a[4],sell:a[5],stock:[a[6],a[7]],min:a[8],code:'869'+String(1e9+Math.floor(r()*9e9)).slice(0,10),sold:Math.round(r()*40)}));
+  products.forEach((p,k)=>{if(k%4===2&&p.min){p.stock=[Math.round(p.min*0.3),Math.round(p.min*0.5)]}});
+  const staff=co.s.map((n,k)=>({id:k,name:n,role:k?'Personel':'Yönetici',sales:Math.round(co.base*(0.5+r())*1.2),ops:Math.round(20+r()*60),perms:k?PERMS.filter(()=>r()>.45).concat('Satış').filter((v,i,a)=>a.indexOf(v)===i):PERMS.slice()}));
+  const days=DAYS.map((_,k)=>Math.round(co.base*(0.65+r()*0.7)*(k>4?0.8:1)));days[6]=Math.round(co.base*0.42);
+  const exp=days.map(v=>Math.round(v*(0.55+r()*0.2)));
+  const tx=Array.from({length:7},(_,k)=>{const p=products[Math.floor(r()*products.length)];const q=Math.ceil(r()*4);return{id:'t'+k,t:(9+k)+':'+String(Math.floor(r()*59)).padStart(2,'0'),type:['Nakit','Kart','Veresiye'][k%3],desc:p.name+' × '+q,amount:p.sell*q,who:co.s[k%4]}}).reverse();
+  return{products,staff,days,exp,tx,month:Math.round(co.base*21.5),
+    customers:co.c.map((c,k)=>({id:k,name:c[0],bal:c[1],phone:'05'+(30+k)+' '+(100+Math.floor(r()*899))+' '+(10+k)+' '+(20+k*7)})),
+    flow:co.f.map((f,k)=>({id:k,t:f[0],sub:f[1],st:f[2],amt:f[3],who:co.s[k%4]})),
+    tasks:[{id:1,t:'Raf etiketlerini güncelle',who:co.s[1],done:false,due:'Bugün'},{id:2,t:'Kritik stok siparişini onayla',who:co.s[0],done:false,due:'Bugün'},{id:3,t:'Haftalık sayım – '+co.dep[1],who:co.s[2],done:true,due:'Dün'},{id:4,t:'Bekleyen tahsilatları ara',who:co.s[3],done:false,due:'Yarın'}],
+    ann:[{id:1,t:'Cumartesi mesaisi 09:00–15:00 arası olacak.',who:co.s[0],at:'Dün 18:20'},{id:2,t:'Yeni fiyat listesi sisteme yüklendi, etiketleri kontrol edin.',who:co.s[0],at:'Bugün 08:45'}],
+    backups:['Bugün 03:00','Dün 03:00','19 Ara 03:00']};
+}
+const total=p=>p.stock[0]+p.stock[1];
+
+/* ---------- ortak bileşenler ---------- */
+function Sheet({title,onClose,children}){
+  return html`<div className="ov" onClick=${e=>e.target===e.currentTarget&&onClose()}><div className="sheet" role="dialog" aria-label=${title}><h2>${title}<button className="ib" onClick=${onClose} aria-label="Kapat"><${I} n="x"/></button></h2>${children}</div></div>`;
+}
+const Field=({l,children})=>html`<label className="fld">${l}${children}</label>`;
+const Av=({n,c})=>html`<div className="av" style=${{background:c||HUES[n.length%HUES.length]}}>${ini(n)}</div>`;
+const Card=({title,icon,color,more,children,style,className=''})=>html`<section className=${'card '+className} style=${style}>${title&&html`<h3>${icon&&html`<span style=${{color}}><${I} n=${icon} s=${18}/></span>`}${title}${more&&html`<span className="more">${more}</span>`}</h3>`}${children}</section>`;
+const catColor=(cat,list)=>HUES[(list.indexOf(cat)*5+2)%HUES.length];
+
+/* ---------- PANEL ---------- */
+function Dash({co,d,role,me,go}){
+  const today=d.days[6],week=d.days.reduce((a,b)=>a+b,0),wexp=d.exp.reduce((a,b)=>a+b,0);
+  const month=d.month+today,mexp=Math.round(month*0.64);
+  const crit=d.products.filter(p=>p.min&&total(p)<=p.min*1.2);
+  const mx=Math.max(...d.days,...d.exp);
+  const top=[...d.products].sort((a,b)=>b.sold*b.sell-a.sold*a.sell).slice(0,5);const tmx=top[0].sold*top[0].sell||1;
+  const recv=d.customers.reduce((a,c)=>a+c.bal,0);
+  const smx=Math.max(...d.staff.map(s=>s.sales));
+  if(role==='staff'){
+    const mine=d.tasks.filter(t=>t.who===me&&!t.done);const myS=d.staff.find(s=>s.name===me);
+    return html`<div className="grid">
+      <div className="hero"><div><span className="pill"><${I} n="spark" s=${14}/> Merhaba ${me.split(' ')[0]}</span><div className="big">${tl(myS.sales/9)}</div><div className="sub">Bugünkü satışın · ${myS.ops} işlem bu ay</div></div>
+      <div className="grid g2" style=${{alignContent:'end'}}><button className="btn" style=${{background:'#fff',color:'#111'}} onClick=${()=>go('sale')}><${I} n="cart"/>Hızlı satış</button><button className="btn" style=${{background:'#ffffff2e',color:'#fff'}} onClick=${()=>go('sale','scan')}><${I} n="scan"/>Barkod okut</button></div></div>
+      <div className="grid g2">
+        <${Card} title="Görevlerim" icon="check" color=${MC.task} more=${mine.length+' açık'}>${mine.length?mine.map(t=>html`<div className="row" key=${t.id}><span className="dot" style=${{background:MC.task}}></span><div className="m"><b>${t.t}</b><small>${t.due}</small></div></div>`):html`<p className="mu">Açık görevin yok, harika.</p>`}<//>
+        <${Card} title="Son duyuru" icon="bell" color=${MC.ann}>${d.ann.slice(-1).map(a=>html`<p key=${a.id} style=${{margin:0,fontSize:17}}>${a.t}</p><p className="mu sm">${a.who} · ${a.at}</p>`)}<//>
+      </div>
+      <${Card} title="Kritik stok" icon="box" color=${MC.stock} more="Satışta dikkat">${crit.slice(0,4).map(p=>html`<div className="row" key=${p.id}><div className="m"><b>${p.name}</b><small>${p.brand}</small></div><span className="tag" style=${{background:'#ff3b5c22',color:'#ff3b5c'}}>${nf(total(p))} ${p.unit}</span></div>`)}<//>
+    </div>`;
+  }
+  return html`<div className="grid">
+    <div className="hero">
+      <div><span className="pill"><span className="led" style=${{background:'#fff',boxShadow:'0 0 0 4px #ffffff40'}}></span> Canlı · ${co.sec}</span>
+        <div className="big">${tl(today)}</div><div className="sub">Bugünkü ciro · ${d.tx.length} işlem · son işlem ${d.tx[0]?.t||'-'}</div></div>
+      <div className="grid g3" style=${{alignContent:'end',position:'relative',zIndex:1}}>
+        ${[['Hafta',week],['Ay',month],['Kâr (ay)',month-mexp]].map(([l,v])=>html`<div key=${l} style=${{background:'#ffffff24',borderRadius:14,padding:'12px'}}><div className="sub">${l}</div><div className="ttl" style=${{fontSize:20,marginTop:4}}>${tl(v)}</div></div>`)}
+      </div>
+    </div>
+    <div className="grid g4">
+      ${[['Gelir (hafta)',tl(week),'+%8,4','#0fa968','#0fa968'],['Gider (hafta)',tl(wexp),'+%2,1','#e63946','#e63946'],['Açık alacak',tl(recv),d.customers.filter(c=>c.bal).length+' cari',MC.cari,'var(--mu)'],['Kritik stok',crit.length+' ürün','Sipariş öner',MC.stock,'var(--mu)']].map(([l,v,dd,c,dc])=>html`<div className="card kpi" key=${l}><span className="l"><span className="dot" style=${{background:c}}></span>${l}</span><span className="v">${v}</span><span className="d" style=${{color:dc}}>${dd}</span></div>`)}
+    </div>
+    <div className="grid g3">
+      <${Card} title="Gelir & gider" icon="up" color="#0fa968" more="Son 7 gün" style=${{gridColumn:'span 2'}} className="hide-span">
+        <div className="bars">${d.days.map((v,k)=>html`<div className="c" key=${k}><div className="s"><i style=${{height:(v/mx*100)+'%',background:k===6?'var(--ac)':'color-mix(in srgb,var(--ac) 55%,transparent)'}} title=${tl(v)}></i><i style=${{height:(d.exp[k]/mx*100)+'%',background:'var(--ln)'}}></i></div><span style=${k===6?{color:'var(--ink)',fontWeight:600}:null}>${k===6?'Bugün':DAYS[k]}</span></div>`)}</div>
+        <div className="sm mu" style=${{display:'flex',gap:16,marginTop:10}}><span><span className="dot" style=${{background:'var(--ac)'}}></span> Gelir</span><span><span className="dot" style=${{background:'var(--ln)'}}></span> Gider</span><span style=${{marginLeft:'auto'}}>Net hafta: <b style=${{color:'var(--ink)'}}>${tl(week-wexp)}</b></span></div>
+      <//>
+      <${AI} co=${co} d=${d} crit=${crit} week=${week} wexp=${wexp} recv=${recv}/>
+    </div>
+    <div className="grid g3">
+      <${Card} title="En çok kazandıran" icon="spark" color=${MC.sale}>${top.map((p,k)=>html`<div className="hb" key=${p.id}><span>${p.name}</span><span className="t"><i style=${{width:(p.sold*p.sell/tmx*100)+'%',background:HUES[k*2%12]}}></i></span><b>${tl(p.sold*p.sell)}</b></div>`)}<//>
+      <${Card} title="Personel performansı" icon="users" color=${MC.team}>${d.staff.map((s,k)=>html`<div className="hb" key=${s.id}><span>${s.name}</span><span className="t"><i style=${{width:(s.sales/smx*100)+'%',background:['#3a86ff','#ff8a3d','#d946ef','#0fa968'][k]}}></i></span><b>${tl(s.sales)}</b></div>`)}<//>
+      <${Card} title="Kritik stok" icon="box" color=${MC.stock} more=${html`<button className="btn s" onClick=${()=>go('stock')}>Tümü</button>`}>${crit.length?crit.slice(0,4).map(p=>html`<div className="row" key=${p.id}><div className="m"><b>${p.name}</b><small>Min ${nf(p.min)} ${p.unit}</small></div><span className="tag" style=${{background:'#ff3b5c22',color:'#ff3b5c'}}>${nf(total(p))}</span></div>`):html`<p className="mu">Tüm stoklar güvenli seviyede.</p>`}<//>
+    </div>
+    <div className="grid g2">
+      <${Card} title=${co.flow.t} icon=${co.flow.ic} color=${MC.flow} more=${html`<button className="btn s" onClick=${()=>go('flow')}>Aç</button>`}>
+        <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>${co.flow.st.map((s,k)=>{const n=d.flow.filter(f=>f.st===k).length;return html`<div key=${s} style=${{flex:'1 1 90px',background:'var(--sf2)',borderRadius:14,padding:12}}><div className="ttl" style=${{fontSize:26,color:HUES[(k*3+3)%12]}}>${n}</div><div className="sm mu">${s}</div></div>`})}</div>
+      <//>
+      <${Card} title="Son işlemler" icon="hist" color=${MC.log} more=${html`<button className="btn s" onClick=${()=>go('log')}>Geçmiş</button>`}>${d.tx.slice(0,4).map(t=>html`<div className="row" key=${t.id}><span className="tag" style=${{background:PC[t.type]+'22',color:PC[t.type]}}>${t.type}</span><div className="m"><b>${t.desc}</b><small>${t.who} · ${t.t}</small></div><b>${tl(t.amount)}</b></div>`)}<//>
+    </div>
+  </div>`;
+}
+const PC={Nakit:'#0fa968',Kart:'#3a86ff',Veresiye:'#d946ef',Tahsilat:'#ff8a3d'};
+
+function AI({co,d,crit,week,wexp,recv}){
+  const [txt,setTxt]=useState('');const [busy,setBusy]=useState(false);
+  const run=()=>{
+    const best=[...d.products].sort((a,b)=>b.sold-a.sold)[0];const bestS=[...d.staff].sort((a,b)=>b.sales-a.sales)[0];
+    const avg=week/7,diff=Math.round((d.days[6]/avg-1)*100);
+    const s=`Bugün ciro ${tl(d.days[6])}, haftalık ortalamanın ${diff>=0?'%'+diff+' üzerinde':'%'+(-diff)+' altında'}. Haftalık net kâr ${tl(week-wexp)} (marj %${Math.round((1-wexp/week)*100)}). En çok satan ürün "${best.name}", en yüksek performans ${bestS.name}. ${crit.length?crit.length+' üründe kritik stok var; öncelik: '+crit.slice(0,2).map(p=>p.name).join(', ')+'.':'Stoklar dengeli.'} Toplam açık alacak ${tl(recv)}; en büyük bakiye ${[...d.customers].sort((a,b)=>b.bal-a.bal)[0].name}. Öneri: ${diff<0?'öğleden sonra kampanya duyurusu yapın.':'yoğunluk için ikinci kasayı açık tutun.'}`;
+    setBusy(true);setTxt('');let i=0;const iv=setInterval(()=>{i+=3;setTxt(s.slice(0,i));if(i>=s.length){clearInterval(iv);setBusy(false)}},16);
+  };
+  useEffect(()=>{setTxt('')},[co.id]);
+  return html`<${Card} className="ai" title="Yapay zekâ günlük rapor" icon="spark" color="#c6b8ff">
+    ${txt?html`<p style=${{fontSize:15,lineHeight:1.6}}>${txt}${busy&&html`<span className="cursor"></span>`}</p>`:html`<p>Satış, stok, cari ve personel verilerinden bugünün özetini ve önerilerini hazırlar.</p>`}
+    <button className="btn" style=${{background:'#c6b8ff',color:'#1c1b22',marginTop:8}} onClick=${run} disabled=${busy}><${I} n="spark" s=${18}/>${txt?'Yeniden oluştur':'Raporu oluştur'}</button>
+  <//>`;
+}
+
+/* ---------- SATIŞ ---------- */
+function Sale({co,d,upd,me,toast,scanOpen,setScanOpen}){
+  const [q,setQ]=useState('');const [cat,setCat]=useState('Tümü');const [cart,setCart]=useState([]);const [pay,setPay]=useState('Nakit');const [cust,setCust]=useState('');const [sheet,setSheet]=useState(false);
+  if(FILM)window.__sale={setCart,setPay,setCust,setSheet,setCat};
+  useEffect(()=>{setCart([]);setCust('');setQ('');setCat('Tümü')},[co.id]);
+  const cats=['Tümü',...new Set(d.products.map(p=>p.cat))];
+  const list=d.products.filter(p=>(cat==='Tümü'||p.cat===cat)&&(p.name+p.brand+p.code).toLowerCase().includes(q.toLowerCase()));
+  const step=u=>u==='m'||u==='kg'?0.5:1;
+  const add=p=>{setCart(c=>{const f=c.find(x=>x.id===p.id);return f?c.map(x=>x.id===p.id?{...x,q:x.q+step(p.unit)}:x):[...c,{id:p.id,q:p.unit==='m'?5:p.unit==='kg'?1:1}]});};
+  const setQty=(id,v)=>setCart(c=>v<=0?c.filter(x=>x.id!==id):c.map(x=>x.id===id?{...x,q:v}:x));
+  const items=cart.map(x=>({...x,p:d.products.find(p=>p.id===x.id)})).filter(x=>x.p);
+  const sum=items.reduce((a,x)=>a+x.q*x.p.sell,0);
+  const done=()=>{
+    if(!items.length)return;
+    if(pay==='Veresiye'&&cust==='')return toast('Veresiye için müşteri seçin','#d946ef');
+    const warn=[];
+    upd(s=>{
+      items.forEach(x=>{const p=s.products.find(z=>z.id===x.id);let need=x.q;const a=Math.min(p.stock[0],need);p.stock[0]-=a;need-=a;p.stock[1]=Math.max(0,p.stock[1]-need);p.sold+=x.q;if(p.min&&total(p)<=p.min)warn.push(p.name)});
+      s.days[6]+=sum;
+      const st=s.staff.find(z=>z.name===me);if(st){st.sales+=sum;st.ops++}
+      if(pay==='Veresiye'){s.customers[+cust].bal+=sum}
+      s.tx.unshift({id:'t'+Date.now(),t:now(),type:pay,desc:items.map(x=>x.p.name+' × '+nf(x.q)).join(', ')+(cust!==''?' · '+s.customers[+cust].name:''),amount:sum,who:me});
+    });
+    toast('Satış tamamlandı · '+tl(sum),'#0fa968');
+    setTimeout(()=>warn.forEach(w=>toast('Kritik stok: '+w,'#ff3b5c')),400);
+    setCart([]);setCust('');setSheet(false);
+  };
+  const cartUI=html`<div>
+    <h3 style=${{display:'flex',alignItems:'center',gap:8,marginBottom:4}}><${I} n="cart" s=${18}/> Sepet <span className="mu sm" style=${{marginLeft:'auto'}}>${items.length} kalem</span></h3>
+    ${items.length?items.map(x=>html`<div className="ci" key=${x.id}><div><b style=${{fontSize:14}}>${x.p.name}</b><div className="sm mu">${tl(x.p.sell)} / ${x.p.unit}</div></div><b>${tl(x.q*x.p.sell)}</b>
+      <div className="qty" style=${{gridColumn:'1/-1'}}><button onClick=${()=>setQty(x.id,+(x.q-step(x.p.unit)).toFixed(2))} aria-label="Azalt"><${I} n="minus" s=${16}/></button><input type="number" inputMode="decimal" step=${step(x.p.unit)} value=${x.q} onChange=${e=>setQty(x.id,+e.target.value)} aria-label="Miktar"/><button onClick=${()=>setQty(x.id,+(x.q+step(x.p.unit)).toFixed(2))} aria-label="Artır"><${I} n="plus" s=${16}/></button><span className="sm mu">${x.p.unit}</span></div></div>`):html`<p className="mu sm" style=${{padding:'18px 0'}}>Ürüne dokunun veya barkod okutun.</p>`}
+    <div className="pay">${[['Nakit','cash','#0fa968'],['Kart','card','#3a86ff'],['Veresiye','note','#d946ef']].map(([n,ic,c])=>html`<button key=${n} className=${pay===n?'on':''} style=${{'--pc':c}} onClick=${()=>setPay(n)}><span style=${{color:c}}><${I} n=${ic}/></span>${n}</button>`)}</div>
+    <select value=${cust} onChange=${e=>setCust(e.target.value)} aria-label="Müşteri"><option value="">${pay==='Veresiye'?'Müşteri seçin (zorunlu)':'Müşteri (isteğe bağlı)'}</option>${d.customers.map(c=>html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}</select>
+    <div className="tot"><span>Toplam</span>${tl(sum)}</div>
+    <button className="btn p" style=${{width:'100%',fontSize:16,minHeight:54}} onClick=${done} disabled=${!items.length}><${I} n="check"/>Satışı tamamla</button>
+  </div>`;
+  return html`<div className="pos">
+    <div>
+      <div style=${{display:'flex',gap:8,marginBottom:10}}>
+        <div style=${{position:'relative',flex:1}}><span style=${{position:'absolute',left:12,top:11,color:'var(--mu)'}}><${I} n="search"/></span><input value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Ürün, marka veya barkod ara" style=${{paddingLeft:42}} aria-label="Ürün ara"/></div>
+        <button className="btn k" onClick=${()=>setScanOpen(true)}><${I} n="scan"/><span className="hide-m">Barkod</span></button>
+      </div>
+      <div className="chips">${cats.map(c=>html`<button key=${c} className=${'chip'+(cat===c?' on':'')} onClick=${()=>setCat(c)}>${c}</button>`)}</div>
+      <div className="prods">${list.map(p=>{const s=total(p);const c=catColor(p.cat,cats);return html`<button className="pr" key=${p.id} onClick=${()=>add(p)}>
+        ${p.min>0&&s<=p.min&&html`<span className="low">Kritik</span>`}
+        <div className="ph" style=${{background:c}}>${ini(p.name)}</div>
+        <b>${p.name}</b><small>${p.brand} · ${nf(s)} ${p.unit}</small><span className="pz">${tl(p.sell)}<small> /${p.unit}</small></span></button>`})}</div>
+    </div>
+    <div className="card cart">${cartUI}</div>
+    ${items.length>0&&html`<button className="btn p mcart" style=${{minHeight:56,fontSize:16,boxShadow:'0 10px 30px #0004'}} onClick=${()=>setSheet(true)}><${I} n="cart"/>Sepet · ${items.length} kalem<span style=${{marginLeft:'auto'}}>${tl(sum)}</span></button>`}
+    ${sheet&&html`<${Sheet} title="Sepet" onClose=${()=>setSheet(false)}>${cartUI}<//>`}
+    ${scanOpen&&html`<${Scanner} d=${d} onClose=${()=>setScanOpen(false)} onFound=${p=>{add(p);toast(p.name+' sepete eklendi',co.color)}}/>`}
+  </div>`;
+}
+
+function Scanner({d,onClose,onFound}){
+  const [code,setCode]=useState('');const [hit,setHit]=useState(null);
+  useEffect(()=>{const t=setTimeout(()=>{const p=d.products[Math.floor(Math.random()*d.products.length)];setHit(p)},1600);return()=>clearTimeout(t)},[]);
+  const bars=useMemo(()=>Array.from({length:34},(_,k)=>1+((k*7)%4)),[]);
+  const look=()=>{const p=d.products.find(p=>p.code===code.trim());if(p){onFound(p);onClose()}else setHit(false)};
+  return html`<${Sheet} title="Barkod okut" onClose=${onClose}>
+    <div className="scan"><div className="fr"></div><div className="las"></div>
+      ${hit&&html`<div style=${{position:'absolute',bottom:12,left:12,right:12,background:'#fff',color:'#111',borderRadius:14,padding:10,display:'flex',gap:10,alignItems:'center',animation:'up .3s'}}><div className="bc">${bars.map((w,k)=>html`<i key=${k} style=${{width:w,background:'#111'}}></i>`)}</div><div style=${{flex:1}}><b style=${{fontSize:14}}>${hit.name}</b><div style=${{fontSize:12,color:'#666'}}>${hit.code}</div></div></div>`}
+    </div>
+    <p className="sm mu" style=${{marginTop:0}}>Kurulu sürümde telefon kamerası kullanılır; demoda okuma simüle edilir.</p>
+    ${hit&&html`<button className="btn p" style=${{width:'100%',marginBottom:12}} onClick=${()=>{onFound(hit);onClose()}}><${I} n="plus"/>${hit.name} – ${tl(hit.sell)} ekle</button>`}
+    <div style=${{display:'flex',gap:8}}><input value=${code} onInput=${e=>setCode(e.target.value)} placeholder="Barkodu elle girin" inputMode="numeric" aria-label="Barkod"/><button className="btn k" onClick=${look}>Bul</button></div>
+    ${hit===false&&html`<p className="sm" style=${{color:'#ff3b5c'}}>Bu barkodla ürün bulunamadı.</p>`}
+  <//>`;
+}
+
+/* ---------- STOK ---------- */
+function Stock({co,d,upd,role,toast,can}){
+  const [q,setQ]=useState('');const [m,setM]=useState(null);const [f,setF]=useState({});
+  const list=d.products.filter(p=>(p.name+p.brand+p.code+p.cat).toLowerCase().includes(q.toLowerCase()));
+  const val=d.products.reduce((a,p)=>a+total(p)*p.buy,0);
+  const crit=d.products.filter(p=>p.min&&total(p)<=p.min).length;
+  const mg=p=>p.buy?Math.round((p.sell/p.buy-1)*100):100;
+  const save=()=>{
+    if(!f.name||!f.buy)return toast('Ad ve alış fiyatı gerekli','#ff3b5c');
+    const sell=+f.sell||Math.round(+f.buy*(1+(+f.mar||30)/100));
+    upd(s=>{s.products.unshift({id:co.id+Date.now(),name:f.name,brand:f.brand||'—',cat:f.cat||'Genel',unit:f.unit||'adet',buy:+f.buy,sell,stock:[+f.stock||0,0],min:+f.min||0,code:'869'+String(Date.now()).slice(-10),sold:0});s.tx.unshift({id:'t'+Date.now(),t:now(),type:'Kayıt',desc:'Yeni ürün: '+f.name,amount:0,who:'Yönetici'})});
+    toast('Ürün eklendi','#0fa968');setM(null);setF({});
+  };
+  const transfer=()=>{
+    const p=d.products.find(p=>p.id===f.pid);const n=+f.n,dir=+f.dir||0;
+    if(!p||!(n>0)||p.stock[1-dir]<n)return toast('Geçerli ürün ve miktar seçin','#ff3b5c');
+    upd(s=>{const z=s.products.find(x=>x.id===p.id);z.stock[1-dir]-=n;z.stock[dir]+=n;s.tx.unshift({id:'t'+Date.now(),t:now(),type:'Transfer',desc:p.name+' '+nf(n)+' '+p.unit+' → '+co.dep[dir],amount:0,who:'Depo'})});
+    toast('Transfer tamamlandı','#3a86ff');setM(null);setF({});
+  };
+  const imp=e=>{
+    const file=e.target.files[0];if(!file)return;const rd=new FileReader();
+    rd.onload=()=>{const rows=String(rd.result).split(/\r?\n/).map(l=>l.split(/[;,\t]/)).filter(r=>r[0]&&!isNaN(+r[4]));
+      upd(s=>rows.forEach((r,k)=>s.products.push({id:co.id+'i'+Date.now()+k,name:r[0],brand:r[1]||'—',cat:r[2]||'Genel',unit:r[3]||'adet',buy:+r[4],sell:+r[5]||Math.round(+r[4]*1.3),stock:[+r[6]||0,0],min:+r[7]||0,code:'869'+String(Date.now()+k).slice(-10),sold:0})));
+      toast(rows.length+' ürün içe aktarıldı','#0fa968');setM(null)};
+    rd.readAsText(file);
+  };
+  const sm=f.buy&&f.mar?Math.round(+f.buy*(1+ +f.mar/100)):'';
+  return html`<div className="grid">
+    <div className="grid g4">
+      ${[['Ürün çeşidi',d.products.length,'#e0a000'],['Stok değeri (alış)',tl(val),'#6c5ce7'],['Kritik ürün',crit,'#ff3b5c'],['Depo / şube',co.dep.length,'#3a86ff']].map(([l,v,c])=>html`<div className="card kpi" key=${l}><span className="l"><span className="dot" style=${{background:c}}></span>${l}</span><span className="v">${v}</span></div>`)}
+    </div>
+    <div style=${{display:'flex',gap:8,flexWrap:'wrap'}}>
+      <input value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Ürün, kategori veya barkod sorgula" style=${{flex:'1 1 220px',width:'auto'}} aria-label="Stok ara"/>
+      ${can('Stok düzenle')&&html`<button className="btn p" onClick=${()=>{setF({unit:'adet',mar:30});setM('add')}}><${I} n="plus"/>Ürün</button><button className="btn" onClick=${()=>{setF({dir:0});setM('tr')}}><${I} n="swap"/>Transfer</button><button className="btn" onClick=${()=>setM('imp')}><${I} n="file"/>Excel</button>`}
+    </div>
+    <div className="card" style=${{padding:'6px 10px'}}><table className="stack"><thead><tr><th>Ürün</th><th>Barkod</th>${co.dep.map(x=>html`<th className="n" key=${x}>${x}</th>`)}<th className="n">Alış</th><th className="n">Satış</th><th className="n">Marj</th></tr></thead>
+      <tbody>${list.map(p=>{const low=p.min&&total(p)<=p.min;return html`<tr key=${p.id}><td><b>${p.name}</b><div className="sm mu">${p.brand} · ${p.cat}</div></td><td className="sm mu">${p.code}</td>${p.stock.map((s,k)=>html`<td className="n" key=${k} style=${low?{color:'#ff3b5c',fontWeight:600}:null}>${nf(s)} ${p.unit}</td>`)}<td className="n">${tl(p.buy)}</td><td className="n"><b>${tl(p.sell)}</b></td><td className="n"><span className="tag" style=${{background:'#0fa96822',color:'#0fa968'}}>%${mg(p)}</span></td></tr>`})}</tbody></table></div>
+    ${m==='add'&&html`<${Sheet} title="Yeni ürün" onClose=${()=>setM(null)}>
+      <${Field} l="Ürün adı"><input id="np-name" value=${f.name||''} onInput=${e=>setF({...f,name:e.target.value})}/><//>
+      <div className="f2"><${Field} l="Marka"><input id="np-brand" value=${f.brand||''} onInput=${e=>setF({...f,brand:e.target.value})}/><//><${Field} l="Kategori"><input id="np-cat" value=${f.cat||''} onInput=${e=>setF({...f,cat:e.target.value})}/><//></div>
+      <div className="f2"><${Field} l="Birim"><select id="np-unit" value=${f.unit} onChange=${e=>setF({...f,unit:e.target.value})}>${['adet','m','kg','paket'].map(u=>html`<option key=${u}>${u}</option>`)}</select><//><${Field} l="Başlangıç stok"><input id="np-stock" type="number" value=${f.stock||''} onInput=${e=>setF({...f,stock:e.target.value})}/><//></div>
+      <div className="f2"><${Field} l="Alış fiyatı ₺"><input id="np-buy" type="number" value=${f.buy||''} onInput=${e=>setF({...f,buy:e.target.value})}/><//><${Field} l="Kâr marjı %"><input id="np-mar" type="number" value=${f.mar||''} onInput=${e=>setF({...f,mar:e.target.value,sell:''})}/><//></div>
+      <div className="f2"><${Field} l="Satış fiyatı ₺ (otomatik)"><input id="np-sell" type="number" value=${f.sell||sm} onInput=${e=>setF({...f,sell:e.target.value,mar:f.buy?Math.round((e.target.value/f.buy-1)*100):f.mar})}/><//><${Field} l="Kritik seviye"><input id="np-min" type="number" value=${f.min||''} onInput=${e=>setF({...f,min:e.target.value})}/><//></div>
+      <button className="btn p" style=${{width:'100%'}} onClick=${save}>Kaydet</button>
+    <//>`}
+    ${m==='tr'&&html`<${Sheet} title="Depolar arası transfer" onClose=${()=>setM(null)}>
+      <${Field} l="Ürün"><select value=${f.pid||''} onChange=${e=>setF({...f,pid:e.target.value})}><option value="">Seçin</option>${d.products.map(p=>html`<option key=${p.id} value=${p.id}>${p.name} (${co.dep[0]}: ${nf(p.stock[0])} · ${co.dep[1]}: ${nf(p.stock[1])})</option>`)}</select><//>
+      <${Field} l="Yön"><div className="seg">${[1,0].map(k=>html`<button key=${k} className=${(+f.dir||0)===k?'on':''} onClick=${()=>setF({...f,dir:k})} style=${{flex:1}}>${co.dep[1-k]} → ${co.dep[k]}</button>`)}</div><//>
+      <${Field} l="Miktar"><input type="number" value=${f.n||''} onInput=${e=>setF({...f,n:e.target.value})}/><//>
+      <button className="btn p" style=${{width:'100%'}} onClick=${transfer}><${I} n="swap"/>Transfer et</button>
+    <//>`}
+    ${m==='imp'&&html`<${Sheet} title="Excel ile toplu aktarım" onClose=${()=>setM(null)}>
+      <p className="mu sm">Excel'den CSV olarak kaydedin. Sütunlar: ad; marka; kategori; birim; alış; satış; stok; kritik</p>
+      <pre style=${{background:'var(--sf2)',padding:12,borderRadius:12,fontSize:12}}>Örnek Ürün;Marka;Kategori;adet;100;145;20;5</pre>
+      <label className="btn p" style=${{width:'100%'}}><${I} n="file"/>Dosya seç<input type="file" accept=".csv,.txt" onChange=${imp} style=${{display:'none'}}/></label>
+    <//>`}
+  </div>`;
+}
+
+/* ---------- SEKTÖR AKIŞI ---------- */
+function Flow({co,d,upd,role,toast,me}){
+  const [m,setM]=useState(false);const [f,setF]=useState({});
+  const mv=(it,dir)=>{upd(s=>{const z=s.flow.find(x=>x.id===it.id);z.st=Math.max(0,Math.min(co.flow.st.length-1,z.st+dir));s.tx.unshift({id:'t'+Date.now(),t:now(),type:'Akış',desc:it.t+' → '+co.flow.st[z.st],amount:0,who:me})});toast(it.t.split(' –')[0]+' → '+co.flow.st[Math.min(co.flow.st.length-1,it.st+dir)],MC.flow)};
+  const add=()=>{if(!f.t)return;upd(s=>s.flow.unshift({id:Date.now(),t:f.t,sub:f.sub||'Yeni kayıt',st:0,amt:+f.amt||0,who:f.who||me}));setM(false);setF({});toast('Kayıt oluşturuldu',MC.flow)};
+  return html`<div className="grid">
+    <div style=${{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><p className="mu" style=${{margin:0,flex:1}}>${co.sec} için özel modül · kartı bir sonraki aşamaya taşıyın.</p><button className="btn p" onClick=${()=>setM(true)}><${I} n="plus"/>Yeni kayıt</button></div>
+    <div className="kan">${co.flow.st.map((st,k)=>{const c=HUES[(k*3+3)%12];const its=d.flow.filter(f=>f.st===k);return html`<div className="col" key=${st}><h4><span className="dot" style=${{background:c}}></span>${st}<span className="mu" style=${{marginLeft:'auto'}}>${its.length}</span></h4>
+      ${its.map(it=>html`<div className="kc" key=${it.id} style=${{borderLeft:'4px solid '+c}}><b>${it.t}</b><small>${it.sub}</small><div className="f"><span className="sm"><b>${tl(it.amt)}</b> · ${it.who.split(' ')[0]}</span><span style=${{display:'flex',gap:4}}>${k>0&&html`<button className="ib" style=${{width:34,height:34}} onClick=${()=>mv(it,-1)} aria-label="Geri al"><span style=${{transform:'scaleX(-1)',display:'grid'}}><${I} n="arrow" s=${16}/></span></button>`}${k<co.flow.st.length-1&&html`<button className="ib" style=${{width:34,height:34,background:c,color:'#fff'}} onClick=${()=>mv(it,1)} aria-label="İlerlet"><${I} n="arrow" s=${16}/></button>`}</span></div></div>`)}
+    </div>`})}</div>
+    ${m&&html`<${Sheet} title=${co.flow.t+' – yeni'} onClose=${()=>setM(false)}>
+      <${Field} l="Başlık (müşteri – iş)"><input id="fl-t" value=${f.t||''} onInput=${e=>setF({...f,t:e.target.value})}/><//>
+      <${Field} l="Not"><input id="fl-sub" value=${f.sub||''} onInput=${e=>setF({...f,sub:e.target.value})}/><//>
+      <div className="f2"><${Field} l="Tutar ₺"><input id="fl-amt" type="number" value=${f.amt||''} onInput=${e=>setF({...f,amt:e.target.value})}/><//><${Field} l="Sorumlu"><select id="fl-who" value=${f.who||me} onChange=${e=>setF({...f,who:e.target.value})}>${d.staff.map(s=>html`<option key=${s.id}>${s.name}</option>`)}</select><//></div>
+      <button className="btn p" style=${{width:'100%'}} onClick=${add}>Oluştur</button>
+    <//>`}
+  </div>`;
+}
+
+/* ---------- CARİ ---------- */
+function Cari({d,upd,toast,me}){
+  const [m,setM]=useState(null);const [amt,setAmt]=useState('');const [nc,setNc]=useState({});
+  const tot=d.customers.reduce((a,c)=>a+c.bal,0);const mx=Math.max(1,...d.customers.map(c=>c.bal));
+  const collect=()=>{const v=+amt;if(!(v>0))return;upd(s=>{const c=s.customers[m.id];c.bal=Math.max(0,c.bal-v);s.tx.unshift({id:'t'+Date.now(),t:now(),type:'Tahsilat',desc:c.name,amount:v,who:me})});toast('Tahsilat alındı · '+tl(v),'#ff8a3d');setM(null);setAmt('')};
+  const addC=()=>{if(!nc.name)return;upd(s=>s.customers.push({id:s.customers.length,name:nc.name,phone:nc.phone||'',bal:0}));toast('Müşteri kaydedildi','#0fa968');setM(null);setNc({})};
+  return html`<div className="grid">
+    <div className="grid g3">
+      <div className="card kpi"><span className="l"><span className="dot" style=${{background:MC.cari}}></span>Toplam alacak</span><span className="v">${tl(tot)}</span></div>
+      <div className="card kpi"><span className="l"><span className="dot" style=${{background:'#ff8a3d'}}></span>Bugün tahsilat</span><span className="v">${tl(d.tx.filter(t=>t.type==='Tahsilat').reduce((a,t)=>a+t.amount,0))}</span></div>
+      <div className="card kpi" style=${{justifyContent:'center'}}><button className="btn p" onClick=${()=>setM('new')}><${I} n="plus"/>Müşteri kaydı</button></div>
+    </div>
+    <div className="card">${d.customers.map(c=>html`<div className="row" key=${c.id}><${Av} n=${c.name}/><div className="m"><b>${c.name}</b><small>${c.phone}</small><div className="hb" style=${{gridTemplateColumns:'minmax(0,1fr)',padding:'4px 0 0',maxWidth:260}}><span className="t"><i style=${{width:(c.bal/mx*100)+'%',background:MC.cari}}></i></span></div></div><b style=${{color:c.bal?MC.cari:'var(--mu)'}}>${tl(c.bal)}</b><button className="btn s" disabled=${!c.bal} onClick=${()=>setM(c)}>Tahsilat</button></div>`)}</div>
+    ${m&&m!=='new'&&html`<${Sheet} title=${'Tahsilat – '+m.name} onClose=${()=>setM(null)}><p className="mu">Bakiye: <b style=${{color:'var(--ink)'}}>${tl(m.bal)}</b></p><${Field} l="Tutar ₺"><input id="col-amt" type="number" value=${amt} onInput=${e=>setAmt(e.target.value)}/><//><div style=${{display:'flex',gap:8,marginBottom:12}}>${[0.25,0.5,1].map(r=>html`<button key=${r} className="chip" onClick=${()=>setAmt(Math.round(m.bal*r))}>${r===1?'Tamamı':'%'+r*100}</button>`)}</div><button className="btn p" style=${{width:'100%'}} onClick=${collect}>Tahsil et</button><//>`}
+    ${m==='new'&&html`<${Sheet} title="Yeni müşteri" onClose=${()=>setM(null)}><${Field} l="Ad / Firma"><input id="nc-name" value=${nc.name||''} onInput=${e=>setNc({...nc,name:e.target.value})}/><//><${Field} l="Telefon"><input id="nc-phone" type="tel" value=${nc.phone||''} onInput=${e=>setNc({...nc,phone:e.target.value})}/><//><button className="btn p" style=${{width:'100%'}} onClick=${addC}>Kaydet</button><//>`}
+  </div>`;
+}
+
+/* ---------- GÖREV ---------- */
+function Tasks({d,upd,role,me,toast}){
+  const [t,setT]=useState('');const [who,setWho]=useState(d.staff[1]?.name);
+  const list=role==='staff'?d.tasks.filter(x=>x.who===me||!x.done):d.tasks;
+  const add=()=>{if(!t)return;upd(s=>s.tasks.unshift({id:Date.now(),t,who:role==='staff'?me:who,done:false,due:'Bugün'}));setT('');toast('Görev atandı',MC.task)};
+  return html`<div className="grid">
+    <div className="card" style=${{display:'flex',gap:8,flexWrap:'wrap'}}><input id="tk-t" value=${t} onInput=${e=>setT(e.target.value)} placeholder="Yeni görev yazın" style=${{flex:'2 1 200px',width:'auto'}}/>${role==='admin'&&html`<select id="tk-who" value=${who} onChange=${e=>setWho(e.target.value)} style=${{flex:'1 1 140px',width:'auto'}}>${d.staff.map(s=>html`<option key=${s.id}>${s.name}</option>`)}</select>`}<button className="btn p" onClick=${add}><${I} n="plus"/>Ata</button></div>
+    <div className="card">${list.map(x=>html`<div className="row" key=${x.id} style=${{opacity:x.done?.55:1}}><button className="ib" style=${{background:x.done?MC.task:'var(--sf2)',color:x.done?'#fff':'var(--mu)'}} onClick=${()=>upd(s=>{const z=s.tasks.find(y=>y.id===x.id);z.done=!z.done})} aria-label="Tamamla"><${I} n="check" s=${18}/></button><div className="m"><b style=${{textDecoration:x.done?'line-through':'none'}}>${x.t}</b><small>${x.who} · ${x.due}</small></div></div>`)}</div>
+  </div>`;
+}
+
+/* ---------- DUYURU ---------- */
+function Ann({d,upd,role,me,toast}){
+  const [t,setT]=useState('');
+  return html`<div className="grid">
+    ${role==='admin'&&html`<div className="card"><textarea id="an-t" rows="3" value=${t} onInput=${e=>setT(e.target.value)} placeholder="Tüm personele duyuru yazın"></textarea><div style=${{display:'flex',marginTop:10}}><span className="sm mu" style=${{flex:1}}>${d.staff.length} kişiye anlık bildirim gider</span><button className="btn p" onClick=${()=>{if(!t)return;upd(s=>s.ann.push({id:Date.now(),t,who:me,at:'Bugün '+now()}));setT('');toast('Duyuru gönderildi',MC.ann)}}><${I} n="send" s=${18}/>Gönder</button></div></div>`}
+    ${[...d.ann].reverse().map((a,k)=>html`<div className="card" key=${a.id} style=${{borderLeft:'5px solid '+[MC.ann,'#ff8a3d','#6c5ce7'][k%3]}}><p style=${{margin:'0 0 6px',fontSize:17}}>${a.t}</p><span className="sm mu">${a.who} · ${a.at}</span></div>`)}
+  </div>`;
+}
+
+/* ---------- EKİP ---------- */
+function Team({d,upd,toast}){
+  const mx=Math.max(...d.staff.map(s=>s.sales));
+  return html`<div className="grid g2">${d.staff.map((s,k)=>html`<div className="card" key=${s.id}>
+    <div style=${{display:'flex',gap:12,alignItems:'center'}}><${Av} n=${s.name} c=${['#3a86ff','#ff8a3d','#d946ef','#0fa968'][k]}/><div style=${{flex:1}}><b>${s.name}</b><div className="sm mu">${s.role} · ${s.ops} işlem</div></div><b className="ttl" style=${{fontSize:20}}>${tl(s.sales)}</b></div>
+    <div className="hb" style=${{gridTemplateColumns:'minmax(0,1fr)'}}><span className="t"><i style=${{width:(s.sales/mx*100)+'%',background:['#3a86ff','#ff8a3d','#d946ef','#0fa968'][k]}}></i></span></div>
+    <div style=${{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}}>${PERMS.map(p=>{const on=s.perms.includes(p);return html`<button key=${p} className="chip" style=${on?{background:'#3a86ff',color:'#fff',borderColor:'#3a86ff'}:null} disabled=${!k} onClick=${()=>{upd(z=>{const u=z.staff[k];u.perms=on?u.perms.filter(x=>x!==p):[...u.perms,p]});toast(s.name.split(' ')[0]+': '+p+(on?' kapatıldı':' açıldı'),'#3a86ff')}}>${on?'✓ ':''}${p}</button>`})}</div>
+  </div>`)}</div>`;
+}
+
+/* ---------- GEÇMİŞ ---------- */
+const Log=({d})=>html`<div className="card" style=${{padding:'6px 10px'}}><table className="stack"><thead><tr><th>Saat</th><th>Tür</th><th>Açıklama</th><th>Personel</th><th className="n">Tutar</th></tr></thead><tbody>${d.tx.map(t=>html`<tr key=${t.id}><td>${t.t}</td><td><span className="tag" style=${{background:(PC[t.type]||'#8a6c4d')+'22',color:PC[t.type]||'#8a6c4d'}}>${t.type}</span></td><td>${t.desc}</td><td>${t.who}</td><td className="n"><b>${t.amount?tl(t.amount):'—'}</b></td></tr>`)}</tbody></table></div>`;
+
+/* ---------- SİSTEM ---------- */
+function Sys({co,d,upd,lan,setLan,toast}){
+  const Rowx=({ic,c,t,s,right})=>html`<div className="row"><div className="av" style=${{background:c}}><${I} n=${ic} s=${18}/></div><div className="m"><b>${t}</b><small>${s}</small></div>${right}</div>`;
+  return html`<div className="grid g2">
+    <${Card} title="Yerel sunucu" icon="server" color=${MC.sys}>
+      <${Rowx} ic="server" c="#475569" t="Mini PC · 192.168.1.20" s="Çalışma süresi 18 gün · CPU %12" right=${html`<span className="led"></span>`}/>
+      <${Rowx} ic="wifi" c=${lan?'#ff8a3d':'#0fa968'} t=${lan?'İnternet yok – yerel ağ modu':'İnternet bağlı'} s="Kesintide tüm cihazlar LAN üzerinden çalışır" right=${html`<button className=${'sw'+(lan?' on':'')} onClick=${()=>{setLan(!lan);toast(lan?'İnternet geri geldi, senkron tamam':'İnternet kesildi – yerel ağda devam',lan?'#0fa968':'#ff8a3d')}} aria-label="İnternet kesintisi simülasyonu"></button>`}/>
+      <${Rowx} ic="lock" c="#6c5ce7" t="Özel ağ (VPN) erişimi" s="Firma dışından şifreli tünel · 3 cihaz yetkili" right=${html`<span className="tag" style=${{background:'#6c5ce722',color:'#6c5ce7'}}>Aktif</span>`}/>
+      <${Rowx} ic="grid" c=${co.color} t="Veri izolasyonu" s=${co.name+' verisi ayrı veritabanında'} right=${html`<span className="tag" style=${{background:'#0fa96822',color:'#0fa968'}}>Ayrık</span>`}/>
+    <//>
+    <${Card} title="Yedekleme" icon="hist" color="#0fa968" more="Her gece 03:00">
+      ${d.backups.map((b,k)=>html`<${Rowx} key=${b} ic="file" c=${k?'#8a6c4d':'#0fa968'} t=${b} s=${'Şifreli · '+(41+k*2)+' MB · USB + bulut'} right=${k===0?html`<span className="tag" style=${{background:'#0fa96822',color:'#0fa968'}}>Son</span>`:null}/>`)}
+      <button className="btn p" style=${{width:'100%',marginTop:10}} onClick=${()=>{upd(s=>s.backups.unshift('Bugün '+now()));toast('Yedek alındı','#0fa968')}}><${I} n="up"/>Şimdi yedekle</button>
+    <//>
+    <${Card} title="Cihaz kurulumu" icon="up" color=${co.color} style=${{gridColumn:'1/-1'}}>
+      <p className="mu" style=${{marginTop:0}}>Domain veya halka açık site gerekmez. Telefonda yerel adresi açıp “Ana ekrana ekle” ile uygulama gibi kurulur (PWA).</p>
+      <div className="grid g3">${[['1','Wi-Fi’ye bağlan','Firma ağı'],['2','Adresi aç','http://metropol.local'],['3','Ana ekrana ekle','Paylaş → Ana Ekran']].map(([n,a,b])=>html`<div key=${n} style=${{background:'var(--sf2)',borderRadius:14,padding:14}}><div className="ttl" style=${{fontSize:26,color:co.color}}>${n}</div><b>${a}</b><div className="sm mu">${b}</div></div>`)}</div>
+    <//>
+  </div>`;
+}
+
+/* ---------- UYGULAMA ---------- */
+function App({init}){
+  const [coId,setCo]=useState(init.coId||'eki');
+  const [role,setRole]=useState(init.role||'admin');
+  const [theme,setTheme]=useState(init.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  const [page,setPage]=useState(init.page||'dash');
+  const [all,setAll]=useState(()=>init.all||Object.fromEntries(CO.map((c,i)=>[c.id,build(c,i)])));
+  const [lan,setLan]=useState(false);
+  const [toasts,setToasts]=useState([]);const [coSheet,setCoSheet]=useState(false);const [more,setMore]=useState(false);const [scan,setScan]=useState(false);const [bell,setBell]=useState(false);
+  const co=CO.find(c=>c.id===coId),d=all[coId];
+  const me=role==='admin'?d.staff[0].name:d.staff[1].name;
+  const meP=d.staff.find(s=>s.name===me).perms;
+  const can=p=>role==='admin'||meP.includes(p);
+  const upd=fn=>setAll(a=>{const n=structuredClone(a[coId]);fn(n);return{...a,[coId]:n}});
+  const toast=(t,c)=>{if(FILM)return;const id=Math.random();setToasts(x=>[...x,{id,t,c}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),2800)};
+  if(FILM)window.__app={setCo,setPage,setRole,setTheme,setAll,upd,setMore,setCoSheet,setScan};
+  const st=useRef();st.current={coId,role,theme,page,all};
+  useEffect(()=>{window.claude?.hot?.snapshot?.(()=>st.current)},[]);
+  useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
+  const pages=role==='admin'?['dash','sale','stock','flow','cari','task','ann','team','log','sys']:['dash','sale','stock','flow',...(can('Cari')?['cari']:[]),'task','ann'];
+  useEffect(()=>{if(!pages.includes(page))setPage('dash')},[role,coId]);
+  const go=(p,x)=>{setPage(p);setMore(false);if(x==='scan')setScan(true);window.scrollTo({top:0,behavior:'smooth'})};
+  const nm=p=>p==='flow'?co.flow.t:NAMES[p];
+  const ic=p=>p==='flow'?co.flow.ic:ICN[p];
+  const mob=['dash','sale','stock','flow'];
+  const props={co,d,upd,role,me,toast,can,go};
+  const body={dash:html`<${Dash} ...${props}/>`,sale:html`<${Sale} ...${props} scanOpen=${scan} setScanOpen=${setScan}/>`,stock:html`<${Stock} ...${props}/>`,flow:html`<${Flow} ...${props}/>`,cari:html`<${Cari} ...${props}/>`,task:html`<${Tasks} ...${props}/>`,ann:html`<${Ann} ...${props}/>`,team:html`<${Team} ...${props}/>`,log:html`<${Log} d=${d}/>`,sys:html`<${Sys} ...${props} lan=${lan} setLan=${setLan}/>`}[page];
+  const CoBtn=()=>html`<button className="cosel" onClick=${()=>setCoSheet(true)}><span className="codot" style=${{background:co.color}}><${I} n=${co.icon}/></span><span style=${{flex:1}}><b style=${{display:'block',fontSize:14}}>${co.name}</b><span className="sm mu">${co.sec}</span></span><${I} n="swap" s=${16}/></button>`;
+  return html`<div className="app" style=${{'--ac':co.color}}>
+    <aside className="side">
+      <div className="brand"><div className="logo">M</div><div><div className="ttl" style=${{fontSize:17}}>Metropol</div><div className="sm mu" style=${{marginTop:-2}}>Business</div></div></div>
+      <${CoBtn}/>
+      ${pages.map(p=>html`<button key=${p} className=${'nav'+(page===p?' on':'')} style=${{'--mc':MC[p]}} onClick=${()=>go(p)}><span className="ic"><${I} n=${ic(p)} s=${17}/></span>${nm(p)}</button>`)}
+      <div className="lan"><span className="led" style=${lan?{background:'#ff8a3d',boxShadow:'0 0 0 4px #ff8a3d33'}:null}></span>${lan?'Yerel ağ modu':'Sunucu çevrimiçi'} · ${d.backups[0]} yedek</div>
+    </aside>
+    <main className="main">
+      <header className="top">
+        <h1>${nm(page)}</h1>
+        <div className="seg" role="group" aria-label="Hesap"><button className=${role==='admin'?'on':''} onClick=${()=>{setRole('admin');toast('Yönetici: '+d.staff[0].name,co.color)}}>Yönetici</button><button className=${role==='staff'?'on':''} onClick=${()=>{setRole('staff');toast('Personel: '+d.staff[1].name,co.color)}}>Personel</button></div>
+        <button className="ib" onClick=${()=>setBell(true)} aria-label="Bildirimler"><${I} n="bell"/>${d.ann.length>0&&html`<span className="badge">${d.ann.length}</span>`}</button>
+        <button className="ib" onClick=${()=>setTheme(theme==='dark'?'light':'dark')} aria-label="Tema"><${I} n=${theme==='dark'?'sun':'moon'}/></button>
+      </header>
+      <div className="pg" key=${coId+page+role}>
+        <div className="mobco" style=${{display:'none'}}></div>
+        ${body}
+        <p className="sm mu" style=${{marginTop:20}}>Demo · tüm firma, ürün ve müşteri verileri örnektir.</p>
+      </div>
+    </main>
+    <nav className="bnav">${mob.map(p=>html`<button key=${p} className=${page===p?'on':''} style=${{'--mc':MC[p]}} onClick=${()=>go(p)}><${I} n=${ic(p)} s=${22}/>${p==='flow'?'İş akışı':nm(p).split(' ')[0]}</button>`)}<button style=${{'--mc':'var(--ac)'}} className=${!mob.includes(page)?'on':''} onClick=${()=>setMore(true)}><${I} n="grid" s=${22}/>Menü</button></nav>
+    ${more&&html`<${Sheet} title="Menü" onClose=${()=>setMore(false)}><${CoBtn}/><div className="grid g2" style=${{gridTemplateColumns:'1fr 1fr'}}>${pages.map(p=>html`<button key=${p} className="btn" style=${{justifyContent:'flex-start',background:page===p?'color-mix(in srgb,'+MC[p]+' 16%,transparent)':'var(--sf2)'}} onClick=${()=>go(p)}><span style=${{color:MC[p]}}><${I} n=${ic(p)}/></span>${nm(p)}</button>`)}</div><//>`}
+    ${coSheet&&html`<${Sheet} title="Firma seç" onClose=${()=>setCoSheet(false)}>${CO.map(c=>html`<button key=${c.id} className="cosel" style=${c.id===coId?{outline:'2px solid '+c.color}:null} onClick=${()=>{setCo(c.id);setCoSheet(false);setMore(false);toast(c.name+' paneline geçildi',c.color)}}><span className="codot" style=${{background:c.color}}><${I} n=${c.icon}/></span><span style=${{flex:1}}><b style=${{display:'block'}}>${c.name}</b><span className="sm mu">${c.sec} · ${c.flow.t}</span></span></button>`)}<//>`}
+    ${bell&&html`<${Sheet} title="Bildirimler" onClose=${()=>setBell(false)}>${[...d.ann].reverse().map(a=>html`<div className="row" key=${a.id}><span className="dot" style=${{background:MC.ann}}></span><div className="m"><b>${a.t}</b><small>${a.who} · ${a.at}</small></div></div>`)}${d.products.filter(p=>p.min&&total(p)<=p.min).map(p=>html`<div className="row" key=${p.id}><span className="dot" style=${{background:'#ff3b5c'}}></span><div className="m"><b>Kritik stok: ${p.name}</b><small>Kalan ${nf(total(p))} ${p.unit}</small></div></div>`)}<//>`}
+    <div className="toasts">${toasts.map(t=>html`<div className="toast" key=${t.id}><span className="dot" style=${{background:t.c||'var(--ac)',width:12,height:12}}></span>${t.t}</div>`)}</div>
+  </div>`;
+}
+
+const start=data=>ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} init=${data||{}}/>`);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
