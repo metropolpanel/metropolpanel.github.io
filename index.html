@@ -1583,9 +1583,9 @@ const uzHata = t => $('uzHata').textContent = t || '';
 async function uzakYukle() {
   const c = seciliPc; if (!c || c === 'yayin') return;
   const [a, b, o] = await Promise.all([
-    sb.from('komut').select('id,durum,sonuc,olusturma,veri,gonderen').eq('cihaz', c).eq('tur', 'uzak').order('id', { ascending: false }).limit(12),
+    sb.from('komut').select('id,durum,sonuc,olusturma,veri,gonderen').eq('cihaz', c).eq('tur', 'uzak').is('veri->>silindi', null).order('id', { ascending: false }).limit(12),
     sb.from('komut').select('id,tur,durum,sonuc,olusturma,veri').eq('cihaz', c).in('tur', ['uzak_montaj', 'uzak_revize']).order('id', { ascending: false }).limit(60),
-    sb.from('uzak_onay').select('*').eq('cihaz', c).order('is_no', { ascending: false }).limit(12)]);
+    sb.from('uzak_onay').select('*').eq('cihaz', c).order('is_no', { ascending: false }).limit(40)]);
   if (a.error || b.error || c !== seciliPc) return; uzIs = (a.data || []).filter(k => !(k.veri || {}).otopilot || k.veri.otopilot_bitti).slice(0, 6); uzAlt = b.data || []; if (!o.error) uzOn = Object.fromEntries((o.data || []).map(x => [x.is_no, x])); uzakCiz();
 }
 const uzJson = s => { try { const j = JSON.parse(s); return j && typeof j === 'object' ? j : null; } catch { return null; } };
@@ -1610,6 +1610,13 @@ function uzBolum(k, o, kisim, calisan) {
   const re = /^(bekliyor|hata|gitti)$/.test(d) ? `<button onclick="uzakRevizeAc(${id},'${kisim}')"><i class="ti ti-pencil"></i> ${v ? 'Videoyu revize et' : kp ? 'Kapağı revize et' : 'Metni revize et'}</button>` : '';
   return g + (on || re ? `<div class="${on && re ? 'g2' : ''}" style="margin-top:10px">${on}${re}</div>` : '') + '</div>';
 }
+// Sil (30.12.2026): iş listeden düşer, PC'deki dosyalar kalır; deneme videosuysa reklamları listeye geri döner. Süren iş silinmez (önce İptal)
+let uzSilN = 0, uzSilD = false;
+const uzSilK = (id, k, on, montaj) => rol !== 'yonetici' && k.gonderen !== benimId ? '' : uzSilN !== id ? `<button class="br" style="margin-top:12px" onclick="uzakSilAc(${id})"><i class="ti ti-trash"></i> Sil</button>`
+  : `<div class="uzS"><b>Bu iş silinsin mi?</b><div class="m" style="margin-top:4px">Panelin listesinden kalkar. PC'deki dosyalar durur.</div>${montaj && !(on && /^(gitti|gonderiliyor)$/.test(on.video_durum)) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto;margin:0" ${uzSilD ? 'checked' : ''} onchange="uzakSilD(this.checked)"> Deneme videosuydu, reklamları geri al</label>` : ''}<div class="g2" style="margin-top:10px"><button class="br" onclick="uzakSil(${id},this)"><i class="ti ti-trash"></i> Evet, sil</button><button onclick="uzakSilAc(0)">Vazgeç</button></div></div>`;
+window.uzakSilAc = id => { uzSilN = id; uzSilD = false; uzakCiz(); };
+window.uzakSilD = v => { uzSilD = v; uzakCiz(); };
+window.uzakSil = async (id, b) => { if (await uzakYap(b, () => sb.rpc('uzak_is_sil', { p_is: id, p_deneme: uzSilD }))) { uzSilN = 0; uzSilD = false; } };
 function uzakKart(k) {
   const v = k.veri || {}, id = Number(k.id), alt = uzAlt.filter(x => Number((x.veri || {}).is) === id), son = alt[0], montaj = alt.find(x => x.tur === 'uzak_montaj' && x.durum === 'bitti');
   const k2 = son || k, calisan = /^(bekliyor|calisiyor|iniyor)$/.test(k2.durum), hata = k2.durum === 'hata', acik = acikMi(cihazlar[seciliPc]), j = calisan ? uzJson(k2.sonuc) : null;
@@ -1628,7 +1635,7 @@ function uzakKart(k) {
     if (montaj && !on) g += `<div class="uzV" id="uzV${id}"><button onclick="uzakIzle(${id},this)"><i class="ti ti-player-play"></i> Videoyu izle</button></div>
       <textarea id="uzN${id}" placeholder="Revize: ne değişsin? (örn. KJ şöyle olsun, fabrika derken insert koy)" style="min-height:56px;margin-top:8px"></textarea><button class="bg" onclick="uzakRevize(${id},this)"><i class="ti ti-pencil"></i> Revize et</button>`;
   }
-  return `<div class="uzBas"><b>${esc(v.firma || v.isim || 'İş ' + id)}</b><span class="m">${saat(k.olusturma)}</span></div><div class="m">${esc([v.isim, v.unvan, v.konum ? '📍 ' + v.konum : '', uzEkAd(v)].filter(Boolean).join(' · '))}</div>${g}${on ? '<div class="m" style="margin-top:12px"><b>Kural:</b> Önce haber metni onaylanır. Metin onaylanmadan video revizesi başlamaz ve video gruba gitmez. Yeni metin onaylanınca video, yeni başlığa göre kendiliğinden yeniden çıkar. Video, kapak ve metin ayrı ayrı onaylanır; sadece revize yazdığın kısım değişir.</div>' + uzBolum(k, on, 'metin', calisan) + uzBolum(k, on, 'video', calisan) + (on.kapak_surum || (!on.kapak && Number(((cihazlar[seciliPc] || {}).bilgi || {}).surum) >= 12) ? uzBolum(k, on, 'kapak', calisan) : '') : ''}`;
+  return `<div class="uzBas"><b>${esc(v.firma || v.isim || 'İş ' + id)}</b><span class="m">${saat(k.olusturma)}</span></div><div class="m">${esc([v.isim, v.unvan, v.konum ? '📍 ' + v.konum : '', uzEkAd(v)].filter(Boolean).join(' · '))}</div>${g}${on ? '<div class="m" style="margin-top:12px"><b>Kural:</b> Önce haber metni onaylanır. Metin onaylanmadan video revizesi başlamaz ve video gruba gitmez. Yeni metin onaylanınca video, yeni başlığa göre kendiliğinden yeniden çıkar. Video, kapak ve metin ayrı ayrı onaylanır; sadece revize yazdığın kısım değişir.</div>' + uzBolum(k, on, 'metin', calisan) + uzBolum(k, on, 'video', calisan) + (on.kapak_surum || (!on.kapak && Number(((cihazlar[seciliPc] || {}).bilgi || {}).surum) >= 12) ? uzBolum(k, on, 'kapak', calisan) : '') : ''}${calisan ? '' : uzSilK(id, k, on, montaj)}`;
 }
 // Oynatıcıya dokunmadan kartın geri kalanını yeniler (telefonda video yarıda kesilmesin)
 function uzYama(d, yer, oy) {
