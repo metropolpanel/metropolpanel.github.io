@@ -1612,7 +1612,7 @@ function uzBolum(k, o, kisim, calisan) {
 }
 // Sil (30.12.2026): iş listeden düşer, PC'deki dosyalar kalır; deneme videosuysa reklamları listeye geri döner. Süren iş silinmez (önce İptal)
 let uzSilN = 0, uzSilD = false;
-const uzSilK = (id, k, on, montaj) => rol !== 'yonetici' && k.gonderen !== benimId ? '' : uzSilN !== id ? `<button class="br" style="margin-top:12px" onclick="uzakSilAc(${id})"><i class="ti ti-trash"></i> Sil</button>`
+const uzSilK = (id, k, on, montaj) => !sahip && k.gonderen !== benimId ? '' : uzSilN !== id ? `<button class="br" style="margin-top:12px" onclick="uzakSilAc(${id})"><i class="ti ti-trash"></i> Sil</button>`
   : `<div class="uzS"><b>Bu iş silinsin mi?</b><div class="m" style="margin-top:4px">Panelin listesinden kalkar. PC'deki dosyalar durur.</div>${montaj && !(on && /^(gitti|gonderiliyor)$/.test(on.video_durum)) ? `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" style="width:auto;margin:0" ${uzSilD ? 'checked' : ''} onchange="uzakSilD(this.checked)"> Deneme videosuydu, reklamları geri al</label>` : ''}<div class="g2" style="margin-top:10px"><button class="br" onclick="uzakSil(${id},this)"><i class="ti ti-trash"></i> Evet, sil</button><button onclick="uzakSilAc(0)">Vazgeç</button></div></div>`;
 window.uzakSilAc = id => { uzSilN = id; uzSilD = false; uzakCiz(); };
 window.uzakSilD = v => { uzSilD = v; uzakCiz(); };
