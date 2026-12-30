@@ -102,3 +102,5 @@ body.cnv #pro{grid-template-rows:38px 38px minmax(0,1fr) 23px}@media(max-width:1
 .dnm{display:flex!important;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;background:var(--z1);color:var(--ya)}.dnm span{flex:1}.dnm small{display:block;color:var(--yb)}
 .kpk canvas{display:block;width:auto;height:min(46vh,480px);margin:0 auto;border-radius:4px;touch-action:none}.kpk input[type=range]{width:100%;accent-color:var(--ye)}
 .dnm:has(input:checked){background:#2e2a1d;box-shadow:inset 3px 0 var(--sa)}
+
+.pj .snc{white-space:pre-line;overflow-wrap:anywhere}.pcm>button{width:100%;margin-top:8px}

@@ -1666,6 +1666,7 @@ window.uzakIptal = (id, z, b) => confirm(z ? 'Takılan iş kapatılsın mı? Vid
 window.uzakTekrar = (id, b) => { const son = uzAlt.find(x => Number((x.veri || {}).is) === id), k = uzIs.find(x => Number(x.id) === id);
   if (son && son.tur === 'uzak_revize' && uzOn[id]) return uzakYap(b, () => sb.rpc('uzak_revize_et', { p_is: id, p_kisim: son.veri.kisim || 'video', p_not: son.veri.not }));
   if (son) return uzakYap(b, () => sb.rpc('uzak_basla', son.tur === 'uzak_revize' ? { p_is: id, p_not: son.veri.not } : { p_is: id }));
+  if (!k.veri.url && k.veri.kaynak) return alert('Bu iş Stüdyodan yüklendi. Stüdyoda projeyi açıp "Tekrar dene"ye bas; yüklenen parçalar durur, kaldığı yerden sürer.');
   return uzakYap(b, () => sb.from('komut').insert({ tur: 'uzak', cihaz: seciliPc, veri: k.veri })); };
 window.uzakIzle = async (id, b) => { b.disabled = true; const { data, error } = await sb.storage.from('uzak').createSignedUrls([`${seciliPc}/${id}.mp4`, `${seciliPc}/${id}.jpg`], 3600), [m, j] = data || [];
   if (error || !m || !m.signedUrl) { b.disabled = false; return uzHata('Önizleme bulunamadı (14 günden eski olabilir).'); }
@@ -1709,7 +1710,7 @@ function durumCiz() {
   const acik = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 60000;
   const o = cihazlar[benimCihaz], y = cihazlar.yayin, ob = (o && o.bilgi) || {};
   const sa = ob.acik_sn ? Math.floor(ob.acik_sn / 3600) + ' sa' : '';
-  $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = `${(o && o.ad) || 'PC'} ${acik(o) ? 'açık · ' + sa : 'kapalı'}`;
+  $('plOfis').style.display = $('plClaude').style.display = benimCihaz === 'ofis' && !sahip ? 'none' : ''; $('plOfis').className = 'pl' + (acik(o) ? ' on' : ''); $('plOfis').lastElementChild.textContent = `${(o && o.ad) || 'PC'} ${acik(o) ? 'açık · ' + sa : 'kapalı'}`;
   $('plYayin').className = 'pl yon' + (acik(y) ? ' on' : ''); $('plYayin').lastElementChild.textContent = acik(y) ? 'Yayın PC açık' : 'Yayın PC kapalı';
   const cl = acik(o) && ob.claude;
   $('plClaude').className = 'pl' + (cl ? ' on' : ''); $('plClaude').lastElementChild.textContent = !acik(o) ? 'Claude ulaşılamıyor' : cl ? 'Claude çalışıyor' : 'Claude boşta';
@@ -1717,7 +1718,7 @@ function durumCiz() {
   pcCiz(); canliDurumCiz(); if(0) $('ofisDurum').innerHTML = acik(o) ? `<span class="dt on"></span> Çevrimiçi · ${sa} açık` : `<span class="dt"></span> Kapalı · son sinyal ${o && o.son_sinyal ? saat(o.son_sinyal) : '—'}`;
 }
 async function cihazYukle() { const { data } = await sb.from('cihaz').select('*'); (data || []).forEach(c => cihazlar[c.id] = c); durumCiz(); }
-let profilAd = null, komutZ = null;
+let profilAd = null, yonAd = new Set(), komutZ = null;
 function komutAsama(k) {
   const d = k.durum, s = String(k.sonuc || '').trim(), ilk = s.split('\n')[0];
   if (!s && d !== 'bekliyor' && d !== 'calisiyor') return '';
@@ -1731,16 +1732,16 @@ function komutlariYenile() { clearTimeout(komutZ); komutZ = setTimeout(komutlari
 // iptal edilmiş komutlar ve bitmiş "iptal et" komutları listede görünmez
 const komutIptal = k => (k.durum === 'hata' && /^(✗\s*)?(Panelden iptal edildi|İptal edildi|Durduruldu|Takılan iş kapatıldı)/.test(String(k.sonuc || '').trim())) || (k.durum === 'bitti' && !k.oto && /^(iptal|arsiv_iptal|uzak_kurtar)$/.test(k.tur));
 async function komutlariYukle() {
-  if (rol === 'yonetici' && !profilAd) { profilAd = {}; sb.from('profil').select('uid,ad,eposta').then(({ data: p }) => { (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
+  if (rol === 'yonetici' && !profilAd) { profilAd = {}; Promise.all([sb.from('profil').select('uid,ad,eposta'), sb.rpc('ekip_listesi')]).then(([{ data: p }, { data: ek }]) => { yonAd = new Set((ek || []).filter(x => x.yonetici).map(x => x.uid)); (p || []).forEach(x => profilAd[x.uid] = x.ad || (x.eposta || '').split('@')[0]); komutlariYukle(); }); }
   let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,yazi:veri->>yazi,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim,oto:veri->>otopilot').order('id', { ascending: false }).limit(20);
-  data = (data || []).filter(k => !komutIptal(k)).slice(0, 8);
+  data = (data || []).filter(k => !komutIptal(k) && (sahip || k.cihaz !== 'ofis')).slice(0, 8);
   (data || []).forEach(r => r.veri = { metin: r.yazi || r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
   const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_gonder: 'Gruba gönderim', uzak_kurtar: 'Uzaktan iptal', uzak_sil: 'Gruptan silme' }, otoAd = { uzak: 'Otopilota devir', uzak_kurtar: 'Ofise dönüş' };
   (data || []).forEach(k => { const j = /^uzak/.test(k.tur) && uzJson(k.sonuc); if (j) k.sonuc = `%${j.y} · ${j.a}`; });
   const dn = { iniyor: 'iniyor', bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
-  const cAd = c => (cihazlar[c] && cihazlar[c].ad) || c || '';
-  $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc((k.oto && otoAd[k.tur]) || ad[k.tur] || k.tur)}${k.cihaz ? ` <span class="m" style="font-weight:400">· ${esc(cAd(k.cihaz))}</span>` : ''}</b><span style="white-space:nowrap"><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
-    ${profilAd && k.gonderen ? `<div class="m kGon"><i class="ti ti-user"></i> ${esc(profilAd[k.gonderen] || 'Bilinmeyen')}</div>` : ''}
+  const cAd = c => c === 'ofis' ? '' : (cihazlar[c] && cihazlar[c].ad) || c || '';
+  $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc((k.oto && otoAd[k.tur]) || ad[k.tur] || k.tur)}${cAd(k.cihaz) ? ` <span class="m" style="font-weight:400">· ${esc(cAd(k.cihaz))}</span>` : ''}</b><span style="white-space:nowrap"><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
+    ${profilAd && k.gonderen && !yonAd.has(k.gonderen) ? `<div class="m kGon"><i class="ti ti-user"></i> ${esc(profilAd[k.gonderen] || 'Bilinmeyen')}</div>` : ''}
     ${k.veri && (k.veri.metin || k.veri.url || k.veri.manset || k.veri.baslik || k.veri.not) ? `<div class="m kl">${esc(k.veri.metin || k.veri.url || k.veri.not || k.veri.manset || k.veri.baslik)}</div>` : ''}
     ${k.tur === 'claude' ? komutAsama(k) : k.sonuc ? `<div class="kl" style="margin-top:6px">${esc(k.sonuc)}</div>` : ''}
     ${k.durum === 'calisiyor' && k.tur === 'claude' ? `<button class="br" style="margin-top:8px" onclick="komut('iptal',{},'${esc(k.cihaz || '')}');this.disabled=true;this.textContent='Durduruluyor…'">Durdur</button>` : ''}</div>`).join('') || '<div class="m">Henüz komut yok.</div>';
@@ -1854,12 +1855,13 @@ async function reklamYonetimiCiz() {
 }
 // Son kullanımlar (ortak sıra, v42): üstte sabit kalır; kim montaja başladıysa o an ismiyle görünür
 let skTum = false, skVeri = [], skEkip = null;
-const skPc = id => (cihazlar[id] || {}).ad || ({ ofis: 'Tuna PC', duygu: 'Duygu PC', nurgul: 'Nurgül PC', huseyin: 'Hüseyin PC', burcu: 'Burcu PC', mercan: 'Mercan PC' })[id] || id;
+// Yönetici personel gibi listelenmez (Höşmerim, 30.12.2026): reklam listesi, video süreleri ve İşler'de ana bilgisayar adıyla, yönetici ismiyle geçmez. Reklam sayımı değişmez
+const skPc = id => id === 'ofis' ? 'Merkez' : (cihazlar[id] || {}).ad || ({ duygu: 'Duygu PC', nurgul: 'Nurgül PC', huseyin: 'Hüseyin PC', burcu: 'Burcu PC', mercan: 'Mercan PC' })[id] || id;
 const skAcik = () => $('rKayit') && $('p-reklam').classList.contains('on') && !document.hidden;
 async function reklamKayitCiz() {
   if (!skAcik()) return;
   const [k, e] = await Promise.all([sb.from('reklam_kayit').select('kaynak,video,durum,reklamlar,zaman,kisi').in('durum', ['ayrildi', 'kullanildi']).order('zaman', { ascending: false }).limit(12), skEkip ? null : sb.rpc('ekip_listesi')]);
-  if (e && e.data) skEkip = Object.fromEntries(e.data.map(x => [x.uid, x.ad]));
+  if (e && e.data) skEkip = Object.fromEntries(e.data.filter(x => !x.yonetici).map(x => [x.uid, x.ad]));
   if (k.data) skVeri = k.data;
   skCiz();
 }
@@ -1869,7 +1871,7 @@ function skCiz() {
   const yz = m => m && Number(m.yuzde) ? ' %' + Math.round(m.yuzde) : '';
   const satir = (ad, sag, canli, alt, alt2) => `<div class="skS"><div><b>${esc(ad)}</b><span class="${canli ? 'skH' : 'm'}">${esc(sag)}</span></div>${alt ? `<div class="m skV">${esc(alt)}</div>` : ''}${alt2 ? `<div${skTum ? '' : ' class="skV"'}>${esc(alt2)}</div>` : ''}</div>`;
   const ayrik = new Set(skVeri.filter(k => k.durum === 'ayrildi').map(k => k.kaynak));
-  const simdi = Object.keys(cihazlar).filter(id => id !== 'yayin' && !ayrik.has(id) && mt(id)).map(id => { const m = mt(id); return satir(skPc(id), (m.durum === 'revize' ? 'revize yapıyor' : 'montajda') + yz(m), true, m.video, ''); });
+  const simdi = Object.keys(cihazlar).filter(id => id !== 'yayin' && id !== 'ofis' && !ayrik.has(id) && mt(id)).map(id => { const m = mt(id); return satir(skPc(id), (m.durum === 'revize' ? 'revize yapıyor' : 'montajda') + yz(m), true, m.video, ''); });
   const son = skVeri.map(k => { const tel = k.kaynak === 'telefon', kisi = tel && (skEkip || {})[k.kisi || String(k.video).replace(/^tel-/, '')], hz = k.durum === 'ayrildi';
     return satir(tel ? (kisi ? kisi + ' · telefon' : 'Telefon') : skPc(k.kaynak), hz ? (tel ? 'çekiyor' : 'hazırlanıyor' + yz(mt(k.kaynak))) + ' · ' + saat(k.zaman) : saat(k.zaman), hz, /^(tel-.*)?$/.test(k.video) ? '' : k.video.replace(/\.mp4$/i, ''), (k.reklamlar || []).slice().sort((a, b) => a.poz - b.poz).map(r => `${Number(r.poz)}. ${r.firma || r.dosya}`).join(' · ')); });
   const l = document.querySelector('#rKayit .skL'), y = l ? l.scrollTop : 0;
@@ -2108,7 +2110,7 @@ function vsCoz(c, m) {
   if (!d) d = /yarıda kaldı/.test(a) ? 'yarida' : y || (taze && /(Hazırlık|Ses temizliği|çıkıyor|ediliyor|yapılıyor)$/.test(ad)) ? 'calisiyor' : /^Video hazır/.test(ad) ? 'hazir' : 'dur';
   if (!acikMi(c)) d = 'kapali';
   const v = String(m.video || ''), i = v.indexOf(' - ');
-  return { ...m, pc: c.id, pcAd: String(c.ad || '').replace(/\s+PC.*$/, ''), asama: ad, yuzde: Math.max(1, Math.min(100, yz)), durum: d, konu: i > 0 ? v.slice(i + 3) : '' };
+  return { ...m, pc: c.id, pcAd: c.id === 'ofis' ? 'Merkez' : String(c.ad || '').replace(/\s+PC.*$/, ''), asama: ad, yuzde: Math.max(1, Math.min(100, yz)), durum: d, konu: i > 0 ? v.slice(i + 3) : '' };
 }
 // İptal edilen işler gösterilmez (Höşmerim, 25.12.2026): yarıda kesilen ve aynı PC'de aynı video için yeniden başlanmış eski denemeler. İş sürdürülürse kendiliğinden geri gelir.
 const isVideo = m => String(m.video || '').replace(/\.TASLAK$/, '').toLocaleLowerCase('tr');
@@ -2120,8 +2122,8 @@ function iptalsiz(M, devir) {
   return L.filter(m => kal(m) || (!isEski(m, devir) && (!isVideo(m) || !L.some(x => isVideo(x) === isVideo(m) && Date.parse(x.zaman) > Date.parse(m.zaman)))));
 }
 function vsListe() {
-  const L = Object.values(cihazlar).filter(c => c.id !== 'yayin' && (rol === 'yonetici' || c.id === benimCihaz)).flatMap(c => iptalsiz((c.bilgi || {}).montajlar).map(m => vsCoz(c, m)));
-  for (const q of vsQ) { const m = L.find(x => x.pc === q.cihaz && x.id === q.kimlik); if (m) { if (!m.q || q.durum === 'acik') m.q = q; } else if (q.durum === 'acik' && q.canli) { const c = cihazlar[q.cihaz] || {}; L.push({ id: q.kimlik || 'q' + q.no, pc: q.cihaz, pcAd: String(c.ad || '').replace(/\s+PC.*$/, ''), ad: q.ad, asama: '', yuzde: 40, zaman: q.zaman, konu: '', q }); } }
+  const L = Object.values(cihazlar).filter(c => c.id !== 'yayin' && (c.id !== 'ofis' || sahip) && (rol === 'yonetici' || c.id === benimCihaz)).flatMap(c => iptalsiz((c.bilgi || {}).montajlar).map(m => vsCoz(c, m)));
+  for (const q of vsQ) { const m = L.find(x => x.pc === q.cihaz && x.id === q.kimlik); if (m) { if (!m.q || q.durum === 'acik') m.q = q; } else if (q.durum === 'acik' && q.canli && (q.cihaz !== 'ofis' || sahip)) { const c = cihazlar[q.cihaz] || {}; L.push({ id: q.kimlik || 'q' + q.no, pc: q.cihaz, pcAd: c.id === 'ofis' ? 'Merkez' : String(c.ad || '').replace(/\s+PC.*$/, ''), ad: q.ad, asama: '', yuzde: 40, zaman: q.zaman, konu: '', q }); } }
   for (const m of L) if (m.q && m.q.durum === 'acik' && m.q.canli && m.durum !== 'kapali') m.durum = 'soru'; else if (m.durum === 'soru') m.durum = 'bekliyor';
   return L.sort((a, b) => VS_S.indexOf(a.durum) - VS_S.indexOf(b.durum) || Date.parse(b.zaman) - Date.parse(a.zaman));
 }
@@ -3382,7 +3384,7 @@ document.addEventListener('visibilitychange',sira);ciz()})();
 })();
 </script>
 <script src="reklam/rapor.js"></script>
-<script src="guncelleme.js?v=47"></script>
+<script src="guncelleme.js?v=57"></script>
 <script src="kural.js?v=2"></script>
 </body>
 </html>

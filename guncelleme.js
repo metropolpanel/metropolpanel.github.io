@@ -136,12 +136,14 @@
   const claudeKilidi = c => { const g = c.g, h = c.hedef; if (!canliG(g) || !(+g.servis >= 2)) return ''; if (['kuruyor', 'geri_donuyor'].includes(g.durum)) return 'kuruluyor';
     if (!h?.zorunlu || h.surum === g.surum || h.tur !== 'geri_donus' && +h.sira < +g.sira || g.durum === 'hata' && g.hedef === h.surum) return ''; if (g.claude_ac === h.surum && +g.claude_ac_yayin === +h.yayin) return 'acildi'; return g.claude_kilit && Date.now() - Date.parse(g.claude_kilit) < 90000 ? 'kilitli' : ''; };
   const CKYAZI = { kuruluyor: ['ti-lock', 'Kurulum bitene kadar Claude beklemede'], kilitli: ['ti-lock', 'Claude, güncelleme kurulana kadar yeni işe başlamaz'], acildi: ['ti-lock-open', 'Claude kilidini açtın, güncelleme hâlâ bekliyor'] };
+  // v57: yöneticiler herkesin bilgisayarını güncelleyebilir (Höşmerim, 30.12.2026); yayınlama, geri alma ve ana bilgisayar sahibindedir. Yetki sunucudadır (guncelleme_iste)
+  const kurar = c => E.sahip || c.cihaz !== 'ofis', bekleyen = () => E.cihazlar.filter(c => c.g && kurar(c) && c.hedef && c.hedef.surum !== c.g.surum && !suren(c.g) && c.g.durum !== 'paketliyor' && c.g.istek !== 'kur');
   function pcCiz(c) {
     const g = c.g, d = g?.donanim || {}, [r, t] = durumu(c), ac = canliG(g) || (c.ajan_son && Date.now() - Date.parse(c.ajan_son) < 90000), gun = ['indiriyor', 'kuruyor', 'is_bekliyor', 'geri_donuyor', 'paketliyor'].includes(g?.durum), k = 'pc-' + c.cihaz, son = [g?.son_gorulme, c.ajan_son].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
     const aj = Object.entries(g?.ajanlar || {}).map(([a, v]) => `${e(a)} ${e(v)}`).join('<br>'), disk = (d.diskler || []).map(x => `${e(x.harf)} ${x.bos} GB boş / ${x.toplam} GB`).join('<br>'), coz = d.cozucu ? ['h264', 'hevc10'].filter(x => d.cozucu[x]).map(x => ({ h264: 'H.264', hevc10: 'HEVC 10 bit' }[x])).join(', ') : '';
     const dg = [], ck = claudeKilidi(c);
+    if (g && kurar(c) && c.hedef && c.hedef.surum !== g.surum && !gun) dg.push(btn('kur', c.cihaz, g.durum === 'hata' ? '<i class="ti ti-refresh"></i> Yeniden dene' : `<i class="ti ti-download"></i> ${e(c.hedef.surum)} kur`, 'bg'));
     if (E.sahip) {
-      if (g && c.hedef && c.hedef.surum !== g.surum && !gun) dg.push(btn('kur', c.cihaz, g.durum === 'hata' ? '<i class="ti ti-refresh"></i> Yeniden dene' : `<i class="ti ti-download"></i> ${e(c.hedef.surum)} kur`, 'bg'));
       if (g && !gun) dg.push(btn('denetle', c.cihaz, '<i class="ti ti-stethoscope"></i> Denetle'));
       if (ck && ck !== 'kuruluyor') dg.push(btn(ck === 'kilitli' ? 'claudeac' : 'claudekapa', c.cihaz, ck === 'kilitli' ? '<i class="ti ti-lock-open"></i> Claude kilidini aç' : '<i class="ti ti-lock"></i> Claude kilidini geri koy'));
       if (!g) dg.push(btn('bagla', c.cihaz, '<i class="ti ti-plug-connected"></i> Bu bilgisayarı bağla'));
@@ -173,6 +175,7 @@
     const sag = testS && testte?.g.surum === testS.surum && testte.g.durum === 'guncel' && !testte.g.hata, hazir = E.sahip && testte && canliG(testte.g);
     koy('gnAltB', y ? `Personelde yayındaki sürüm: ${e(y)}` : 'Henüz yayınlanmış sürüm yok');
     koy('gnOzet', `<div class="cd">${dl([['Yayındaki sürüm', y ? `<b>${e(y)}</b>` : 'henüz yok'], ['Kurulu olan', `${kurulu.length} bilgisayarda servis var, ${gun.length} tanesi yayındaki sürümde`], ['Test', testS ? `<b>${e(testS.surum)}</b> ${sag ? 'test bilgisayarında kurulu ve sağlıklı, yayına hazır' : 'test bekliyor'}` : 'bekleyen test sürümü yok'], ['Sorunlu', sorun.length ? `<span style="color:#f09595">${sorun.map(c => e(c.pc)).join(', ')}</span>` : 'yok']])}
+      ${bekleyen().length ? `<div class="gnBt">${btn('hepsi', '', `<i class="ti ti-download"></i> Herkesi güncelle (${bekleyen().length} bilgisayar)`, 'bg')}</div>` : ''}
       ${E.sahip ? `<div class="gnBt">${hazir ? btn('hazirla', '', '<i class="ti ti-package"></i> Yeni sürüm hazırla') : ''}${btn('onizle', '', '<i class="ti ti-eye"></i> Personel penceresini önizle')}</div>` : '<div class="m" style="margin-top:10px">Yayınlama ve geri alma sistem sahibindedir.</div>'}</div>`);
     const sr = c => c.g?.test ? 0 : c.g ? 1 : c.ajan_son ? 2 : 3; koy('gnPc', [...E.cihazlar].sort((a, b) => sr(a) - sr(b)).map(pcCiz).join('')); koy('gnSurum', E.surumler.slice(0, 1).map(surumCiz).join('') || '<div class="cd gnBos">Henüz hazırlanmış sürüm yok.</div>');
     const sy = E.yayinlar.filter(x => x.durum === 'yayinda'), ay = sy.filter(x => x.surum === sy.find(z => (z.tur === 'test') === (x.tur === 'test')).surum); koy('gnYayin', ay.length ? `<div class="gnBs">Süren yayınlar</div>${ay.map(yayinCiz).join('')}` : '');
@@ -215,7 +218,7 @@
   }
   async function islem(is, v, b) {
     const c = E.cihazlar.find(x => x.cihaz === v), s = E.surumler.find(x => x.surum === v), y = E.yayinlar.find(x => String(x.id) === v), pcAd = c?.pc || v;
-    if (is === 'kur' && TELEFON) return pencere({ baslik: TELYAZI[0], govde: `<div class="m">${TELYAZI[1]}</div>`, kapatYazi: 'Tamam' });
+    if (is === 'hepsi') { b.disabled = true; const L = bekleyen(), S = await Promise.allSettled(L.map(x => rpc('guncelleme_iste', { p_islem: 'kur', p_cihaz: x.cihaz }))), K = L.filter((x, i) => S[i].status === 'rejected'), kap = L.filter(x => !canliG(x.g) && !K.includes(x)); bildir(K.length ? `Başlatılamadı: ${K.map(x => x.pc).join(', ')}` : `Kurulum başlıyor${kap.length ? ` · kapalı olan açılınca kurar: ${kap.map(x => x.pc).join(', ')}` : ''}`); return ekran(); }
     if (is === 'kur' || is === 'denetle') { b.disabled = true; try { await rpc('guncelleme_iste', { p_islem: is, p_cihaz: v }); bildir(is === 'kur' ? `${pcAd}: kurulum başlıyor` : `${pcAd} denetleniyor`); } catch (h) { bildir(h.message); } return ekran(); }
     if (is === 'claudeac' || is === 'claudekapa') { b.disabled = true; try { await rpc('guncelleme_claude_ac', { p_cihaz: v, p_acik: is === 'claudeac' }); bildir(is === 'claudeac' ? `${pcAd}: Claude kilidi açılıyor` : `${pcAd}: Claude yeniden kilitleniyor`); } catch (h) { bildir(h.message); } return ekran(); }
     if (is === 'pencere') { try { ac('test', await rpc('guncelleme_durumum', { p_cihaz: v })); planla(2000); } catch (h) { bildir(h.message); } return; }

@@ -1,5 +1,5 @@
-﻿const K = 'metropol-v263';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json', 'guncelleme.js?v=47', 'guncelleme.css?v=47', 'kural.js?v=2', 'kural.css?v=1']))); });
+﻿const K = 'metropol-v264';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(K).then(c => c.addAll(['./', 'index.html', 'logo.png', 'ikon192.png', 'manifest.json', 'guncelleme.js?v=57', 'guncelleme.css?v=47', 'kural.js?v=2', 'kural.css?v=1']))); });
 self.addEventListener('activate', e => e.waitUntil((async () => { const a = await caches.keys(); await Promise.all(a.filter(x => x !== K).map(x => caches.delete(x))); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin) || /\.(mp4|webm)(\?|$)|\/studyo\/ort\//.test(e.request.url)) return;

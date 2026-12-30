@@ -159,7 +159,7 @@ function sayacCiz() {
     <div class="sekme"><button class="${sy.kapsam === 'reklam' ? 'on' : ''}" onclick="syAyar('kapsam','reklam')">Bu reklam</button><button class="${sy.kapsam === 'firma' ? 'on' : ''}" onclick="syAyar('kapsam','firma')">Firmanın tümü</button></div>
     <div class="sekme"><button class="${sy.kip === 'hafta' ? 'on' : ''}" onclick="syAyar('kip','hafta')">Haftalık</button><button class="${sy.kip === 'ay' ? 'on' : ''}" onclick="syAyar('kip','ay')">Aylık</button></div>
     <div class="donem"><button onclick="syKay(-1)">‹</button><b>${syEtiket()} · ${l.length} video</b><button onclick="syKay(1)">›</button></div>
-    ${l.map(k => `<div class="vsat">${esc(k.video.replace(/\.[^.]+$/, ''))}<div class="m">${trGun(k.gun)} · ${esc(k.kaynak || '')}${sy.kapsam === 'firma' ? ' · ' + esc(k.firma || k.dosya) : ''}</div></div>`).join('') || '<div class="m" style="padding:12px 0">Bu dönemde onaylanan video yok.</div>'}
+    ${l.map(k => `<div class="vsat">${esc(k.video.replace(/\.[^.]+$/, ''))}<div class="m">${trGun(k.gun)} · ${esc(k.kaynak === 'ofis' ? 'Merkez' : k.kaynak || '')}${sy.kapsam === 'firma' ? ' · ' + esc(k.firma || k.dosya) : ''}</div></div>`).join('') || '<div class="m" style="padding:12px 0">Bu dönemde onaylanan video yok.</div>'}
     <button class="bg" style="margin-top:14px" onclick="raporAl()">Rapor al (PDF)</button>
   </div>`;
   if (!kutu.parentNode) document.body.appendChild(kutu);
