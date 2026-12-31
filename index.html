@@ -1367,7 +1367,7 @@ async function cmYukle() {
 $('cmListe').addEventListener('change', e => { e.target.checked ? cmSecili.add(e.target.value) : cmSecili.delete(e.target.value); cmOnay = ''; $('cmListe')._h = null; $('cmNot').textContent = ''; cmCiz(); });
 async function cmGonder(mod) {
   const ids = [...cmSecili], adlar = ids.map(i => (cihazlar[i] || {}).ad || i).join(', '); if (!ids.length || cmGidiyor) return;
-  if (cmOnay !== mod) { cmOnay = mod; $('cmNot').textContent = `${adlar}: ${mod === 'derin' ? 'ekrana 1 dakikalık uyarı çıkar, bilgisayar yeniden başlar ve yaklaşık 15 dakika taranır.' : 'tarama arka planda başlar. Virüs izi kalırsa 1 dakikalık uyarıdan sonra yeniden başlar.'} Açık işler kaydedilmiş olsun.`; return cmCiz(); }   // onay kartın içinde: tarayıcı penceresi her yerde açılmıyor
+  if (cmOnay !== mod) { cmOnay = mod; $('cmNot').textContent = `${adlar}: ${mod === 'derin' ? 'süren iş durdurulur, ekranda 1 dakika geri sayan uyarı çıkar, bilgisayar yeniden başlar ve yaklaşık 15 dakika taranır.' : 'tarama arka planda başlar. Virüs izi kalırsa süren iş durdurulur ve 1 dakikalık uyarıdan sonra yeniden başlar.'} Açık işler kaydedilmiş olsun.`; return cmCiz(); }   // onay kartın içinde: tarayıcı penceresi her yerde açılmıyor
   cmOnay = '';
   cmGidiyor = true; cmCiz(); const olmadi = [];
   try { for (const id of ids) { const { error } = await sb.from('komut').insert({ tur: 'virus_temizle', cihaz: id, veri: mod === 'temizle' ? { mod, gerekirse: '1' } : { mod } }); if (error) olmadi.push((cihazlar[id] || {}).ad || id); else cmSecili.delete(id); } } finally { cmGidiyor = false; }
