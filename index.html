@@ -91,16 +91,16 @@ body.acik #acilis .pnc{opacity:.5}
 @keyframes kodYaz{to{width:100%}}
 @media(min-width:900px){#acilis .kod{columns:2;column-gap:40px;font-size:13px}}
 body.acik #acilis .kod{opacity:.18}
-#acilis{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 42%,#0f2416 0,#0b0b0b 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,transform .6s,filter .6s;overflow:hidden}
+#acilis{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 42%,#0f2416 0,#0b0b0b 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .3s,transform .3s,filter .3s;overflow:hidden}
 #acilis.git{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
 #acilis .lg{position:relative;display:flex;align-items:center;justify-content:center;width:min(82vw,380px)}
-#acilis img{width:100%;position:relative;z-index:2;animation:logoGel 1.3s cubic-bezier(.2,.8,.2,1) both}
-#acilis .hal{position:absolute;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #22a447;animation:hal 1.6s ease-out .35s both}
-#acilis .hal.h2{animation-delay:.65s}
-#acilis .hos{font-size:clamp(18px,5.4vw,24px);font-weight:600;color:#f2f2f2;opacity:0;animation:yukari .7s ease-out 1s both;text-align:center}
+#acilis img{width:100%;position:relative;z-index:2;animation:logoGel .6s cubic-bezier(.2,.8,.2,1) both}
+#acilis .hal{position:absolute;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #22a447;animation:hal .9s ease-out .1s both}
+#acilis .hal.h2{animation-delay:.3s}
+#acilis .hos{font-size:clamp(18px,5.4vw,24px);font-weight:600;color:#f2f2f2;opacity:0;animation:yukari .35s ease-out .25s both;text-align:center}
 #acilis .yz{font:700 clamp(13px,3.9vw,16px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;color:#22a447;text-shadow:0 0 12px rgba(34,164,71,.9);min-height:18px;text-align:center}
-#acilis .yz b{display:inline-block;opacity:0;animation:harf .35s ease-out both}
-#acilis .tara{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#22a447,transparent);box-shadow:0 0 18px #22a447;top:-4px;animation:tara 1.4s ease-in-out 1.9s both}
+#acilis .yz b{display:inline-block;opacity:0;animation:harf .2s ease-out both}
+#acilis .tara{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#22a447,transparent);box-shadow:0 0 18px #22a447;top:-4px;animation:tara .8s ease-in-out .35s both}
 @keyframes logoGel{0%{opacity:0;transform:scale(.55);filter:blur(10px)}60%{opacity:1;transform:scale(1.06);filter:blur(0) drop-shadow(0 0 30px #22a447)}100%{transform:scale(1);filter:drop-shadow(0 0 14px rgba(34,164,71,.5))}}
 @keyframes hal{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.9)}}
 @keyframes yukari{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -293,10 +293,7 @@ body.acik .pct{background:#fff;border-color:#e2e6e2}body.acik .pcdK{background:#
 .nv{position:relative}.nv[data-rozet]:not([data-rozet=""]):after{content:attr(data-rozet);position:absolute;top:0;right:22%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8a400;color:#000;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
 body.acik .fbYok{background:#fbf4e0}
 @media (max-width:759px){.nav{left:6px;right:6px;padding:5px 3px}.nv{font-size:9.5px;padding:6px 0;letter-spacing:-.01em}.nv i{font-size:20px}}
-#acilis .girBtn{display:none;width:auto;margin-top:6px;padding:16px 34px;border-radius:40px;font-size:17px;font-weight:700;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#2bbf55,#1e9440);border:none;box-shadow:0 0 0 0 rgba(34,164,71,.7);animation:girNab 1.6s infinite}
-#acilis.bekle .girBtn{display:inline-flex;align-items:center;gap:10px}
-#acilis.bekle .hos,#acilis.bekle .yz,#acilis.bekle .tara{display:none}
-#acilis .hal,#acilis .tara{pointer-events:none}#acilis.bekle{cursor:pointer}#acilis.bekle .hal{animation:hal 2.4s ease-out infinite}#acilis.bekle .hal.h2{animation-delay:1.2s}
+#acilis .hal,#acilis .tara{pointer-events:none}
 @keyframes girNab{0%{box-shadow:0 0 0 0 rgba(34,164,71,.7)}70%{box-shadow:0 0 0 22px rgba(34,164,71,0)}100%{box-shadow:0 0 0 0 rgba(34,164,71,0)}}
 .adim{text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;font-weight:700;color:#6f8f78;margin:6px 0 6px}
 .lKart{border:1px solid rgba(34,164,71,.45);background:rgba(34,164,71,.1);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
@@ -751,7 +748,7 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
 </style>
 </head>
 <body>
-<div id="acilis"><div class="kod"><div class="kodAk" id="kod"></div></div><div class="pnc" id="pnc"></div><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div><button class="girBtn" type="button"><i class="ti ti-player-play"></i> Panele gir</button></div>
+<div id="acilis"><div class="kod"><div class="kodAk" id="kod"></div></div><div class="pnc" id="pnc"></div><span class="tara"></span><div class="lg"><span class="hal"></span><span class="hal h2"></span><img src="logo.png" alt="Metropol TV"></div><div class="hos">Metropol Panel'e hoş geldin</div><div class="yz" id="yz"></div></div>
 <div id="yenile"><i class="ti ti-refresh"></i></div>
 <div id="giris" style="display:none">
   <img src="logo.png" alt="Metropol TV">
@@ -1231,7 +1228,7 @@ const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour:'2-digit', minut
 let cihazlar = {};
 
 function git(sayfa) {
-  if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0);
+  if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'haber' || sayfa === 'kapak') setTimeout(haberFotoYukle, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' || sayfa === 'kural' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
@@ -1765,10 +1762,18 @@ function ekranGeldi(p) { const id = (p.new || {}).cihaz || (p.old || {}).cihaz; 
 
 let veri = {};
 const VERI_K = ['haberler', 'videolar', 'reklamlar']; // panelin kullandıkları; diğer kayıtları kendi kartları ayrıca okur
-async function veriYukle(k) { const { data } = await sb.from('veri').select('anahtar,deger').in('anahtar', typeof k === 'string' ? [k] : VERI_K); (data || []).forEach(v => veri[v.anahtar] = v.deger); veriCiz(); }
+let haberTam = false; // haber fotoğrafları açılışta inmez; Site haberleri ya da Kapak sekmesi açılınca bir kez iner
+const haberFotoYukle = () => { if (rol === 'yonetici' && !haberTam) veriYukle('haberler').catch(() => {}); };
+async function veriYukle(k) {
+  const tek = typeof k === 'string', ozet = !tek && !haberTam;
+  const [{ data }, oz] = await Promise.all([sb.from('veri').select('anahtar,deger').in('anahtar', tek ? [k] : ozet ? VERI_K.filter(x => x !== 'haberler') : VERI_K), ozet ? sb.rpc('haber_ozet') : null]);
+  (data || []).forEach(v => { veri[v.anahtar] = v.deger; if (v.anahtar === 'haberler') haberTam = true; });
+  if (oz && !haberTam) { if (oz.error) return veriYukle('haberler'); veri.haberler = oz.data || []; }
+  veriCiz();
+}
 function veriGeldi(p) {
   const y = p.new || {}, k = y.anahtar || (p.old || {}).anahtar; if (!VERI_K.includes(k)) return;
-  if (p.eventType === 'DELETE') delete veri[k]; else if (y.deger !== undefined && !(p.errors && p.errors.length)) veri[k] = y.deger; else return veriYukle(k); // değişen kayıt mesajın içinde gelir, liste baştan indirilmez
+  if (p.eventType === 'DELETE') delete veri[k]; else if (y.deger !== undefined && !(p.errors && p.errors.length)) { veri[k] = y.deger; if (k === 'haberler') haberTam = true; } else return veriYukle(k); // değişen kayıt mesajın içinde gelir, liste baştan indirilmez
   veriCiz();
 }
 // PC sinyalleri her saniye gelir: çizim saniyede bire indirilir, ekran kapalıyken yapılmaz. Sinyal hiçbir listeyi sunucudan yeniden indirmez.
@@ -2235,7 +2240,7 @@ function baslat() {
 // Açılış animasyonu
 $('kod').innerHTML = (() => { const L = ['import { yayin, panel } from "metropol-tv";', 'const sinyal = await yayin.baglan("canli");', '> sinyal ............ OK', 'panel.yukle({ cihazlar: "hepsi" });', '> cihazlar taranıyor ... 7/7', 'for (const pc of agdakiler) pc.uyandir();', 'ai.claude.hazirla({ dil: "tr" });', '> yapay zeka ......... HAZIR', 'akis.basla(["youtube", "facebook", "linkedin"]);', '0x4D 0x45 0x54 0x52 0x4F 0x50 0x4F 0x4C', 'if (yetki.dogrula(kullanici)) giris();', '> güvenlik ........... OK', 'render(logo, { parlama: true });', 'while (yayinda) kare.gonder(1080, 50);', 'kayit.arsivle(new Date());', '> 2027 · YAPAY ZEKA DÖNEMİ', 'sistem.durum = "ÇEVRİMİÇİ";', '0101 1101 0010 1110 1001 0111 0100 1011'];
   const n = innerWidth >= 900 ? 56 : 34; return Array.from({ length: n * 2 }, (_, i) => { const t = L[i % L.length]; return `<div class="${t[0] === '>' ? 'ak' : ''}" style="animation-delay:${(i * .055).toFixed(2)}s">${t.replace(/</g, '&lt;')}</div>`; }).join(''); })();
-$('yz').innerHTML = [...'2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${1.6 + i * .045}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
+$('yz').innerHTML = [...'2027 · YAPAY ZEKA DÖNEMİ'].map((h, i) => `<b style="animation-delay:${(.35 + i * .02).toFixed(2)}s">${h === ' ' ? '&nbsp;' : h}</b>`).join('');
 // Açılışta rastgele açılıp kapanan küçük kod pencereleri
 const PNC = [['YAYIN.EXE', ['> sinyal bağlanıyor...', 'bitrate: 6000 kbps', 'fps: 50 · 1080p', '> OK']], ['CLAUDE.AI', ['model yükleniyor...', 'dil: tr', 'bağlam: hazır', '> ÇEVRİMİÇİ']], ['AĞ TARAMA', ['192.168.1.10 ... açık', '192.168.1.14 ... açık', '192.168.1.22 ... açık', '> 7 cihaz']], ['GÜVENLİK', ['anahtar doğrulanıyor', 'şifreleme: AES-256', 'oturum: güvenli', '> OK']], ['ARŞİV', ['kayıt_2027_01.mp4', 'kayıt_2027_02.mp4', 'yedek alınıyor...', '> TAMAM']], ['METROPOL.SYS', ['çekirdek v7 yüklendi', 'bellek: 16 GB', 'panel başlatılıyor', '> HAZIR']]];
 function pencereAc() {
@@ -2248,18 +2253,11 @@ function pencereAc() {
 function pencereler() { let n = 0; const z = setInterval(() => { if (!pencereAc() || ++n > 14) clearInterval(z); }, 260); }
 const acilisSablon = $('acilis').outerHTML;
 let acilisBitti = false, acilisZ = null;
-function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 650); }
-function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 3600); $('acilis').onclick = acilisKapat; }
+function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 300); }
+function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 1200); $('acilis').onclick = acilisKapat; }
 if (panelDonus) { acilisBitti = true; $('acilis').remove(); document.documentElement.classList.remove('donus'); } else { acilisBagla(); pencereler(); }
-// Ses izni yoksa açılış "Panele gir" ile bekler; dokununca sesli açılış oynar
-function acilisIlk() {
-  const p = acilisSesi();
-  (p && p.catch ? p : Promise.reject()).catch(() => {
-    if (acilisBitti || !$('acilis')) return;
-    clearTimeout(acilisZ); const e = $('acilis'); e.classList.add('bekle'); e.onclick = () => acilisOynat();
-    acilisZ = setTimeout(acilisKapat, 5000);
-  });
-}
+// Açılış toplam 1,5 sn sürer. Tarayıcı sese izin vermezse sessiz geçer, düğme çıkıp bekletmez
+function acilisIlk() { const p = acilisSesi(); if (p && p.catch) p.catch(() => {}); }
 window.acilisOynat = () => { const e = $('acilis'); if (e) e.remove(); document.body.insertAdjacentHTML('afterbegin', acilisSablon); acilisBagla(); pencereler(); acilisSesi(); };
 // Tema
 function temaUygula(t) {

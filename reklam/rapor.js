@@ -41,11 +41,13 @@
   const ledHtml = l => l ? `<h2 style="font-size:15px;margin:28px 0 0">LED ekran oynatma süresi</h2><div class="m">${ledNot(l)}</div><table style="margin-top:8px"><tr><th>Dönem</th><th>Gösterim</th><th>Süre</th></tr>${l.satir.map(x => `<tr><td>${x.join('</td><td>')}</td></tr>`).join('')}</table>` : '';
 
   // bekleyen: o an hazırlanan videolar (durum=ayrildi); sayıya girmez, yalnız "hazırlanıyor" diye gösterilir
+  // Depodan silinen reklamların süresi (sn): geçmiş yayınları raporda süresiz kalmasın. 19 DNT, 20 Ebru Tolun, 26 GSD Çelik, 32 Iveco Şahinler, 52 Uşaklı Hafız Yılbaşı
+  const SILINEN_SURE = [[19, 8.5], [20, 10], [26, 8], [32, 10], [52, 10]];
   function hazirla(kayit, depo, ay, bugun, bekleyen) {
-    const sure = new Map(depo.map(a => [a.id, a.sure])), gor = new Set(), firma = new Map();
+    const sure = new Map([...SILINEN_SURE, ...depo.map(a => [a.id, a.sure])]), gor = new Set(), firma = new Map();
     let ilk = null;
-    // Yayından kalkan firma (depoda kaydı var, hiçbiri aktif değil): raporu durur, listenin en altında "Pasif" görünür
-    const acik = new Set(depo.filter(a => a.aktif).map(a => anahtar(a.firma || a.dosya))), kapali = new Set(depo.filter(a => !a.aktif).map(a => anahtar(a.firma || a.dosya)));
+    // Yayından kalkan firma (depoda aktif kaydı yok; silinmiş olabilir): raporu durur, listenin en altında "Pasif" görünür
+    const acik = new Set(depo.filter(a => a.aktif).map(a => anahtar(a.firma || a.dosya)));
     const ekle = ad => { const k = anahtar(ad), v = firma.get(k); const n = firmaAd(ad); if (!v) firma.set(k, { k, ad: n, satir: [] }); else if (n.length > v.ad.length) v.ad = n; return firma.get(k); };
     // Kayıtlı her reklam, kaydedildiği aydan itibaren raporda durur (hiç girmemişse 0 video)
     depo.filter(a => (a.aktif || a.bitis) && (!a.olusturma || istGun(a.olusturma).slice(0, 7) <= ay)).forEach(a => { const f = ekle(a.firma || a.dosya), g = a.olusturma && istGun(a.olusturma); if (g && (!f.kayitGun || g < f.kayitGun)) f.kayitGun = g; });
@@ -59,7 +61,7 @@
     });
     if (ay === bugun.slice(0, 7)) (bekleyen || []).filter(k => k.kaynak === 'telefon' || /\.mp4$/i.test(k.video)).forEach(k => (k.reklamlar || []).forEach(r => { const f = ekle(r.firma || r.dosya); (f.hazir = f.hazir || new Set()).add(k.kaynak === 'telefon' ? 'Telefon çekimi' : uzantisiz(k.video)); }));
     const liste = [...firma.values()].map(f => {
-      f.hazir = [...(f.hazir || [])]; f.pasif = kapali.has(f.k) && !acik.has(f.k);
+      f.hazir = [...(f.hazir || [])]; f.pasif = !acik.has(f.k);
       f.satir.sort((a, b) => a.t.localeCompare(b.t));
       f.video = new Set(f.satir.map(x => x.video)).size;
       f.cok = new Set(f.satir.map(x => x.reklam)).size > 1;
