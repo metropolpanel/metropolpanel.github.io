@@ -492,6 +492,9 @@ body.acik .ybNot,body.acik .ybAlt{color:#5c665e}body.acik .ybKirmizi{background:
 .cmK .m{color:#f3cfcb!important}.cmU{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;color:#ff6b60;font-size:13px;font-weight:800;letter-spacing:.06em;animation:cmSon 1.6s ease-in-out infinite}.cmU i{font-size:20px}
 .cmB{font-size:18px;font-weight:800;color:#fff;margin-bottom:8px}.cmB i{color:#ff6b60}
 .cmI{display:block;text-align:center;text-decoration:none;padding:15px;border-radius:14px;background:#d92d20;color:#fff;font-size:16px;font-weight:700}.cmI:active{transform:scale(.97)}
+.cmUz{display:none;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,107,96,.3)}body:not(.personel) .cmUz{display:block}.cmUB{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px}
+#cmListe{margin:8px 0 12px}.cmS{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,107,96,.18);cursor:pointer}.cmS.pasif{cursor:default}.cmS.pasif b{opacity:.6}.cmS input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:#d92d20}.cmS div{min-width:0;overflow-wrap:anywhere}.cmS b{color:#fff;font-size:15px}
+button.cmI,body.acik button.cmI{width:100%;border:0;font-family:inherit;background:#d92d20!important;color:#fff!important}#cmDerin{width:100%;margin-top:8px}.cmUz button:disabled{opacity:.45}#cmNot:not(:empty){margin-top:10px}body.acik .cmUB,body.acik .cmS b{color:#3a0d0b}
 @keyframes cmYan{0%,100%{box-shadow:0 0 6px rgba(255,59,48,.3)}50%{box-shadow:0 0 30px 5px rgba(255,59,48,.75)}}@keyframes cmSon{0%,100%{opacity:1}50%{opacity:.45}}
 body.acik .cmK{background:linear-gradient(180deg,#fff0ee,#ffdeda)!important}body.acik .cmK .m{color:#5c1a14!important}body.acik .cmB{color:#3a0d0b}body.acik .cmU,body.acik .cmB i{color:#c4221a}
 @media (prefers-reduced-motion:reduce){.cmK,.cmU{animation:none}.cmK{box-shadow:0 0 18px rgba(255,59,48,.55)}}
@@ -873,6 +876,14 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
     <div class="cmB"><i class="ti ti-shield-check"></i> CoinMiner Yok Edici</div>
     <div class="m" style="margin-bottom:12px">USB disklerden bulaşan virüsü bilgisayardan ve takılı disklerden temizler. Bilgisayarda aç: indir, çift tıkla, Evet de. Bilgisayar yeniden başlayabilir, önce açık işini kaydet.</div>
     <a class="cmI" href="araclar/COINMINER_YOK_EDICI.bat" download><i class="ti ti-download"></i> İndir ve temizle</a>
+    <div class="cmUz">
+      <div class="cmUB">Uzaktan temizle</div>
+      <div class="m">Bilgisayarları seç, temizlik arka planda yapılsın. Kimsenin işi bölünmez.</div>
+      <div id="cmListe"></div>
+      <button class="cmI" id="cmBasla" disabled>Bilgisayar seç</button>
+      <button id="cmDerin" disabled>Yeniden başlatıp derin tara</button>
+      <div class="m" id="cmNot" role="status"></div>
+    </div>
   </div>
 </div>
 <div class="pg" id="p-reklam"><div class="rkA">
@@ -1228,7 +1239,7 @@ const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour:'2-digit', minut
 let cihazlar = {};
 
 function git(sayfa) {
-  if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'haber' || sayfa === 'kapak') setTimeout(haberFotoYukle, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0);
+  if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'haber' || sayfa === 'kapak') setTimeout(haberFotoYukle, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0); if (sayfa === 'oturum') setTimeout(cmYukle, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' || sayfa === 'kural' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
   $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
@@ -1329,6 +1340,38 @@ $('yeniSohbetBtn').onclick = () => komut('yeni_sohbet');
 window.pcEkran = id => { ekranlar[id] = { ...(ekranlar[id] || {}), bekliyor: true }; pcCiz(); komut('ekran', {}, id); };
 window.pcYeniden = (id, ad) => confirm(ad + ' yeniden başlatılsın mı?') && komut('yeniden', {}, id);
 window.pcKapat = (id, ad) => confirm(ad + ' KAPATILSIN mı? Uzaktan geri açılamaz.') && komut('kapat', {}, id);
+// Uzaktan virüs temizleme (v58, 31.12.2026): komut tur 'virus_temizle', veri {mod:'temizle'|'derin'}. Yetkiyi sunucu denetler (virus_sart).
+let cmSon = {}, cmSecili = new Set(), cmZ = 0, cmGidiyor = false;
+const cmSurer = k => !!k && /^(bekliyor|calisiyor)$/.test(k.durum) && Date.now() - new Date(k.olusturma) < 6 * 3600000;
+const cmJson = k => { try { return JSON.parse(k.sonuc) || {}; } catch { return { m: k.sonuc || '' }; } };
+function cmDurum(c) {
+  const k = cmSon[c.id], j = k ? cmJson(k) : {}, on = { temiz: 'Temiz', temizlendi: 'Temizlendi', kaldi: 'Derin tarama gerekli', eksik: 'Eksik kaldı', hata: 'Yapılamadı' };
+  const son = !k ? '' : cmSurer(k) ? (j.a || 'Başlıyor') + '…' : `${on[j.s] || (k.durum === 'bitti' ? 'Bitti' : 'Yapılamadı')} · ${saat(k.bitis || k.olusturma)}${j.m ? ' · ' + j.m : ''}`;
+  const engel = !(c.bilgi || {}).virus ? (c.id !== 'yayin' && (c.bilgi || {}).surum >= 13 ? 'v58 güncellemesi kurulunca açılır' : 'Uzaktan temizlik kurulu değil, dosyayı o bilgisayarda indirip aç') : !acikMi(c) ? 'Kapalı, önce bilgisayarı aç' : '';
+  return { son, engel, olur: !engel && !cmSurer(k) };
+}
+function cmCiz() {
+  if (rol !== 'yonetici' || !$('p-oturum').classList.contains('on')) return;
+  const l = Object.values(cihazlar).filter(c => c.son_sinyal && (sahip || c.id !== 'ofis')).sort((a, b) => (a.ad || '').localeCompare(b.ad || '', 'tr')).map(c => ({ c, d: cmDurum(c) }));
+  for (const { c, d } of l) if (!d.olur) cmSecili.delete(c.id);
+  yazFark($('cmListe'), l.map(({ c, d }) => `<label class="cmS${d.olur ? '' : ' pasif'}"><input type="checkbox" value="${esc(c.id)}"${d.olur ? '' : ' disabled'}${cmSecili.has(c.id) ? ' checked' : ''}><div><b>${esc(c.ad || c.id)}</b><div class="m">${esc([d.engel, d.son].filter(Boolean).join(' · ') || 'Hazır')}</div></div></label>`).join(''));
+  const n = cmSecili.size; $('cmBasla').disabled = $('cmDerin').disabled = !n || cmGidiyor; $('cmBasla').textContent = n ? `${n} bilgisayarı temizle` : 'Bilgisayar seç';
+}
+async function cmYukle() {
+  if (rol !== 'yonetici' || document.hidden || !$('p-oturum').classList.contains('on')) return; cmZ = Date.now();
+  const { data, error } = await sb.from('komut').select('id,cihaz,durum,sonuc,olusturma,bitis').eq('tur', 'virus_temizle').order('id', { ascending: false }).limit(40);
+  if (!error) { cmSon = {}; for (const k of data || []) cmSon[k.cihaz] = cmSon[k.cihaz] || k; } cmCiz();
+}
+$('cmListe').addEventListener('change', e => { e.target.checked ? cmSecili.add(e.target.value) : cmSecili.delete(e.target.value); $('cmListe')._h = null; $('cmNot').textContent = ''; cmCiz(); });
+async function cmGonder(mod) {
+  const ids = [...cmSecili], adlar = ids.map(i => (cihazlar[i] || {}).ad || i).join(', '); if (!ids.length || cmGidiyor) return;
+  if (!confirm(mod === 'derin' ? `${adlar}\n\nEkrana 1 dakikalık uyarı çıkar, sonra bilgisayar YENİDEN BAŞLAR ve yaklaşık 15 dakika taranır. Kaydedilmemiş işler kaybolur. Başlasın mı?` : `${adlar}\n\nVirüs temizliği başlasın mı? Bilgisayar yeniden başlamaz.`)) return;
+  cmGidiyor = true; cmCiz(); const olmadi = [];
+  try { for (const id of ids) { const { error } = await sb.from('komut').insert({ tur: 'virus_temizle', cihaz: id, veri: { mod } }); if (error) olmadi.push((cihazlar[id] || {}).ad || id); else cmSecili.delete(id); } } finally { cmGidiyor = false; }
+  $('cmNot').textContent = olmadi.length ? 'Başlatılamadı: ' + olmadi.join(', ') + '. Bilgisayar açık mı, temizlik zaten sürüyor mu bak.' : 'Başlatıldı. Sonuç listede görünecek.'; $('cmListe')._h = null; cmYukle();
+}
+$('cmBasla').onclick = () => cmGonder('temizle'); $('cmDerin').onclick = () => cmGonder('derin');
+setInterval(() => { if (Object.values(cmSon).some(cmSurer) || Date.now() - cmZ > 30000) cmYukle(); else cmCiz(); }, 5000);
 let ekranlar = {};
 const acikMi = c => c && c.son_sinyal && (Date.now() - new Date(c.son_sinyal)) < 60000;
 function pcKart(c, tam) { const a = acikMi(c), b = c.bilgi || {};
@@ -1740,8 +1783,8 @@ async function komutlariYukle() {
   let { data } = await sb.from('komut').select('id,tur,durum,sonuc,olusturma,cihaz,gonderen,metin:veri->>metin,yazi:veri->>yazi,url:veri->>url,manset:veri->>manset,baslik:veri->>baslik,not:veri->>not,isim:veri->>isim,oto:veri->>otopilot').order('id', { ascending: false }).limit(20);
   data = (data || []).filter(k => !komutIptal(k) && (sahip || k.cihaz !== 'ofis')).slice(0, 8);
   (data || []).forEach(r => r.veri = { metin: r.yazi || r.metin, url: r.url, manset: r.manset, baslik: r.baslik, not: r.not });
-  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_gonder: 'Gruba gönderim', uzak_kurtar: 'Uzaktan iptal', uzak_sil: 'Gruptan silme' }, otoAd = { uzak: 'Otopilota devir', uzak_kurtar: 'Ofise dönüş' };
-  (data || []).forEach(k => { const j = /^uzak/.test(k.tur) && uzJson(k.sonuc); if (j) k.sonuc = `%${j.y} · ${j.a}`; });
+  const ad = { ac: 'Bilgisayarı aç', wol: 'Uzaktan açma sinyali', claude: 'Claude', indir: 'İndir + montaj', ekran: 'Ekran', yeniden: 'Yeniden başlat', kapat: 'Kapat', yeni_sohbet: 'Yeni sohbet', iptal: 'İptal', kapak: 'Kapak', kapak_telegram: 'Kapak → Telegram', video_ok: 'Video onay', video_duzelt: 'Video düzelt', haber_yayinla: 'Haber yayınla', haber_pasif: 'Haber pasif', haber_revize: 'Haber revize', canli_hazirla: 'Yayın anahtarları', haber_foto: 'Haber fotoğrafı', canli_baslat: 'Canlı başlat', canli_bitir: 'Canlı kapat', arsiv: 'Link ile yükle', arsiv_iptal: 'Yükleme iptali', uzak: 'Uzaktan aktarım', uzak_montaj: 'Uzaktan montaj', uzak_revize: 'Uzaktan revize', uzak_gonder: 'Gruba gönderim', uzak_kurtar: 'Uzaktan iptal', uzak_sil: 'Gruptan silme', virus_temizle: 'Virüs temizliği' }, otoAd = { uzak: 'Otopilota devir', uzak_kurtar: 'Ofise dönüş' };
+  (data || []).forEach(k => { const j = /^uzak/.test(k.tur) && uzJson(k.sonuc); if (j) k.sonuc = `%${j.y} · ${j.a}`; if (k.tur === 'virus_temizle' && k.sonuc) { const v = cmJson(k); k.sonuc = v.m || v.a || ''; } });
   const dn = { iniyor: 'iniyor', bekliyor: 'bekliyor', calisiyor: 'çalışıyor', bitti: 'bitti', hata: 'hata' };
   const cAd = c => c === 'ofis' ? '' : (cihazlar[c] && cihazlar[c].ad) || c || '';
   $('komutlar').innerHTML = (data || []).map(k => `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc((k.oto && otoAd[k.tur]) || ad[k.tur] || k.tur)}${cAd(k.cihaz) ? ` <span class="m" style="font-weight:400">· ${esc(cAd(k.cihaz))}</span>` : ''}</b><span style="white-space:nowrap"><span class="st ${k.durum}">${dn[k.durum] || k.durum}</span> <span class="m">${saat(k.olusturma)}</span></span></div>
