@@ -43,7 +43,10 @@
   // bekleyen: o an hazırlanan videolar (durum=ayrildi); sayıya girmez, yalnız "hazırlanıyor" diye gösterilir
   // Depodan silinen reklamların süresi (sn): geçmiş yayınları raporda süresiz kalmasın. 19 DNT, 20 Ebru Tolun, 26 GSD Çelik, 32 Iveco Şahinler, 52 Uşaklı Hafız Yılbaşı
   const SILINEN_SURE = [[19, 8.5], [20, 10], [26, 8], [32, 10], [52, 10]];
+  // Depodan silinen ama LED bitiş günü bilinen firmalar: PDF'te LED bölümü o güne kadar sayılır (Iveco: Tunahan, 31.12.2026)
+  const SILINEN_DEPO = [{ id: 32, firma: 'IVECO ŞAHİNLER', dosya: 'iveco-sahinler.mp4', aktif: false, sure: 10, olusturma: '2026-12-17T20:11:18Z', bitis: '2026-12-31' }];
   function hazirla(kayit, depo, ay, bugun, bekleyen) {
+    depo = [...depo, ...SILINEN_DEPO.filter(s => !depo.some(a => a.id === s.id))];
     const sure = new Map([...SILINEN_SURE, ...depo.map(a => [a.id, a.sure])]), gor = new Set(), firma = new Map();
     let ilk = null;
     // Yayından kalkan firma (depoda aktif kaydı yok; silinmiş olabilir): raporu durur, listenin en altında "Pasif" görünür
