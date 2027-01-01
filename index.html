@@ -2298,9 +2298,12 @@ function pencereAc() {
 }
 function pencereler() { let n = 0; const z = setInterval(() => { if (!pencereAc() || ++n > 14) clearInterval(z); }, 260); }
 const acilisSablon = $('acilis').outerHTML;
+// Yeni yıl kutlaması: yalnız 1 Ocak 2027 (Türkiye saati), gece 00:00'da kendiliğinden biter
+const yilbasiMi = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10) === '2027-01-01';
+function yilbasi() { const h = document.querySelector('#acilis .hos'); if (h && yilbasiMi()) h.innerHTML = 'Yeni yılın kutlu olsun<br>Metropol ailesi'; }
 let acilisBitti = false, acilisZ = null;
 function acilisKapat() { if (acilisBitti) return; acilisBitti = true; clearTimeout(acilisZ); const a = $('acilis'); if (!a) return; a.classList.add('git'); setTimeout(() => a.remove(), 300); }
-function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); acilisZ = setTimeout(acilisKapat, 1200); $('acilis').onclick = acilisKapat; }
+function acilisBagla() { acilisBitti = false; clearTimeout(acilisZ); yilbasi(); acilisZ = setTimeout(acilisKapat, yilbasiMi() ? 3000 : 1200); $('acilis').onclick = acilisKapat; }
 if (panelDonus) { acilisBitti = true; $('acilis').remove(); document.documentElement.classList.remove('donus'); } else { acilisBagla(); pencereler(); }
 // Açılış toplam 1,5 sn sürer. Tarayıcı sese izin vermezse sessiz geçer, düğme çıkıp bekletmez
 function acilisIlk() { const p = acilisSesi(); if (p && p.catch) p.catch(() => {}); }
