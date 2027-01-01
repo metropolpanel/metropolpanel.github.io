@@ -128,7 +128,7 @@ async function kart(b, ac) {
   if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
   if (['video_bekliyor', 'hata'].includes(d) && b.video_yol) {
     x += b.denetim?.gecti ? '<p class="m" style="margin-top:10px">Geçiş denetimi: sorun bulunmadı.</p>' : '<div class="uyari">Geçişler otomatik denetlenmedi. Onaylamadan önce sonuna kadar izle.</div>';
-    x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati</label><input type="datetime-local" data-a="zaman"><p class="m" style="margin-top:8px">Ses adı: ${esc(b.ses_adi)}</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
+    x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati (en az 5 dakika sonrası)</label><input type="datetime-local" data-a="zaman"><p class="m" style="margin-top:8px">Ses adı: ${esc(b.ses_adi)}</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
     if (d === 'video_bekliyor') x += `<label>Değişsin istediğin yer</label><textarea data-a="vnot" style="min-height:60px"></textarea><div class="dz"><button data-i="video_revize">Değişiklik iste</button></div>`;
   }
   if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p><div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
@@ -143,7 +143,7 @@ $('liste').addEventListener('toggle', e => { const k = e.target.matches?.('detai
 $('liste').addEventListener('click', async e => {
   const t = e.target.closest('button[data-i]'); if (!t || mesgul) return;
   const k = t.closest('[data-id]'), id = Number(k.dataset.id), a = t.dataset.i, b = L.find(x => x.id === id), al = n => k.querySelector(`[data-a="${n}"]`);
-  const eski = t.textContent; mesgul = true; t.disabled = true; t.textContent = 'Bekle…'; hata('');
+  const eski = t.textContent; mesgul = true; t.disabled = true; t.textContent = 'Bekle…'; hata(''); k.querySelectorAll('.hata[role=alert]').forEach(x => x.remove());
   try {
     if (a === 'metin_onayla') {
       if (al('metin').value.trim() !== (b.metin || '').trim()) await islem(id, 'metin_kaydet', { metin: al('metin').value });
@@ -154,6 +154,7 @@ $('liste').addEventListener('click', async e => {
     else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
     else if (a === 'video_onayla') {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
+      if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
       await islem(id, a, { aciklama: al('aciklama').value, zaman: al('zaman').value + ':00+03:00' }); // saat her zaman Türkiye saatidir
     } else if (a === 'video_koy') {
       const v = al('video').files[0], p = al('kapak').files[0]; if (!v) throw new Error('Önce videoyu seç.');
@@ -164,7 +165,7 @@ $('liste').addEventListener('click', async e => {
       await islem(id, a, veri);
     } else await islem(id, a);
     await listele(true);
-  } catch (x) { hata(x.message); }
+  } catch (x) { if (t.isConnected) { const u = document.createElement('div'); u.className = 'hata'; u.setAttribute('role', 'alert'); u.textContent = x.message; t.closest('.dz').after(u); u.scrollIntoView({ block: 'center' }); } else hata(x.message); }
   mesgul = false; if (t.isConnected) { t.disabled = false; t.textContent = eski; }
 });
 
