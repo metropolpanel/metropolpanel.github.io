@@ -64,8 +64,6 @@ a{color:#ff8a85}
   <div class="m" id="ayarDurum" style="margin-top:6px;white-space:pre-line">Bakılıyor…</div>
   <label for="kk_ig_token">Instagram erişim anahtarı</label><input id="kk_ig_token" type="password" autocomplete="off">
   <div class="dz"><button data-kaydet="kk_ig_token">Instagram'ı bağla</button></div>
-  <label for="kk_eleven">ElevenLabs API anahtarı</label><input id="kk_eleven" type="password" autocomplete="off">
-  <div class="dz"><button data-kaydet="kk_eleven">ElevenLabs'i bağla</button></div>
   <div class="m" style="margin-top:12px">Anahtarlar kaydedildikten sonra ekranda bir daha gösterilmez.</div>
 </div>
 
@@ -78,7 +76,7 @@ const URLS = 'https://juzziuloxagsrkyfyrvs.supabase.co', PK = 'sb_publishable_8I
 const sb = supabase.createClient(URLS, PK);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin onayı bekliyor', metin_revize: 'Metin düzeltiliyor', metin_onayli: 'Metin onaylı', ses_hazir: 'Ses hazır', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
+const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin onayı bekliyor', metin_revize: 'Metin düzeltiliyor', metin_onayli: 'Metin onaylı', ses_hazir: 'Metin onaylı', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
 const GRUP = [['Onayını bekleyenler', ['hata', 'metin_bekliyor', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
 const tarih = t => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
 let L = [], acik = new Set(), imza = {}, mesgul = false;
@@ -149,9 +147,7 @@ async function kart(b, ac) {
     if (b.sahne) x += `<p class="m" style="margin-top:8px">Sahne: ${esc(b.sahne)}</p>`;
     x += `<div class="dz"><button class="ana" data-i="metin_onayla" ${danis ? 'disabled' : ''}>Metni onayla</button></div><label>Değişsin istediğin yer</label><textarea data-a="not" style="min-height:60px"></textarea><div class="dz"><button data-i="metin_revize">Değişiklik iste</button></div>`;
   } else if (b.metin) x += `<div class="metin">${esc(b.metin)}</div>`;
-  if (d === 'metin_onayli') x += `<div class="dz"><button class="ana" data-i="ses">Seslendir</button><button data-i="metne_don">Metne dön</button></div>`;
-  if (b.ses_yol) x += `<audio controls preload="none" src="${esc(await adres(b.ses_yol))}"></audio>`;
-  if (d === 'ses_hazir') x += `<div class="dz"><button data-i="ses">Yeniden seslendir</button><button data-i="metne_don">Metne dön</button></div>`;
+  if (['metin_onayli', 'ses_hazir'].includes(d)) x += `<p class="m" style="margin-top:10px">Metin onaylı. Seslendirmeyi sen yaparsın, video hazır olunca aşağıdan yükle.</p><div class="dz"><button data-i="metne_don">Metne dön</button></div>`;
   if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="metadata" src="${esc(await adres(b.video_yol))}"></video>`;
   if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
   if (b.video_yol && ['video_bekliyor', 'video_revize', 'hata', 'video_onayli'].includes(d)) x += `<details style="margin-top:10px" ${b.kapak_yol ? '' : 'open'}><summary>${b.kapak_yol ? 'Kapağı değiştir' : 'Kapak ekle (şu an kapak yok)'}</summary><input type="file" data-a="tekkapak" accept="image/*" aria-label="Kapak fotoğrafı"><div class="dz"><button data-i="kapak_koy">Kapağı kaydet</button></div></details>`;
@@ -178,8 +174,7 @@ $('liste').addEventListener('click', async e => {
     if (a === 'metin_onayla') {
       if (al('metin').value.trim() !== (b.metin || '').trim()) await islem(id, 'metin_kaydet', { metin: al('metin').value });
       await islem(id, a); acik.add(id);
-      t.textContent = 'Seslendiriliyor…'; try { await fonk({ is: 'ses', id }); } catch (x) { hata('Metin onaylandı, ses üretilemedi: ' + x.message); }
-    } else if (a === 'ses') { t.textContent = 'Seslendiriliyor…'; await fonk({ is: 'ses', id }); }
+    }
     else if (a === 'metin_revize') await islem(id, a, { not: al('not').value });
     else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
     else if (a === 'video_onayla') {
@@ -205,7 +200,7 @@ $('liste').addEventListener('click', async e => {
 async function ayarBak() {
   $('ayarDurum').textContent = 'Bakılıyor…';
   try { const d = await fonk({ is: 'durum' });
-    $('ayarDurum').textContent = `Instagram: ${d.ig_hata ? 'hata, ' + d.ig_hata : d.ig ? 'bağlı, @' + d.ig_ad : 'bağlı değil'}\nElevenLabs: ${d.eleven_hata ? 'hata, ' + d.eleven_hata : d.eleven ? 'bağlı, ' + d.ses : 'bağlı değil'}`;
+    $('ayarDurum').textContent = `Instagram: ${d.ig_hata ? 'hata, ' + d.ig_hata : d.ig ? 'bağlı, @' + d.ig_ad : 'bağlı değil'}`;
   } catch (x) { $('ayarDurum').textContent = 'Bakılamadı: ' + x.message; }
 }
 $('ayarBtn').onclick = () => { if (!$('ayar').classList.toggle('gizle')) ayarBak(); };
