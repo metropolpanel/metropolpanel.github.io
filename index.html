@@ -11,6 +11,8 @@
 <link rel="icon" type="image/png" sizes="96x96" href="favicon96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://juzziuloxagsrkyfyrvs.supabase.co" crossorigin>
 <link rel="apple-touch-icon" href="ikon192.png">
 <script>
 // Rapor sayfasından geri dönünce açılış oynamaz, kalınan sekme açılır
@@ -826,6 +828,12 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
 <div class="pg" id="p-canli"><div class="hd"><span class="rz"><i class="ti ti-broadcast"></i></span><div><p class="t1">Canlı yayın</p><p class="t2">Metropol TV canlı · vMix</p></div></div>
   <div class="canliEt"><span class="dt"></span> CANLI · Metropol TV</div>
   <div class="yt" id="yt"><div class="kalkan"></div><div class="ytb"><button id="sesBtn"><i class="ti ti-volume-off"></i> Ses</button><button id="tamBtn"><i class="ti ti-maximize"></i></button></div></div>
+  <script>
+  // Canlı yayın erken yüklenir (Tunahan, 01.01.2027): kayıtlı oturum varsa oynatıcı, sayfanın kalanını ve yetki sorgularını beklemez
+  var YT_CANLI = 'https://www.youtube.com/embed/live_stream?channel=UCp106ndY-3ysK0t2UKs4fuw&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1';
+  function ytKur() { var y = document.getElementById('yt'), i = document.createElement('iframe'); i.src = YT_CANLI; i.allow = 'autoplay; encrypted-media; picture-in-picture'; y.insertBefore(i, y.firstChild); return i; }
+  try { if (!panelDonus && localStorage.getItem('sb-juzziuloxagsrkyfyrvs-auth-token')) ytKur(); } catch (e) {}
+  </script>
   <div class="iyiS" id="iyiS"></div>
   <div class="miB"><i class="ti ti-broadcast"></i> Metropol TV · toplu yayın</div><div class="mini" id="mini"></div>
   <div class="ybk" id="yayinKontrol" style="display:none">
@@ -1258,7 +1266,7 @@ async function oturum() {
   const { data } = await sb.auth.getSession();
   $('giris').style.display = data.session ? 'none' : 'block';
   $('uyg').style.display = data.session ? 'block' : 'none';
-  if (data.session) { rolBul(data.session.user); }
+  if (data.session) { if (!panelDonus) canliAc(); rolBul(data.session.user); } else canliKapat();
 }
 let rol = null, benimCihaz = 'ofis', benimId = null, sahip = false, duyurucu = false, suankiSekme = 'canli', olarakGor = null;
 async function rolBul(u) {
@@ -1266,9 +1274,9 @@ async function rolBul(u) {
   const y = await sb.from('yonetici').select('uid').eq('uid', u.id).maybeSingle();
   if (y.data) rol = 'yonetici';
   else { const p = await sb.from('personel').select('cihaz').eq('uid', u.id).maybeSingle(); if (p.data) { rol = 'personel'; benimCihaz = p.data.cihaz; } }
-  if (!rol) { $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
+  if (!rol) { canliKapat(); $('uyg').style.display = 'none'; $('bekle').style.display = 'block'; return; }
   if (yeniGiris && rol !== girisTuru) {
-    await sb.auth.signOut(); rol = null; $('uyg').style.display = 'none'; $('giris').style.display = 'block';
+    await sb.auth.signOut(); rol = null; canliKapat(); $('uyg').style.display = 'none'; $('giris').style.display = 'block';
     $('girisHata').textContent = girisTuru === 'yonetici' ? 'Bu hesap yönetici değil. Personel girişini kullan.' : 'Bu hesap yönetici hesabı. Yönetici girişini kullan.';
     return;
   }
@@ -2332,14 +2340,11 @@ addEventListener('touchend', async () => {
   setTimeout(() => { yi.classList.remove('don'); yi.style.opacity = 0; yi.style.transform = 'translateY(-50px)'; yenileniyor = false; }, 400);
 });
 // Canlı yayın (kanal: @metropoltvcanli)
-const KANAL = 'UCp106ndY-3ysK0t2UKs4fuw';
 let sesAcik = false;
 function ytKomut(f) { const i = $('yt').querySelector('iframe'); i && i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), '*'); }
 function canliAc() {
-  if ($('yt').querySelector('iframe')) return;
-  const i = document.createElement('iframe');
-  i.src = `https://www.youtube.com/embed/live_stream?channel=${KANAL}&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
-  i.allow = 'autoplay; encrypted-media; picture-in-picture'; i.onload = ytDinle; $('yt').prepend(i);
+  if ($('yt').querySelector('iframe')) { ytDinle(); if (!ytOynuyor) ytKomut('playVideo'); return; }   // erken kurulan oynatıcı
+  ytKur().onload = ytDinle;
   sesAcik = false; $('sesBtn').innerHTML = '<i class="ti ti-volume-off"></i> Ses';
 }
 // Çerçeve: oynatıcı gerçekten oynuyorsa veya Yayın PC YouTube'u yayında diyorsa yeşil, değilse kırmızı
