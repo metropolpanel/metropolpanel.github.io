@@ -154,6 +154,7 @@ async function kart(b, ac) {
   if (d === 'ses_hazir') x += `<div class="dz"><button data-i="ses">Yeniden seslendir</button><button data-i="metne_don">Metne dön</button></div>`;
   if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="metadata" src="${esc(await adres(b.video_yol))}"></video>`;
   if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
+  if (b.video_yol && ['video_bekliyor', 'video_revize', 'hata', 'video_onayli'].includes(d)) x += `<details style="margin-top:10px" ${b.kapak_yol ? '' : 'open'}><summary>${b.kapak_yol ? 'Kapağı değiştir' : 'Kapak ekle (şu an kapak yok)'}</summary><input type="file" data-a="tekkapak" accept="image/*" aria-label="Kapak fotoğrafı"><div class="dz"><button data-i="kapak_koy">Kapağı kaydet</button></div></details>`;
   if (['video_bekliyor', 'hata'].includes(d) && b.video_yol) {
     x += b.denetim?.gecti ? '<p class="m" style="margin-top:10px">Geçiş denetimi: sorun bulunmadı.</p>' : '<div class="uyari">Geçişler otomatik denetlenmedi. Onaylamadan önce sonuna kadar izle.</div>';
     x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati (en az 5 dakika sonrası)</label><input type="datetime-local" data-a="zaman"><p class="m" style="margin-top:8px">Ses adı: ${esc(b.ses_adi)}</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
@@ -165,6 +166,7 @@ async function kart(b, ac) {
   return ac ? `<section class="kart" data-id="${b.id}"><div class="sat"><b>${esc(bas)}</b><span class="m">${DURUM[d]}</span></div>${x}</section>`
     : `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
 }
+const yuk = async (yol, f, tur) => { const { error } = await sb.storage.from('ozel').upload(yol, f, { contentType: tur }); if (error) throw new Error(/size|large/i.test(error.message) ? 'Dosya çok büyük. 50 MB altına indirip tekrar yükle.' : error.message); return yol; };
 async function jpeg(f) { const i = await createImageBitmap(f), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0); return new Promise(r => c.toBlob(r, 'image/jpeg', .93)); }
 
 $('liste').addEventListener('toggle', e => { const k = e.target.matches?.('details.b') && Number(e.target.dataset.id); if (k) e.target.open ? acik.add(k) : acik.delete(k); }, true);
@@ -184,9 +186,12 @@ $('liste').addEventListener('click', async e => {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
       if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
       await islem(id, a, { aciklama: al('aciklama').value, zaman: al('zaman').value + ':00+03:00' }); // saat her zaman Türkiye saatidir
+    } else if (a === 'kapak_koy') {
+      const p = al('tekkapak').files[0]; if (!p) throw new Error('Önce fotoğrafı seç.');
+      t.textContent = 'Yükleniyor…';
+      await islem(id, a, { kapak: await yuk(`kapak/${id}-${Date.now()}.jpg`, await jpeg(p), 'image/jpeg') });
     } else if (a === 'video_koy') {
       const v = al('video').files[0], p = al('kapak').files[0]; if (!v) throw new Error('Önce videoyu seç.');
-      const yuk = async (yol, f, tur) => { const { error } = await sb.storage.from('ozel').upload(yol, f, { contentType: tur }); if (error) throw new Error(/size|large/i.test(error.message) ? 'Dosya çok büyük. 50 MB altına indirip tekrar yükle.' : error.message); return yol; };
       t.textContent = 'Yükleniyor…'; const z = Date.now(), veri = {};
       if (p) veri.kapak = await yuk(`kapak/${id}-${z}.jpg`, await jpeg(p), 'image/jpeg');
       veri.video = await yuk(`video/${id}-${z}.${v.type === 'video/quicktime' ? 'mov' : 'mp4'}`, v, v.type || 'video/mp4');
