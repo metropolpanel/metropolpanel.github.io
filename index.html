@@ -655,7 +655,7 @@ body.acik .msK>div,body.acik .msS{border-color:#e6e9e6}
 .msK.uc{grid-template-columns:1fr 1.7fr 1fr}.msK.uc>div{padding:10px 4px;text-align:center;min-width:0}.msK.uc b{font-size:clamp(16px,5vw,20px);white-space:nowrap}
 .msN{display:flex;align-items:center;gap:8px;margin:10px 0 2px}.msN b{flex:1;text-align:center;font-size:14px}.msN button{width:44px;min-height:40px;padding:0;display:flex;align-items:center;justify-content:center}.msN button:disabled{opacity:.3}
 .msB{font-size:12.5px;font-weight:600;margin:14px 0 4px}.msC{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(34,164,71,.12)}.msC i{width:8px;height:8px;border-radius:50%;background:#22a447;flex:none}.msC span{min-width:0;overflow-wrap:anywhere}
-#msIc .kgG{gap:2px;height:130px}#msIc .kgDeg{font-size:9px;letter-spacing:-.04em}.msGs{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 0;min-height:44px;border:none;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;color:inherit;font-size:13.5px}.msGs>span{flex:1;min-width:0}.msGs b{display:block;font-weight:500}.msGs small{font-size:12px;color:#9aa49c}.msGs>i{color:#8a948c}body.acik .msGs{border-color:#e6e9e6}body.acik .msGs small{color:#5f6b62}#msIc .kgSut:disabled{opacity:1;cursor:default}
+#msIc .kgG,#kgAylik .kgG{gap:2px;height:130px}#msIc .kgDeg,#kgAylik .kgDeg{font-size:9px;letter-spacing:-.04em}.msGs{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 0;min-height:44px;border:none;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;color:inherit;font-size:13.5px}.msGs>span{flex:1;min-width:0}.msGs b{display:block;font-weight:500}.msGs small{font-size:12px;color:#9aa49c}.msGs>i{color:#8a948c}body.acik .msGs{border-color:#e6e9e6}body.acik .msGs small{color:#5f6b62}#msIc .kgSut:disabled,#kgAylik .kgSut:disabled{opacity:1;cursor:default}
 body.acik .kgCubuk{background:rgba(0,0,0,.05)}body.acik .kgSut.on{color:#111}body.acik .kgBar{background:rgba(0,0,0,.06)}body.acik .kgUst span{color:#333}
 .imz{position:relative;margin:22px 0 8px;padding:12px 10px 10px;border-top:1px solid rgba(34,164,71,.18);font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;overflow:hidden}
 .imz canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
@@ -987,11 +987,15 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
     </div>
   </div>
   <div class="cd ak yon">
-    <button type="button" class="akB" id="akB3" aria-expanded="false" aria-controls="akI3"><i class="ti ti-chart-bar"></i><span><b>Günlük kullanım</b><small>Ekibin panelde kaldığı süre · son 14 gün</small></span><i class="ti ti-chevron-down akO"></i></button>
+    <button type="button" class="akB" id="akB3" aria-expanded="false" aria-controls="akI3"><i class="ti ti-chart-bar"></i><span><b>Panel kullanımı</b><small>Ekibin panelde kaldığı süre · günlük ve aylık</small></span><i class="ti ti-chevron-down akO"></i></button>
     <div class="akI" id="akI3" role="region" aria-labelledby="akB3">
+    <div class="msAy"><button type="button" id="kgGunB" class="on" aria-pressed="true" onclick="kgKipSec('gun')">Günlük</button><button type="button" id="kgAyB" aria-pressed="false" onclick="kgKipSec('ay')">Aylık</button></div>
+    <div id="kgGunluk">
     <div id="kgGrafik" class="kgG"></div>
     <div id="kgOzet" class="kgOzet"></div>
     <div id="kgListe"></div>
+    </div>
+    <div id="kgAylik" aria-live="polite" hidden></div>
     <button type="button" class="akK"><i class="ti ti-chevron-up"></i> Küçült</button>
     </div>
   </div>
@@ -3020,6 +3024,7 @@ function sohbetBaslat() {
 let kgVeri = [], kgSecili = null;
 const gunAnahtar = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 async function kullanimYukle() {
+  if (kgKip === 'ay') kgAyYukle();
   const { data, error } = await sb.rpc('kullanim_gunluk', { p_gun: 14 }); if (error) { $('kgGrafik').innerHTML = `<div class="m">Yüklenemedi</div>`; return; }
   kgVeri = data || []; if (!kgSecili) kgSecili = gunAnahtar(new Date()); kullanimCiz();
 }
@@ -3035,6 +3040,41 @@ function kullanimCiz() {
   $('kgListe').innerHTML = L.length ? L.map(x => `<div class="kgS"><div class="kgUst"><b>${esc(x.ad || 'Üye')}</b><span>${sure(x.dakika)}</span></div><div class="kgBar"><i style="width:${x.dakika / mxK * 100}%"></i></div><div class="m" style="font-size:11.5px">${saat(x.ilk)} – ${saat(x.son)} · ${x.giris} giriş</div></div>`).join('') : '<div class="m" style="padding:8px 0">Bu gün panele giren olmadı.</div>';
 }
 window.kgSec = g => { kgSecili = g; kullanimCiz(); };
+// Aylık rapor (Tunahan, 01.01.2027): aynı kayıttan ay toplamı; kayıtlar silinmediği için geçmiş aylar da açılır
+const KG_ILK = '2026-12-16';   // kullanım kaydının başladığı gün
+let kgKip = 'gun', kgAyRef = null, kgAyVeri = null, kgAyAcik = null, kgAyTum = false, kgAyNo = 0;   // kgAyRef null = bu ay
+const kgAyi = () => kgAyRef || msAyi(gunAnahtar(new Date()));
+async function kgAyYukle() {
+  const no = ++kgAyNo, ay = kgAyi(), bugun = gunAnahtar(new Date()), once = msAyKay(ay, -1);
+  const { data, error } = await sb.rpc('kullanim_gunluk', { p_gun: Math.round((Date.parse(bugun) - Date.parse(once)) / 864e5) + 1 }).gte('gun', once).lte('gun', rsAs(ay)); if (no !== kgAyNo) return;
+  if (error) { if (!kgAyVeri || kgAyVeri.ay !== ay) $('kgAylik').innerHTML = '<div class="m">Yüklenemedi, birazdan yeniden denenecek.</div>'; return; }
+  kgAyVeri = { ay, L: (data || []).filter(x => x.gun >= ay), once: (data || []).filter(x => x.gun < ay) }; kgAyCiz();
+}
+function kgAyCiz() {
+  const D = kgAyVeri; if (!D || D.ay !== kgAyi()) return;
+  const bugun = gunAnahtar(new Date()), gt = x => new Date(x + 'T12:00:00Z'), dkT = l => l.reduce((t, x) => t + x.dakika, 0), T = dkT(D.L);
+  const gunT = {}; D.L.forEach(x => gunT[x.gun] = (gunT[x.gun] || 0) + x.dakika); const Gn = Object.keys(gunT).sort().reverse(), mx = Math.max(30, ...Object.values(gunT));
+  const K = {}; D.L.forEach(x => { const k = K[x.uid] = K[x.uid] || { ad: x.ad, dk: 0, gun: 0, giris: 0 }; k.dk += x.dakika; k.gun++; k.giris += x.giris; }); const ks = Object.values(K).sort((a, b) => b.dk - a.dk), mxK = Math.max(1, ...ks.map(x => x.dk));
+  const saat = z => new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+  const satir = (ad, dk, oran, alt) => `<div class="kgS"><div class="kgUst"><b>${esc(ad || 'Üye')}</b><span>${sure(dk)}</span></div><div class="kgBar"><i style="width:${oran}%"></i></div><div class="m" style="font-size:11.5px">${alt}</div></div>`;
+  let h = `<div class="msN"><button type="button" onclick="kgAyKay(-1)" aria-label="Önceki ay" ${D.ay <= msAyi(KG_ILK) ? 'disabled' : ''}><i class="ti ti-chevron-left"></i></button><b>${gt(D.ay).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button type="button" onclick="kgAyKay(1)" aria-label="Sonraki ay" ${D.ay >= msAyi(bugun) ? 'disabled' : ''}><i class="ti ti-chevron-right"></i></button></div>
+  <div class="msK uc"><div><span class="m">Kişi</span><b>${ks.length}</b></div><div><span class="m">Toplam süre</span><b>${T ? sure(T) : '–'}</b></div><div><span class="m">Gün</span><b>${Gn.length}</b></div></div>
+  <div class="kgG">${Array.from({ length: Number(rsAs(D.ay).slice(8)) }, (_, i) => { const k = D.ay.slice(0, 8) + String(i + 1).padStart(2, '0'), n = gunT[k] || 0; return `<button type="button" class="kgSut ${k === (kgAyAcik || bugun) ? 'on' : ''}" onclick="kgAyGun('${k}',1)" aria-label="${i + 1}. gün, ${sure(n)}" ${n ? '' : 'disabled'}><span class="kgDeg">${n ? (n >= 60 ? Math.round(n / 60) + 's' : n) : ''}</span><span class="kgCubuk"><i style="height:${n ? Math.max(5, n / mx * 100) : 0}%"></i></span><span class="kgGun">${!i || (i + 1) % 5 === 0 ? i + 1 : '&nbsp;'}</span></button>`; }).join('')}</div>`;
+  if (!Gn.length) h += '<div class="m" style="padding:10px 0">Bu ay panele giren olmadı.</div>';
+  else {
+    const o = dkT(D.once);
+    h += `<div class="msS"><div class="kgUst"><b>Günde ortalama (ekip)</b><span>${sure(Math.round(T / Gn.length))}</span></div>${o ? `<div class="kgUst"><b>Geçen ay</b><span>${sure(o)}</span></div>` : ''}</div><div class="msB">Kişiler</div>${ks.map(x => satir(x.ad, x.dk, x.dk / mxK * 100, `${x.gun} gün · günde ort. ${sure(Math.round(x.dk / x.gun))} · ${x.giris} giriş`)).join('')}`;
+    h += `<div class="msB">Gün gün</div>${(kgAyTum ? Gn : Gn.slice(0, 7)).map(k => { const L = D.L.filter(x => x.gun === k), a = k === kgAyAcik, m = Math.max(1, ...L.map(x => x.dakika)); return `<button type="button" class="msGs" id="kgA${k}" aria-expanded="${a}" onclick="kgAyGun('${k}')"><span><b>${gt(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' })}</b><small>${sure(gunT[k])} · ${L.length} kişi</small></span><i class="ti ti-chevron-${a ? 'up' : 'down'}"></i></button>${a ? L.map(x => satir(x.ad, x.dakika, x.dakika / m * 100, `${saat(x.ilk)} – ${saat(x.son)} · ${x.giris} giriş`)).join('') : ''}`; }).join('')}`;
+    if (Gn.length > 7) h += `<button type="button" style="width:100%;margin-top:8px" onclick="kgAyTumu()">${kgAyTum ? 'Daralt' : `Tüm günler (${Gn.length})`}</button>`;
+  }
+  if (D.ay === msAyi(KG_ILK)) h += `<div class="m" style="font-size:11.5px;margin-top:12px">Kullanım kaydı 16 Aralık'ta başladı.</div>`;
+  $('kgAylik').innerHTML = h;
+}
+const kgAyAc = () => { if (kgAyVeri && kgAyVeri.ay === kgAyi()) kgAyCiz(); else $('kgAylik').innerHTML = '<div class="m">Yükleniyor…</div>'; kgAyYukle(); };
+window.kgKipSec = k => { kgKip = k; const a = k === 'ay'; $('kgGunB').classList.toggle('on', !a); $('kgAyB').classList.toggle('on', a); $('kgGunB').setAttribute('aria-pressed', !a); $('kgAyB').setAttribute('aria-pressed', a); $('kgGunluk').hidden = a; $('kgAylik').hidden = !a; if (a) kgAyAc(); };
+window.kgAyKay = n => { const g = msAyKay(kgAyi(), n), bu = msAyi(gunAnahtar(new Date())); if (g < msAyi(KG_ILK) || g > bu) return; kgAyRef = g === bu ? null : g; kgAyAcik = null; kgAyTum = false; kgAyAc(); };
+window.kgAyGun = (g, kaydir) => { kgAyAcik = !kaydir && kgAyAcik === g ? null : g; if (kaydir) kgAyTum = true; kgAyCiz(); const e = kaydir && $('kgA' + g); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+window.kgAyTumu = () => { kgAyTum = !kgAyTum; kgAyCiz(); };
 
 // ===== Video çıkış süreleri (yönetici, 25.12.2026): video_rapor – günlük / aylık video, süre, revize; video bittikçe kendiliğinden yenilenir =====
 let msKip = 'gun', msRef = null, msTum = false, msVeri = null, msNo = 0, msBek = null;   // msRef null = bugün
