@@ -46,6 +46,8 @@ textarea{min-height:80px;resize:vertical}
 .nv{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8a8a8a;background:none;border:none;width:auto;padding:0 6px}
 .nv i{font-size:22px}.nv.on{color:#fff}
 .pg{display:none}.pg.on{display:block}
+/* Yetki gelene dek yalnız canlı yayın görünür: telefon gizli oynatıcıyı kendiliğinden oynatmaz */
+html.ytErken #uyg{display:block!important;visibility:hidden}html.ytErken .pg{display:none}html.ytErken #p-canli{display:block}html.ytErken #yt{visibility:visible}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .kl{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Komut aşamaları (20.12.2026) */
@@ -832,7 +834,7 @@ body.acik .kmz{background:#fff;border-color:#dfe3df}body.acik .kmz.sec{border-co
   // Canlı yayın erken yüklenir (Tunahan, 01.01.2027): kayıtlı oturum varsa oynatıcı, sayfanın kalanını ve yetki sorgularını beklemez
   var YT_CANLI = 'https://www.youtube.com/embed/live_stream?channel=UCp106ndY-3ysK0t2UKs4fuw&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&iv_load_policy=3&modestbranding=1&enablejsapi=1';
   function ytKur() { var y = document.getElementById('yt'), i = document.createElement('iframe'); i.src = YT_CANLI; i.allow = 'autoplay; encrypted-media; picture-in-picture'; y.insertBefore(i, y.firstChild); return i; }
-  try { if (!panelDonus && localStorage.getItem('sb-juzziuloxagsrkyfyrvs-auth-token')) ytKur(); } catch (e) {}
+  try { if (!panelDonus && localStorage.getItem('sb-juzziuloxagsrkyfyrvs-auth-token')) { document.documentElement.classList.add('ytErken'); ytKur(); } } catch (e) {}
   </script>
   <div class="iyiS" id="iyiS"></div>
   <div class="miB"><i class="ti ti-broadcast"></i> Metropol TV · toplu yayın</div><div class="mini" id="mini"></div>
@@ -1255,7 +1257,7 @@ function git(sayfa) {
   if (sayfa === 'reklam') setTimeout(reklamYonetimiCiz, 0); if (sayfa === 'haber' || sayfa === 'kapak') setTimeout(haberFotoYukle, 0); if (sayfa === 'pc' || sayfa === 'oturum') setTimeout(ekranYukle, 0); if (sayfa === 'oturum') setTimeout(cmYukle, 0);
   document.querySelectorAll('.nv,.pg').forEach(x => x.classList.remove('on'));
   const nb = document.querySelector(`.nv[data-p="${sayfa}"]`); (nb || document.querySelector(sayfa === 'akademi' || sayfa === 'guncelleme' || sayfa === 'kural' ? '.nv[data-p="ayar"]' : '.nv[data-p="ana"]')).classList.add('on');
-  $('p-' + sayfa).classList.add('on'); scrollTo(0, 0);
+  $('p-' + sayfa).classList.add('on'); document.documentElement.classList.remove('ytErken'); scrollTo(0, 0);
   sayfa === 'canli' ? canliAc() : canliKapat();
   suankiSekme = sayfa; if (sayfa === 'guncelleme' && window.guncellemeAc) guncellemeAc(); if (sayfa === 'kural' && window.kuralAc) kuralAc(); if (typeof akt === 'function') akt('sekme', sayfa);
 }
@@ -2343,8 +2345,8 @@ addEventListener('touchend', async () => {
 let sesAcik = false;
 function ytKomut(f) { const i = $('yt').querySelector('iframe'); i && i.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: [] }), '*'); }
 function canliAc() {
-  if ($('yt').querySelector('iframe')) { ytDinle(); if (!ytOynuyor) ytKomut('playVideo'); return; }   // erken kurulan oynatıcı
-  ytKur().onload = ytDinle;
+  if ($('yt').querySelector('iframe')) { ytDurt(); return; }   // erken kurulan oynatıcı
+  ytKur().onload = ytDinle; ytDurt();
   sesAcik = false; $('sesBtn').innerHTML = '<i class="ti ti-volume-off"></i> Ses';
 }
 // Çerçeve: oynatıcı gerçekten oynuyorsa veya Yayın PC YouTube'u yayında diyorsa yeşil, değilse kırmızı
@@ -2355,7 +2357,10 @@ addEventListener('message', ev => { if (!/youtube\.com$/.test(new URL(ev.origin 
   if (st === null) return; const o = st === 1 || st === 3; if (o !== ytOynuyor) { ytOynuyor = o; ytCerceve(); } });
 function ytDinle() { const i = $('yt').querySelector('iframe'); if (i && i.contentWindow) i.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), '*'); }
 setInterval(ytDinle, 3000);
-function canliKapat() { const i = $('yt').querySelector('iframe'); if (i) i.remove(); ytOynuyor = false; ytCerceve(); $('yt').classList.remove('tam'); }
+// Oynatıcı hazır olunca hemen başlasın: oynayana dek kısa aralıkla dürtülür, 10 sn sonra bırakılır
+let ytDurtZ = null;
+function ytDurt() { clearInterval(ytDurtZ); let n = 0; const d = () => { if (ytOynuyor || ++n > 20 || !$('yt').querySelector('iframe')) return clearInterval(ytDurtZ); ytDinle(); ytKomut('playVideo'); }; ytDurtZ = setInterval(d, 500); }
+function canliKapat() { document.documentElement.classList.remove('ytErken'); clearInterval(ytDurtZ); const i = $('yt').querySelector('iframe'); if (i) i.remove(); ytOynuyor = false; ytCerceve(); $('yt').classList.remove('tam'); }
 $('sesBtn').onclick = () => { sesAcik = !sesAcik; ytKomut(sesAcik ? 'unMute' : 'mute'); ytKomut('playVideo'); $('sesBtn').innerHTML = sesAcik ? '<i class="ti ti-volume"></i> Ses' : '<i class="ti ti-volume-off"></i> Ses'; };
 document.querySelector('#yt .kalkan').onclick = () => $('tamBtn').click();
 $('tamBtn').onclick = () => { const y = $('yt'), t = y.classList.toggle('tam'); $('tamBtn').innerHTML = t ? '<i class="ti ti-minimize"></i>' : '<i class="ti ti-maximize"></i>';
