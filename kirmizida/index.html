@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0e">
+<meta name="robots" content="noindex">
+<title>Kırmızıda Kal</title>
+<link rel="icon" href="../ikon192.png">
+<style>
+:root{--k:#e5322d;--bg:#0d0d0e;--kart:#151517;--ciz:#29292d;--yazi:#ededee;--dim:#a0a0a8}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--yazi);min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px);max-width:600px;margin:0 auto;font-size:15px;line-height:1.45}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+header i{width:12px;height:12px;border-radius:50%;background:var(--k);flex:none}
+header h1{font-size:18px;flex:1}
+.gizle{display:none!important}
+.kart{background:var(--kart);border:1px solid var(--ciz);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:14px;color:var(--dim);font-weight:600;margin:22px 0 10px}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;background:#0a0a0b;border:1px solid var(--ciz);border-radius:10px;color:var(--yazi);font-size:16px;line-height:1.5}
+textarea{min-height:110px;resize:vertical}
+input[type=datetime-local]{color-scheme:dark}
+button{cursor:pointer;border:1px solid var(--ciz);background:#1d1d20;color:var(--yazi);border-radius:10px;font-size:15px;font-weight:600;padding:12px 14px}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ana{background:var(--k);border-color:var(--k);color:#fff}
+.dz{display:flex;gap:8px;margin-top:12px}.dz button{flex:1}
+.m{font-size:13px;color:var(--dim)}
+.uyari{font-size:14px;border:1px solid #6b4a1a;background:#241a0c;color:#f3cf94;border-radius:10px;padding:10px 12px;margin-top:10px}
+.hata{font-size:14px;border:1px solid #6a2724;background:#260f0e;color:#ffb3ae;border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-wrap}
+.sat{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sat b{font-size:16px}.sat .m{white-space:nowrap}
+.metin{white-space:pre-wrap;margin-top:10px;font-size:16px}
+details.b{background:var(--kart);border:1px solid var(--ciz);border-radius:12px;margin-bottom:8px}
+details.b>summary{cursor:pointer;padding:13px 14px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.b>summary::-webkit-details-marker{display:none}
+details.b>div{padding:0 14px 14px}
+video,.kapak{width:100%;max-height:70vh;border-radius:10px;background:#000;margin-top:10px;display:block;object-fit:contain}
+audio{width:100%;margin-top:10px}
+a{color:#ff8a85}
+</style>
+</head>
+<body>
+<header><i></i><h1>Kırmızıda Kal</h1><button id="ayarBtn" class="gizle">Ayarlar</button></header>
+
+<form id="giris" class="kart gizle">
+  <label for="eposta">E-posta</label><input id="eposta" type="email" autocomplete="username" required>
+  <label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required>
+  <div class="dz"><button class="ana">Giriş yap</button></div>
+  <div class="hata gizle" id="girisHata"></div>
+</form>
+
+<div id="ayar" class="kart gizle">
+  <b>Bağlantılar</b>
+  <div class="m" id="ayarDurum" style="margin-top:6px;white-space:pre-line">Bakılıyor…</div>
+  <label for="kk_ig_token">Instagram erişim anahtarı</label><input id="kk_ig_token" type="password" autocomplete="off">
+  <div class="dz"><button data-kaydet="kk_ig_token">Instagram'ı bağla</button></div>
+  <label for="kk_eleven">ElevenLabs API anahtarı</label><input id="kk_eleven" type="password" autocomplete="off">
+  <div class="dz"><button data-kaydet="kk_eleven">ElevenLabs'i bağla</button></div>
+  <div class="m" style="margin-top:12px">Anahtarlar kaydedildikten sonra ekranda bir daha gösterilmez.</div>
+</div>
+
+<div class="hata gizle" id="genel" role="alert"></div>
+<main id="liste"><p class="m" id="bekle">Bağlanıyor…</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URLS = 'https://juzziuloxagsrkyfyrvs.supabase.co', PK = 'sb_publishable_8IxsY5EGN7QYPSFsl2nkdg_DfMhdMbr';
+const sb = supabase.createClient(URLS, PK);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin onayı bekliyor', metin_revize: 'Metin düzeltiliyor', metin_onayli: 'Metin onaylı', ses_hazir: 'Ses hazır', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
+const GRUP = [['Onayını bekleyenler', ['hata', 'metin_bekliyor', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
+const tarih = t => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
+let L = [], acik = new Set(), imza = {}, mesgul = false;
+
+function hata(m) { $('genel').textContent = m || ''; $('genel').classList.toggle('gizle', !m); if (m) $('genel').scrollIntoView({ block: 'center' }); }
+async function fonk(govde) {
+  const { data } = await sb.auth.getSession();
+  const r = await fetch(URLS + '/functions/v1/kirmizida', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PK, Authorization: 'Bearer ' + data.session?.access_token }, body: JSON.stringify(govde) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || j.hata) throw new Error(j.hata || 'Sunucu cevap vermedi'); return j;
+}
+async function islem(id, ad, veri) { const { error } = await sb.rpc('kk_islem', { p_id: id, p_islem: ad, p_veri: veri || {} }); if (error) throw new Error(error.message); }
+async function adres(yol) { if (!yol) return ''; if (!imza[yol]) { const { data } = await sb.storage.from('kirmizida').createSignedUrl(yol, 21600); imza[yol] = data?.signedUrl || ''; } return imza[yol]; }
+
+async function basla() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { $('bekle')?.remove(); $('giris').classList.remove('gizle'); return; }
+  const { data: s } = await sb.from('sahip').select('uid').eq('uid', data.session.user.id).maybeSingle();
+  if (!s) { $('liste').innerHTML = '<p class="m">Bu sayfa bu hesaba açık değil.</p>'; return; }
+  $('giris').classList.add('gizle'); $('ayarBtn').classList.remove('gizle');
+  const b = Number(new URLSearchParams(location.search).get('b')); if (b) acik.add(b);
+  await listele(); setInterval(() => { if (!document.hidden && !mesgul && !yaziyor()) listele(); }, 30000);
+}
+// Yazı yazılırken ya da video izlenirken liste yenilenmez
+const yaziyor = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || [...document.querySelectorAll('textarea,input[type=file],input[type=datetime-local]')].some(x => x.type === 'file' ? x.files.length : x.value !== x.defaultValue) || [...document.querySelectorAll('video,audio')].some(x => !x.paused);
+
+let son = '';
+async function listele(zorla) {
+  const { data, error } = await sb.from('kk_bolum').select('*').order('seri', { ascending: false }).order('no');
+  if (error) return hata('Liste alınamadı: ' + error.message);
+  const imz = JSON.stringify(data); if (!zorla && imz === son) return; son = imz; L = data;
+  const h = [];
+  for (const [ad, ds] of GRUP) {
+    const g = L.filter(b => ds.includes(b.durum)); if (!g.length) continue;
+    if (ad.startsWith('Planlanan')) g.sort((a, b) => a.paylasim.localeCompare(b.paylasim));
+    h.push(`<h2>${ad} (${g.length})</h2>`); for (const b of g) h.push(await kart(b, ad.startsWith('Onayını')));
+  }
+  $('liste').innerHTML = h.join('');
+}
+async function kart(b, ac) {
+  const d = b.durum, bas = `${b.seri === 'Kırmızıda Kal' ? 'Bölüm' : b.seri} ${b.no}: ${b.baslik}`;
+  const yeniden = ['plan', 'metin_onayli', 'ses_hazir', 'video_bekliyor', 'video_revize', 'hata'].includes(d), baskasi = (b.kisiler || []).filter(k => k !== 'Tunar'), danis = baskasi.length && !b.kisi_onay;
+  let x = '';
+  if (b.hata) x += `<div class="hata">${esc(b.hata)}</div>`;
+  if (danis) x += `<div class="uyari">Bu bölümde Tunar dışında kişi var: ${esc(baskasi.join(', '))}. Sen onaylamadan üretim başlamaz.</div><div class="dz"><button data-i="kisi_onayla">Kişileri onayla</button></div>`;
+  if (b.istek) x += `<div class="uyari">İstediğin değişiklik: ${esc(b.istek)}</div>`;
+  if (['metin_bekliyor', 'metin_revize'].includes(d)) {
+    x += `<label>Metin</label><textarea data-a="metin" rows="11">\n${esc(b.metin)}</textarea>`;
+    if (b.sahne) x += `<p class="m" style="margin-top:8px">Sahne: ${esc(b.sahne)}</p>`;
+    x += `<div class="dz"><button class="ana" data-i="metin_onayla" ${danis ? 'disabled' : ''}>Metni onayla</button></div><label>Değişsin istediğin yer</label><textarea data-a="not" style="min-height:60px"></textarea><div class="dz"><button data-i="metin_revize">Değişiklik iste</button></div>`;
+  } else if (b.metin) x += `<div class="metin">${esc(b.metin)}</div>`;
+  if (d === 'metin_onayli') x += `<div class="dz"><button class="ana" data-i="ses">Toby ile seslendir</button><button data-i="metne_don">Metne dön</button></div>`;
+  if (b.ses_yol) x += `<audio controls preload="none" src="${esc(await adres(b.ses_yol))}"></audio>`;
+  if (d === 'ses_hazir') x += `<div class="dz"><button data-i="ses">Yeniden seslendir</button><button data-i="metne_don">Metne dön</button></div>`;
+  if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="metadata" src="${esc(await adres(b.video_yol))}"></video>`;
+  if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
+  if (['video_bekliyor', 'hata'].includes(d) && b.video_yol) {
+    x += b.denetim?.gecti ? '<p class="m" style="margin-top:10px">Geçiş denetimi: sorun bulunmadı.</p>' : '<div class="uyari">Geçişler otomatik denetlenmedi. Onaylamadan önce sonuna kadar izle.</div>';
+    x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati</label><input type="datetime-local" data-a="zaman"><p class="m" style="margin-top:8px">Ses adı: TunAr AI</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
+    if (d === 'video_bekliyor') x += `<label>Değişsin istediğin yer</label><textarea data-a="vnot" style="min-height:60px"></textarea><div class="dz"><button data-i="video_revize">Değişiklik iste</button></div>`;
+  }
+  if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p><div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
+  if (d === 'yayinda') x += b.ig_link ? `<p style="margin-top:8px"><a href="${esc(b.ig_link)}" target="_blank" rel="noopener">Instagram'da aç</a></p>` : '<p class="m">Paylaşıldı.</p>';
+  if (yeniden) x += `<details style="margin-top:12px" ${d === 'plan' ? 'open' : ''}><summary class="m">${b.video_yol ? 'Videoyu değiştir' : 'Hazır videoyu yükle'}</summary><label>Video</label><input type="file" data-a="video" accept="video/mp4,video/quicktime"><label>Kapak (isteğe bağlı)</label><input type="file" data-a="kapak" accept="image/*"><div class="dz"><button data-i="video_koy">Yükle</button></div></details>`;
+  return ac ? `<section class="kart" data-id="${b.id}"><div class="sat"><b>${esc(bas)}</b><span class="m">${DURUM[d]}</span></div>${x}</section>`
+    : `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
+}
+async function jpeg(f) { const i = await createImageBitmap(f), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0); return new Promise(r => c.toBlob(r, 'image/jpeg', .93)); }
+
+$('liste').addEventListener('toggle', e => { const k = e.target.matches?.('details.b') && Number(e.target.dataset.id); if (k) e.target.open ? acik.add(k) : acik.delete(k); }, true);
+$('liste').addEventListener('click', async e => {
+  const t = e.target.closest('button[data-i]'); if (!t || mesgul) return;
+  const k = t.closest('[data-id]'), id = Number(k.dataset.id), a = t.dataset.i, b = L.find(x => x.id === id), al = n => k.querySelector(`[data-a="${n}"]`);
+  const eski = t.textContent; mesgul = true; t.disabled = true; t.textContent = 'Bekle…'; hata('');
+  try {
+    if (a === 'metin_onayla') {
+      if (al('metin').value.trim() !== (b.metin || '').trim()) await islem(id, 'metin_kaydet', { metin: al('metin').value });
+      await islem(id, a); acik.add(id);
+      t.textContent = 'Toby seslendiriyor…'; try { await fonk({ is: 'ses', id }); } catch (x) { hata('Metin onaylandı, ses üretilemedi: ' + x.message); }
+    } else if (a === 'ses') { t.textContent = 'Toby seslendiriyor…'; await fonk({ is: 'ses', id }); }
+    else if (a === 'metin_revize') await islem(id, a, { not: al('not').value });
+    else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
+    else if (a === 'video_onayla') {
+      if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
+      await islem(id, a, { aciklama: al('aciklama').value, zaman: al('zaman').value + ':00+03:00' }); // saat her zaman Türkiye saatidir
+    } else if (a === 'video_koy') {
+      const v = al('video').files[0], p = al('kapak').files[0]; if (!v) throw new Error('Önce videoyu seç.');
+      const yuk = async (yol, f, tur) => { const { error } = await sb.storage.from('kirmizida').upload(yol, f, { contentType: tur }); if (error) throw new Error(/size|large/i.test(error.message) ? 'Dosya çok büyük. 50 MB altına indirip tekrar yükle.' : error.message); return yol; };
+      t.textContent = 'Yükleniyor…'; const z = Date.now(), veri = {};
+      if (p) veri.kapak = await yuk(`kapak/${id}-${z}.jpg`, await jpeg(p), 'image/jpeg');
+      veri.video = await yuk(`video/${id}-${z}.${v.type === 'video/quicktime' ? 'mov' : 'mp4'}`, v, v.type || 'video/mp4');
+      await islem(id, a, veri);
+    } else await islem(id, a);
+    await listele(true);
+  } catch (x) { hata(x.message); }
+  mesgul = false; if (t.isConnected) { t.disabled = false; t.textContent = eski; }
+});
+
+async function ayarBak() {
+  $('ayarDurum').textContent = 'Bakılıyor…';
+  try { const d = await fonk({ is: 'durum' });
+    $('ayarDurum').textContent = `Instagram: ${d.ig_hata ? 'hata, ' + d.ig_hata : d.ig ? 'bağlı, @' + d.ig_ad : 'bağlı değil'}\nElevenLabs: ${d.eleven_hata ? 'hata, ' + d.eleven_hata : d.eleven ? 'bağlı, ' + d.ses : 'bağlı değil'}`;
+  } catch (x) { $('ayarDurum').textContent = 'Bakılamadı: ' + x.message; }
+}
+$('ayarBtn').onclick = () => { if (!$('ayar').classList.toggle('gizle')) ayarBak(); };
+document.querySelectorAll('[data-kaydet]').forEach(t => t.onclick = async () => {
+  const g = $(t.dataset.kaydet); t.disabled = true;
+  const { error } = await sb.rpc('kk_anahtar_yaz', { p_ad: g.id, p_deger: g.value }); t.disabled = false;
+  if (error) { $('ayarDurum').textContent = error.message; return; } g.value = ''; ayarBak();
+});
+$('giris').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value }); if (error) { $('girisHata').textContent = 'Giriş olmadı. E-posta ya da şifre yanlış.'; $('girisHata').classList.remove('gizle'); return; } $('girisHata').classList.add('gizle'); basla(); };
+basla();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+</script>
+</body>
+</html>
