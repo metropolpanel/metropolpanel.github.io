@@ -10,6 +10,8 @@
 <style>
 :root{--k:#e5322d;--bg:#0d0d0e;--kart:#151517;--ciz:#29292d;--yazi:#ededee;--dim:#a0a0a8}
 *{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+html{overscroll-behavior-y:contain}
+#cek{position:fixed;left:50%;top:env(safe-area-inset-top);transform:translate(-50%,-60px);background:#1c1c1f;color:var(--yazi);border:1px solid #333;border-radius:20px;padding:8px 16px;font-size:13px;opacity:0;z-index:50;pointer-events:none;white-space:nowrap}
 body{background:var(--bg);color:var(--yazi);min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px);max-width:600px;margin:0 auto;font-size:15px;line-height:1.45}
 header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
 header i{width:12px;height:12px;border-radius:50%;background:var(--k);flex:none}
@@ -42,6 +44,7 @@ a{color:#ff8a85}
 </style>
 </head>
 <body>
+<div id="cek" aria-hidden="true"></div>
 <header><i></i><h1>Özel</h1><button id="kilitBtn" class="gizle">Kilitle</button><button id="ayarBtn" class="gizle">Ayarlar</button></header>
 
 <form id="giris" class="kart gizle">
@@ -208,6 +211,25 @@ document.querySelectorAll('[data-kaydet]').forEach(t => t.onclick = async () => 
   if (error) { $('ayarDurum').textContent = error.message; return; } g.value = ''; ayarBak();
 });
 $('giris').onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $('eposta').value.trim(), password: $('sifre').value }); if (error) { $('girisHata').textContent = 'Giriş olmadı. E-posta ya da şifre yanlış.'; $('girisHata').classList.remove('gizle'); return; } $('girisHata').classList.add('gizle'); basla(); };
+// Yukarıdan aşağı çekince sayfa yenilenir. Yazı yazılmış ya da dosya seçilmişse kaybolmasın diye yenilenmez.
+(() => {
+  const c = $('cek'), ESIK = 80; let y0 = 0, x0 = 0, cek = 0, acik2 = false;
+  const ciz = (m, yazi) => { c.style.transform = `translate(-50%,${Math.min(m * .6, 60) - 50}px)`; c.style.opacity = Math.min(m / ESIK, 1); if (yazi) c.textContent = yazi; };
+  const kapat = () => { c.style.transition = '.2s'; ciz(0); };
+  addEventListener('touchstart', e => { acik2 = e.touches.length === 1 && scrollY <= 0 && !e.target.closest('textarea,input,video,audio'); cek = 0; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; c.style.transition = ''; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!acik2) return; const d = e.touches[0].clientY - y0;
+    if (e.touches.length > 1 || scrollY > 0 || d < 0 || (cek < 10 && Math.abs(e.touches[0].clientX - x0) > d)) { acik2 = false; cek = 0; return kapat(); }
+    cek = d; ciz(d, d > ESIK ? 'Bırak, yenilensin' : 'Yenilemek için çek');
+  }, { passive: true });
+  addEventListener('touchcancel', () => { acik2 = false; cek = 0; kapat(); });
+  addEventListener('touchend', () => {
+    if (!acik2) return; acik2 = false; if (cek <= ESIK) return kapat();
+    const dolu = mesgul || [...document.querySelectorAll('textarea,input')].some(x => x.type === 'file' ? x.files.length : x.value !== x.defaultValue);
+    if (dolu) { ciz(ESIK, mesgul ? 'İşlem sürüyor, bitince yenile' : 'Kaydedilmemiş seçim var, yenilenmedi'); return setTimeout(kapat, 2500); }
+    ciz(ESIK, 'Yenileniyor…'); location.reload();
+  });
+})();
 basla();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 </script>
