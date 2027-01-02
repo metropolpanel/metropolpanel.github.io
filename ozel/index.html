@@ -153,11 +153,13 @@ async function kart(b, ac) {
   }
   if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p><div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
   if (d === 'yayinda') x += b.ig_link ? `<p style="margin-top:8px"><a href="${esc(b.ig_link)}" target="_blank" rel="noopener">Instagram'da aç</a></p>` : '<p class="m">Paylaşıldı.</p>';
+  if (d === 'yayinda') x += b.video_yol ? '<div class="dz"><button data-i="video_sil">Videoyu depodan sil</button></div>' : '<p class="m">Video depodan silindi.</p>';
   if (yeniden) x += `<details style="margin-top:12px" ${d === 'plan' ? 'open' : ''}><summary class="m">${b.video_yol ? 'Videoyu değiştir' : 'Hazır videoyu yükle'}</summary><label>Video</label><input type="file" data-a="video" accept="video/mp4,video/quicktime"><label>Kapak (isteğe bağlı)</label><input type="file" data-a="kapak" accept="image/*"><div class="dz"><button data-i="video_koy">Yükle</button></div></details>`;
   return ac ? `<section class="kart" data-id="${b.id}"><div class="sat"><b>${esc(bas)}</b><span class="m">${DURUM[d]}</span></div>${x}</section>`
     : `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
 }
 const yuk = async (yol, f, tur) => { const { error } = await sb.storage.from('ozel').upload(yol, f, { contentType: tur }); if (error) throw new Error(/size|large/i.test(error.message) ? 'Dosya çok büyük. 50 MB altına indirip tekrar yükle.' : error.message); return yol; };
+let silSor = { id: 0, zaman: 0 };
 async function jpeg(f) { const i = await createImageBitmap(f), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0); return new Promise(r => c.toBlob(r, 'image/jpeg', .93)); }
 
 $('liste').addEventListener('toggle', e => { const k = e.target.matches?.('details.b') && Number(e.target.dataset.id); if (k) e.target.open ? acik.add(k) : acik.delete(k); }, true);
@@ -166,7 +168,13 @@ $('liste').addEventListener('click', async e => {
   const k = t.closest('[data-id]'), id = Number(k.dataset.id), a = t.dataset.i, b = L.find(x => x.id === id), al = n => k.querySelector(`[data-a="${n}"]`);
   const eski = t.textContent; mesgul = true; t.disabled = true; t.textContent = 'Bekle…'; hata(''); k.querySelectorAll('.hata[role=alert]').forEach(x => x.remove());
   try {
-    if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
+    if (a === 'video_sil') {
+      if (b.durum !== 'yayinda' || !b.video_yol) throw new Error('Yalnız yayınlanmış bölümün videosu silinir.');
+      if (Date.now() - silSor.zaman > 8000 || silSor.id !== id) { silSor = { id, zaman: Date.now() }; mesgul = false; t.disabled = false; t.textContent = 'Emin misin? Geri gelmez, silmek için tekrar bas'; setTimeout(() => { if (t.isConnected && !t.disabled) t.textContent = eski; }, 8000); return; }
+      silSor = { id: 0, zaman: 0 }; t.textContent = 'Siliniyor…';
+      const { error } = await sb.storage.from('ozel').remove([b.video_yol]); if (error) throw new Error(error.message);
+      const { error: h2 } = await sb.rpc('kk_video_silindi', { p_id: id }); if (h2) throw new Error(h2.message);
+    } else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
     else if (a === 'video_onayla') {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
       if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
