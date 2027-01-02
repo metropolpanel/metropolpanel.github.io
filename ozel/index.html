@@ -22,7 +22,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin:22px 0 10px}
 label{display:block;font-size:13px;color:var(--dim);margin:12px 0 6px}
 input,textarea{width:100%;padding:12px;background:#0a0a0b;border:1px solid var(--ciz);border-radius:10px;color:var(--yazi);font-size:16px;line-height:1.5}
 textarea{min-height:110px;resize:vertical}
-input[type=datetime-local]{color-scheme:dark}
+input[type=datetime-local],input[type=date],input[type=time]{color-scheme:dark}
 button{cursor:pointer;border:1px solid var(--ciz);background:#1d1d20;color:var(--yazi);border-radius:10px;font-size:15px;font-weight:600;padding:12px 14px}
 button:disabled{opacity:.5}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -41,6 +41,15 @@ details.b>div{padding:0 14px 14px}
 video,.kapak{width:100%;max-height:70vh;border-radius:10px;background:#000;margin-top:10px;display:block;object-fit:contain}
 audio{width:100%;margin-top:10px}
 a{color:#ff8a85}
+.seri{margin-bottom:12px}
+.sb{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:16px;border-radius:14px;border:0;background:var(--r);color:#fff}
+.sb span{flex:1;min-width:0}.sb b{display:block;font-size:18px;line-height:1.25}.sb small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+.sb svg{flex:none;transition:transform .2s}.sb[aria-expanded=true] svg{transform:rotate(180deg)}
+.ic{padding:12px 0 6px}.ic h2:first-child{margin-top:4px}
+details.g>summary{cursor:pointer;font-size:14px;color:var(--dim);font-weight:600;padding:12px 2px}
+.ikili{display:flex;gap:8px}.ikili>*{flex:1;min-width:0}
+.plan{font-size:14px;margin-top:10px;padding:0;list-style:none}.plan li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ciz)}.plan li span:last-child{color:var(--dim);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.sb svg{transition:none}}
 </style>
 </head>
 <body>
@@ -82,7 +91,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin hazır', metin_revize: 'Metin hazır', metin_onayli: 'Metin hazır', ses_hazir: 'Metin hazır', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
 const GRUP = [['Onayını bekleyenler', ['hata', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_bekliyor', 'metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
 const tarih = t => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
-let L = [], acik = new Set(), imza = {}, mesgul = false;
+let L = [], SERI = [], acik = new Set(), acikSeri = new Set(), acikGrup = new Set(), imza = {}, mesgul = false;
 
 function hata(m) { $('genel').textContent = m || ''; $('genel').classList.toggle('gizle', !m); if (m) $('genel').scrollIntoView({ block: 'center' }); }
 async function fonk(govde) {
@@ -101,10 +110,10 @@ async function basla() {
   $('giris').classList.add('gizle');
   if (!await pinBak()) return;
   ['ayarBtn', 'kilitBtn'].forEach(x => $(x).classList.remove('gizle'));
-  const b = Number(new URLSearchParams(location.search).get('b')); if (b) acik.add(b);
+  const b = Number(new URLSearchParams(location.search).get('b')); if (b) { acik.add(b); ilkAc = b; }
   await listele(true); if (!saat) saat = setInterval(() => { if (!document.hidden && !mesgul && !yaziyor() && $('pin').classList.contains('gizle')) listele(); }, 30000);
 }
-let saat = 0, pinKurulu = true;
+let saat = 0, pinKurulu = true, ilkAc = 0;
 // Ek kilit sunucudadır: şifre girilmeden liste, video ve işlemler sunucudan gelmez. 30 dakika sonra yeniden sorulur.
 async function pinBak() {
   const { data, error } = await sb.rpc('kk_pin_durum'); if (error) { hata('Açılamadı: ' + error.message); return false; }
@@ -122,50 +131,124 @@ $('pin').onsubmit = async e => {
 };
 $('kilitBtn').onclick = async () => { await sb.rpc('kk_pin_kapat'); pinBak(); };
 // Yazı yazılırken ya da video izlenirken liste yenilenmez
-const yaziyor = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || [...document.querySelectorAll('textarea,input[type=file],input[type=datetime-local]')].some(x => x.type === 'file' ? x.files.length : x.value !== x.defaultValue) || [...document.querySelectorAll('video,audio')].some(x => !x.paused);
+const yaziyor = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || [...$('liste').querySelectorAll('textarea,input')].some(x => x.type === 'file' ? x.files.length : x.value !== x.defaultValue) || [...document.querySelectorAll('video,audio')].some(x => !x.paused);
 
 let son = '';
 async function listele(zorla) {
-  const { data, error } = await sb.from('kk_bolum').select('*').order('seri', { ascending: false }).order('no');
-  if (error) return hata('Liste alınamadı: ' + error.message);
+  const [{ data, error }, { data: sr, error: e2 }] = await Promise.all([sb.from('kk_bolum').select('*').order('no'), sb.from('kk_seri').select('*').order('sira')]);
+  if (error || e2) return hata('Liste alınamadı: ' + (error || e2).message);
   if (!data.length) { await pinBak(); return; }
-  const imz = JSON.stringify(data); if (!zorla && imz === son) return; son = imz; L = data;
-  const h = [];
-  for (const [ad, ds] of GRUP) {
-    const g = L.filter(b => ds.includes(b.durum)); if (!g.length) continue;
-    if (ad.startsWith('Planlanan')) g.sort((a, b) => a.paylasim.localeCompare(b.paylasim));
-    h.push(`<h2>${ad} (${g.length})</h2>`); for (const b of g) h.push(await kart(b, ad.startsWith('Onayını')));
-  }
-  $('liste').innerHTML = h.join('');
+  const imz = JSON.stringify([data, sr]); if (!zorla && imz === son) return; son = imz; L = data;
+  SERI = sr.filter(x => L.some(b => b.seri === x.ad));
+  for (const ad of new Set(L.map(b => b.seri))) if (!SERI.some(x => x.ad === ad)) SERI.push({ ad, renk: '#3a3a40', saatler: ['20:00'] });
+  if (ilkAc) { const b = L.find(x => x.id === ilkAc); if (b) { acikSeri.add(b.seri); acikGrup.add(b.seri + '|' + GRUP.find(g => g[1].includes(b.durum))[0]); } }
+  $('liste').innerHTML = SERI.map((x, i) => `<section class="seri" data-s="${i}"><button class="sb" style="--r:${esc(x.renk)}" aria-expanded="${acikSeri.has(x.ad)}"><span><b>${esc(x.ad)}</b><small>${esc(ozet(x.ad))}</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ic" ${acikSeri.has(x.ad) ? '' : 'hidden'}></div></section>`).join('');
+  for (const k of $('liste').querySelectorAll('.seri')) if (acikSeri.has(SERI[k.dataset.s].ad)) await doldur(k);
+  if (ilkAc) { const k = $('liste').querySelector(`[data-id="${ilkAc}"]`); ilkAc = 0; k?.scrollIntoView({ block: 'start' }); }
 }
-async function kart(b, ac) {
-  const d = b.durum, bas = `${b.seri} ${b.no}: ${b.baslik}`;
+const PLANLI = ['video_onayli', 'yukleniyor', 'yayinlaniyor'];
+function ozet(ad) {
+  const b = L.filter(x => x.seri === ad), p = b.filter(x => PLANLI.includes(x.durum)).sort((a, c) => a.paylasim.localeCompare(c.paylasim)), o = b.filter(x => x.durum === 'video_bekliyor').length, h = b.filter(x => x.durum === 'hata').length;
+  return [h && `${h} paylaşılamadı`, o && `${o} onay bekliyor`, p.length && `${p.length} planlı, sıradaki ${tarih(p[0].paylasim)}`].filter(Boolean).join(' · ') || `${b.length} bölüm`;
+}
+// Bölümler kategori açılınca çizilir; kapalı kategorinin videosu yüklenmez.
+async function doldur(k) {
+  const sr = SERI[k.dataset.s], b = L.filter(x => x.seri === sr.ad), h = [araclar(sr, b)];
+  const yol = b.flatMap(x => x.durum === 'yayinda' ? [] : [x.video_yol, x.kapak_yol]).filter(y => y && !imza[y]);
+  if (yol.length) { const { data } = await sb.storage.from('ozel').createSignedUrls(yol, 3600); (data || []).forEach(d => { if (d.signedUrl) imza[d.path] = d.signedUrl; }); }
+  for (const [ad, ds] of GRUP) {
+    const g = b.filter(x => ds.includes(x.durum)); if (!g.length) continue;
+    if (ad.startsWith('Planlanan')) g.sort((a, c) => a.paylasim.localeCompare(c.paylasim));
+    const ic = []; for (const x of g) ic.push(await kart(x)); const an = sr.ad + '|' + ad;
+    h.push(['Sıradakiler', 'Yayında'].includes(ad) ? `<details class="g" data-g="${esc(an)}" ${acikGrup.has(an) ? 'open' : ''}><summary>${ad} (${g.length})</summary>${ic.join('')}</details>` : `<h2>${ad} (${g.length})</h2>${ic.join('')}`);
+  }
+  k.querySelector('.ic').innerHTML = h.join(''); planCiz(k);
+}
+
+// ---------- saatler ve toplu işler ----------
+const TR = 3 * 3600e3, yerel = ms => new Date(ms + TR).toISOString().slice(0, 16), anlik = y => Date.parse(y + ':00+03:00');
+const planlanir = b => b.durum === 'video_bekliyor' && b.video_yol && (b.aciklama || '').trim() && !((b.baskasi || []).length && !b.kisi_onay);
+// Dolu ve geçmiş saatleri atlayarak sıradaki boş saatleri verir (Türkiye saati).
+function bosSaat(saatler, gun, n) {
+  const dolu = new Set(L.filter(b => PLANLI.includes(b.durum)).map(b => Math.floor(Date.parse(b.paylasim) / 60000))), c = [], t = [...saatler].sort();
+  if (!t.length) return c;
+  for (let i = 0; c.length < n && i < 400; i++) { const g = yerel(anlik(gun + 'T12:00') + i * 864e5).slice(0, 10); for (const s of t) { const m = anlik(g + 'T' + s); if (c.length < n && m > Date.now() + 10 * 60000 && !dolu.has(Math.floor(m / 60000))) c.push(m); } }
+  return c;
+}
+function ilkGun(ad) { const p = L.filter(b => b.seri === ad && PLANLI.includes(b.durum)).map(b => Date.parse(b.paylasim)); return yerel(p.length ? Math.max(Date.now(), ...p) : Date.now()).slice(0, 10); }
+function araclar(sr, b) {
+  const n = b.filter(planlanir).length, an = sr.ad + '|t', yn = sr.ad + '|y', s = sr.saatler;
+  return `<details class="b" data-g="${esc(yn)}" ${acikGrup.has(yn) ? 'open' : ''}><summary><span>Toplu yükle</span><span class="m">Video ve kapak</span></summary><div><p class="m">Videoları ve kapakları birlikte seç. Dosya adındaki numaraya göre bölümüne yerleşir.</p><label>Dosyalar</label><input type="file" data-t="dosya" multiple accept="video/mp4,video/quicktime,image/*"><ul class="plan" data-t="eslesme"></ul><div class="dz"><button class="ana" data-t="yukle" disabled>Yükle</button></div></div></details>
+  <details class="b" data-g="${esc(an)}" ${acikGrup.has(an) ? 'open' : ''}><summary><span>Paylaşım saatleri</span><span class="m">${esc(s.join(' ve '))}</span></summary><div><div class="ikili"><div><label>1. saat</label><input type="time" data-t="s1" value="${esc(s[0] || '')}"></div><div><label>2. saat (boş olabilir)</label><input type="time" data-t="s2" value="${esc(s[1] || '')}"></div></div><div class="dz"><button data-t="saat">Saatleri kaydet</button></div>
+  ${n ? `<label>Başlangıç günü</label><input type="date" data-t="gun" value="${ilkGun(sr.ad)}"><ul class="plan" data-t="plan"></ul><p class="m" style="margin-top:8px">Onaylamadan önce videoları izle.</p><div class="dz"><button class="ana" data-t="planla">Hepsini onayla ve planla (${n})</button></div>` : '<p class="m" style="margin-top:12px">Onay bekleyen video olunca hepsini buradan tek seferde planlayabilirsin.</p>'}</div></details>`;
+}
+const tb = (k, n) => k.querySelector(`[data-t="${n}"]`), saatOku = k => [...new Set([tb(k, 's1').value, tb(k, 's2').value].filter(Boolean))];
+function planHesap(k) { const b = L.filter(x => x.seri === SERI[k.dataset.s].ad && planlanir(x)), g = tb(k, 'gun')?.value; const c = g ? bosSaat(saatOku(k), g, b.length) : []; return b.map((x, i) => [x, c[i]]).filter(x => x[1]); }
+function planCiz(k) { const u = tb(k, 'plan'); if (u) { const p = planHesap(k); u.innerHTML = p.map(([b, m]) => `<li><span>${b.no}. ${esc(b.baslik)}</span><span>${esc(tarih(m))}</span></li>`).join(''); tb(k, 'planla').disabled = !p.length; } }
+// "Seri_3_Konu.mp4" ya da "Kapak_3_Konu.jpg": addaki ilk 1-3 haneli sayı bölüm numarasıdır.
+const dosyaNo = f => Number(f.name.match(/(?:^|[_\s-])(\d{1,3})(?=[_\s.-])/)?.[1] || 0);
+function esles(k) {
+  const m = new Map(), kalan = [];
+  for (const f of tb(k, 'dosya').files) { const b = L.find(x => x.seri === SERI[k.dataset.s].ad && x.no === dosyaNo(f)), tur = f.type.startsWith('video/') ? 'video' : 'kapak'; if (!b) { kalan.push([f, 'Bölümü bulunamadı']); continue; } if (['yayinda', ...PLANLI].includes(b.durum)) { kalan.push([f, 'Planlı ya da yayında']); continue; } const e = m.get(b.id) || { b }; if (e[tur]) { kalan.push([f, 'Aynı bölümden iki dosya']); continue; } e[tur] = f; m.set(b.id, e); }
+  return { is: [...m.values()].sort((a, c) => a.b.no - c.b.no), kalan };
+}
+function eslesCiz(k) { const { is, kalan } = esles(k); tb(k, 'eslesme').innerHTML = is.map(x => `<li><span>${x.b.no}. ${esc(x.b.baslik)}</span><span>${[x.video && 'video', x.kapak && 'kapak'].filter(Boolean).join(' + ')}${x.video && x.b.video_yol ? ' (değişir)' : ''}</span></li>`).join('') + kalan.map(([f, n]) => `<li><span style="overflow-wrap:anywhere">${esc(f.name)}</span><span>${n}</span></li>`).join(''); const d = tb(k, 'yukle'); d.disabled = !is.length; d.textContent = is.length ? `${is.length} bölümü yükle` : 'Yükle'; }
+async function videoKoy(id, v, p) {
+  const z = Date.now(), veri = {};
+  if (p) veri.kapak = await yuk(`kapak/${id}-${z}.jpg`, await jpeg(p), 'image/jpeg');
+  if (!v) return islem(id, 'kapak_koy', veri);
+  veri.video = await yuk(`video/${id}-${z}.${v.type === 'video/quicktime' ? 'mov' : 'mp4'}`, v, v.type || 'video/mp4');
+  await islem(id, 'video_koy', veri);
+}
+$('liste').addEventListener('change', e => { const k = e.target.closest('.seri'), t = e.target.dataset.t; if (t === 'dosya') eslesCiz(k); else if (['s1', 's2', 'gun'].includes(t)) planCiz(k); });
+$('liste').addEventListener('click', async e => {
+  const sbt = e.target.closest('.sb');
+  if (sbt) { const k = sbt.closest('.seri'), ad = SERI[k.dataset.s].ad, ic = k.querySelector('.ic'), a = ic.hidden; ic.hidden = !a; sbt.setAttribute('aria-expanded', a); a ? acikSeri.add(ad) : acikSeri.delete(ad); if (a && !ic.innerHTML) { ic.innerHTML = '<p class="m">Açılıyor…</p>'; await doldur(k); } if (!a) k.querySelectorAll('video').forEach(v => v.pause()); return; }
+  const t = e.target.closest('button[data-t]'); if (!t || mesgul) return;
+  const k = t.closest('.seri'), sr = SERI[k.dataset.s], eski = t.textContent, sorun = []; mesgul = true; t.disabled = true; hata(''); k.querySelectorAll('.hata[role=alert]').forEach(x => x.remove());
+  let kilit; try { kilit = await navigator.wakeLock?.request('screen'); } catch { /* ekran kilidi şart değil */ }
+  try {
+    if (t.dataset.t === 'saat') { const s = saatOku(k); if (!s.length) throw new Error('En az bir saat seç.'); const { error } = await sb.rpc('kk_seri_saat', { p_ad: sr.ad, p_saat: s }); if (error) throw new Error(error.message); }
+    else if (t.dataset.t === 'planla') {
+      const p = planHesap(k); if (!p.length) throw new Error('Saat ve gün seç.'); let i = 0;
+      for (const [b, m] of p) { t.textContent = `Planlanıyor ${++i}/${p.length}`; try { await islem(b.id, 'video_onayla', { aciklama: b.aciklama, zaman: new Date(m).toISOString() }); } catch (x) { sorun.push(`${b.no}. ${b.baslik}: ${x.message}`); } }
+    } else if (t.dataset.t === 'yukle') {
+      const { is } = esles(k); let i = 0;
+      for (const x of is) { t.textContent = `Yükleniyor ${++i}/${is.length}, sayfayı kapatma`; try { await videoKoy(x.b.id, x.video, x.kapak); } catch (h) { sorun.push(`${x.b.no}. ${x.b.baslik}: ${h.message}`); } }
+    }
+    await listele(true); if (sorun.length) hata('Olmayanlar:\n' + sorun.join('\n'));
+  } catch (x) { hata(x.message); }
+  kilit?.release().catch(() => {}); mesgul = false; if (t.isConnected) { t.disabled = false; t.textContent = eski; }
+});
+
+async function kart(b) {
+  const d = b.durum, bas = `${b.no}. ${b.baslik}`;
   const yeniden = ['plan', 'metin_bekliyor', 'metin_revize', 'metin_onayli', 'ses_hazir', 'video_bekliyor', 'video_revize', 'hata'].includes(d), baskasi = b.baskasi || [], danis = baskasi.length && !b.kisi_onay;
   let x = '';
   if (b.hata) x += `<div class="hata">${esc(b.hata)}</div>`;
   if (danis) x += `<div class="uyari">Bu bölümde başka kişi de var: ${esc(baskasi.join(', '))}. Önce onlara göster, sonra onayla.</div><div class="dz"><button data-i="kisi_onayla">Kişileri onayla</button></div>`;
   if (b.istek) x += `<div class="uyari">İstediğin değişiklik: ${esc(b.istek)}</div>`;
   if (b.metin) x += `<div class="metin">${esc(b.metin)}</div>`;
-  if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="metadata" src="${esc(await adres(b.video_yol))}"></video>`;
+  if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="${acik.has(b.id) ? 'metadata' : 'none'}" ${b.kapak_yol ? `poster="${esc(await adres(b.kapak_yol))}"` : ''} src="${esc(await adres(b.video_yol))}"></video>`;
   if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
   if (b.video_yol && ['video_bekliyor', 'video_revize', 'hata', 'video_onayli'].includes(d)) x += `<details style="margin-top:10px" ${b.kapak_yol ? '' : 'open'}><summary>${b.kapak_yol ? 'Kapağı değiştir' : 'Kapak ekle (şu an kapak yok)'}</summary><input type="file" data-a="tekkapak" accept="image/*" aria-label="Kapak fotoğrafı"><div class="dz"><button data-i="kapak_koy">Kapağı kaydet</button></div></details>`;
   if (['video_bekliyor', 'hata'].includes(d) && b.video_yol) {
     x += b.denetim?.gecti ? '<p class="m" style="margin-top:10px">Geçiş denetimi: sorun bulunmadı.</p>' : '<div class="uyari">Geçişler otomatik denetlenmedi. Onaylamadan önce sonuna kadar izle.</div>';
-    x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati (en az 5 dakika sonrası)</label><input type="datetime-local" data-a="zaman"><p class="m" style="margin-top:8px">Ses adı: ${esc(b.ses_adi)}</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
+    x += `<label>Açıklama ve etiketler</label><textarea data-a="aciklama" maxlength="2200">\n${esc(b.aciklama)}</textarea><label>Paylaşım saati (en az 5 dakika sonrası)</label><input type="datetime-local" data-a="zaman" value="${oneri(b)}"><p class="m" style="margin-top:8px">Ses adı: ${esc(b.ses_adi)}</p><div class="dz"><button class="ana" data-i="video_onayla">Onayla ve planla</button></div>`;
     if (d === 'video_bekliyor') x += `<label>Değişsin istediğin yer</label><textarea data-a="vnot" style="min-height:60px"></textarea><div class="dz"><button data-i="video_revize">Değişiklik iste</button></div>`;
   }
-  if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p><div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
+  if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p>${d === 'video_onayli' ? `<label>Yeni paylaşım saati</label><input type="datetime-local" data-a="yenisaat" value="${yerel(Date.parse(b.paylasim))}"><div class="dz"><button data-i="saat_degis">Saati değiştir</button></div>` : ''}<div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
   if (d === 'yayinda') x += b.ig_link ? `<p style="margin-top:8px"><a href="${esc(b.ig_link)}" target="_blank" rel="noopener">Instagram'da aç</a></p>` : '<p class="m">Paylaşıldı.</p>';
   if (d === 'yayinda') x += b.video_yol ? '<div class="dz"><button data-i="video_sil">Videoyu depodan sil</button></div>' : '<p class="m">Video depodan silindi.</p>';
   if (yeniden) x += `<details style="margin-top:12px" ${d === 'plan' ? 'open' : ''}><summary class="m">${b.video_yol ? 'Videoyu değiştir' : 'Hazır videoyu yükle'}</summary><label>Video</label><input type="file" data-a="video" accept="video/mp4,video/quicktime"><label>Kapak (isteğe bağlı)</label><input type="file" data-a="kapak" accept="image/*"><div class="dz"><button data-i="video_koy">Yükle</button></div></details>`;
-  return ac ? `<section class="kart" data-id="${b.id}"><div class="sat"><b>${esc(bas)}</b><span class="m">${DURUM[d]}</span></div>${x}</section>`
-    : `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
+  return `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
 }
+const oneri = b => { const s = SERI.find(x => x.ad === b.seri)?.saatler || [], m = bosSaat(s, ilkGun(b.seri), 1)[0]; return m ? yerel(m) : ''; };
 const yuk = async (yol, f, tur) => { const { error } = await sb.storage.from('ozel').upload(yol, f, { contentType: tur }); if (error) throw new Error(/size|large/i.test(error.message) ? 'Dosya çok büyük. 50 MB altına indirip tekrar yükle.' : error.message); return yol; };
 let silSor = { id: 0, zaman: 0 };
 async function jpeg(f) { const i = await createImageBitmap(f), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0); return new Promise(r => c.toBlob(r, 'image/jpeg', .93)); }
 
-$('liste').addEventListener('toggle', e => { const k = e.target.matches?.('details.b') && Number(e.target.dataset.id); if (k) e.target.open ? acik.add(k) : acik.delete(k); }, true);
+$('liste').addEventListener('toggle', e => { const d = e.target, k = Number(d.dataset?.id), g = d.dataset?.g; if (k && d.matches('details.b')) { d.open ? acik.add(k) : acik.delete(k); const v = d.querySelector('video'); if (v) d.open ? (v.preload = 'metadata') : v.pause(); } if (g) d.open ? acikGrup.add(g) : acikGrup.delete(g); }, true);
 $('liste').addEventListener('click', async e => {
   const t = e.target.closest('button[data-i]'); if (!t || mesgul) return;
   const k = t.closest('[data-id]'), id = Number(k.dataset.id), a = t.dataset.i, b = L.find(x => x.id === id), al = n => k.querySelector(`[data-a="${n}"]`);
@@ -182,16 +265,17 @@ $('liste').addEventListener('click', async e => {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
       if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
       await islem(id, a, { aciklama: al('aciklama').value, zaman: al('zaman').value + ':00+03:00' }); // saat her zaman Türkiye saatidir
+    } else if (a === 'saat_degis') {
+      const y = al('yenisaat').value; if (!y || anlik(y) < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
+      await islem(id, 'iptal');
+      try { await islem(id, 'video_onayla', { aciklama: b.aciklama, zaman: new Date(anlik(y)).toISOString() }); } catch (x) { await listele(true); throw new Error('Yeni saat kaydedilemedi, video onay bekleyenlere döndü: ' + x.message); }
     } else if (a === 'kapak_koy') {
       const p = al('tekkapak').files[0]; if (!p) throw new Error('Önce fotoğrafı seç.');
       t.textContent = 'Yükleniyor…';
       await islem(id, a, { kapak: await yuk(`kapak/${id}-${Date.now()}.jpg`, await jpeg(p), 'image/jpeg') });
     } else if (a === 'video_koy') {
       const v = al('video').files[0], p = al('kapak').files[0]; if (!v) throw new Error('Önce videoyu seç.');
-      t.textContent = 'Yükleniyor…'; const z = Date.now(), veri = {};
-      if (p) veri.kapak = await yuk(`kapak/${id}-${z}.jpg`, await jpeg(p), 'image/jpeg');
-      veri.video = await yuk(`video/${id}-${z}.${v.type === 'video/quicktime' ? 'mov' : 'mp4'}`, v, v.type || 'video/mp4');
-      await islem(id, a, veri);
+      t.textContent = 'Yükleniyor…'; await videoKoy(id, v, p);
     } else await islem(id, a);
     await listele(true);
   } catch (x) { if (t.isConnected) { const u = document.createElement('div'); u.className = 'hata'; u.setAttribute('role', 'alert'); u.textContent = x.message; t.closest('.dz').after(u); u.scrollIntoView({ block: 'center' }); } else hata(x.message); }
