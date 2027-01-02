@@ -78,6 +78,14 @@ details.g>summary{cursor:pointer;font-size:14px;color:var(--dim);font-weight:600
   <div class="dz"><button data-kaydet="kk_ig_token">Instagram'ı bağla</button></div>
   <label for="kk_eleven">ElevenLabs API anahtarı</label><input id="kk_eleven" type="password" autocomplete="off">
   <div class="dz"><button data-kaydet="kk_eleven">ElevenLabs'i bağla</button></div>
+  <h2>YouTube Shorts</h2>
+  <div class="m" id="ytDurum" style="white-space:pre-line">Bakılıyor…</div>
+  <div class="dz"><button id="ytDene" class="gizle">Deneme videosu gönder</button><button id="ytAc" class="gizle"></button></div>
+  <details style="margin-top:10px" id="ytKur"><summary class="m">Bağlantı ayarları</summary>
+  <label for="kk_yt_id">Google istemci kimliği</label><input id="kk_yt_id" autocomplete="off" autocapitalize="off">
+  <label for="kk_yt_gizli">Google istemci gizli anahtarı</label><input id="kk_yt_gizli" type="password" autocomplete="off">
+  <label for="ytDonus">Google'a yazılacak yönlendirme adresi</label><input id="ytDonus" readonly value="https://juzziuloxagsrkyfyrvs.supabase.co/functions/v1/ozel-youtube">
+  <div class="dz"><button id="ytKaydet">Kaydet</button><button id="ytBagla">YouTube'u bağla</button></div></details>
   <div class="m" style="margin-top:12px">Anahtarlar kaydedildikten sonra ekranda bir daha gösterilmez.</div>
 </div>
 
@@ -93,12 +101,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin hazır', metin_revize: 'Metin hazır', metin_onayli: 'Metin hazır', ses_hazir: 'Metin hazır', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
 const GRUP = [['Onayını bekleyenler', ['hata', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_bekliyor', 'metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
 const tarih = t => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
-let L = [], SERI = [], acik = new Set(), acikSeri = new Set(), acikGrup = new Set(), imza = {}, mesgul = false;
+let L = [], YT = {}, SERI = [], acik = new Set(), acikSeri = new Set(), acikGrup = new Set(), imza = {}, mesgul = false;
 
 function hata(m) { $('genel').textContent = m || ''; $('genel').classList.toggle('gizle', !m); if (m) $('genel').scrollIntoView({ block: 'center' }); }
-async function fonk(govde) {
+async function fonk(govde, ad = 'ozel') {
   const { data } = await sb.auth.getSession();
-  const r = await fetch(URLS + '/functions/v1/ozel', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PK, Authorization: 'Bearer ' + data.session?.access_token }, body: JSON.stringify(govde) });
+  const r = await fetch(URLS + '/functions/v1/' + ad, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PK, Authorization: 'Bearer ' + data.session?.access_token }, body: JSON.stringify(govde) });
   const j = await r.json().catch(() => ({})); if (!r.ok || j.hata) throw new Error(j.hata || 'Sunucu cevap vermedi'); return j;
 }
 async function islem(id, ad, veri) { const { error } = await sb.rpc('kk_islem', { p_id: id, p_islem: ad, p_veri: veri || {} }); if (error) { if (/kilitli/.test(error.message)) { await pinBak(); throw new Error('Süre doldu, şifreni yeniden gir.'); } throw new Error(error.message); } }
@@ -113,7 +121,7 @@ async function basla() {
   if (!await pinBak()) return;
   ['ayarBtn', 'kilitBtn'].forEach(x => $(x).classList.remove('gizle'));
   const b = Number(new URLSearchParams(location.search).get('b')); if (b) { acik.add(b); ilkAc = b; }
-  await listele(true); if (!saat) saat = setInterval(() => { if (!document.hidden && !mesgul && !yaziyor() && $('pin').classList.contains('gizle')) listele(); }, 30000);
+  await listele(true); ytDondu(); if (!saat) saat = setInterval(() => { if (!document.hidden && !mesgul && !yaziyor() && $('pin').classList.contains('gizle')) listele(); }, 30000);
 }
 let saat = 0, pinKurulu = true, ilkAc = 0;
 // Ek kilit sunucudadır: şifre girilmeden liste, video ve işlemler sunucudan gelmez. 30 dakika sonra yeniden sorulur.
@@ -137,10 +145,10 @@ const yaziyor = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '
 
 let son = '';
 async function listele(zorla) {
-  const [{ data, error }, { data: sr, error: e2 }] = await Promise.all([sb.from('kk_bolum').select('*').order('no'), sb.from('kk_seri').select('*').order('sira')]);
+  const [{ data, error }, { data: sr, error: e2 }, { data: yt }] = await Promise.all([sb.from('kk_bolum').select('*').order('no'), sb.from('kk_seri').select('*').order('sira'), sb.from('kk_yt').select('bolum_id,durum,yt_id,hata')]);
   if (error || e2) return hata('Liste alınamadı: ' + (error || e2).message);
   if (!data.length) { await pinBak(); return; }
-  const imz = JSON.stringify([data, sr]); if (!zorla && imz === son) return; son = imz; L = data;
+  const imz = JSON.stringify([data, sr, yt]); if (!zorla && imz === son) return; son = imz; L = data; YT = Object.fromEntries((yt || []).map(y => [y.bolum_id, y]));
   SERI = sr.filter(x => L.some(b => b.seri === x.ad));
   for (const ad of new Set(L.map(b => b.seri))) if (!SERI.some(x => x.ad === ad)) SERI.push({ ad, renk: '#3a3a40', saatler: ['20:00'] });
   if (ilkAc) { const b = L.find(x => x.id === ilkAc); if (b) { acikSeri.add(b.seri); acikGrup.add(b.seri + '|' + GRUP.find(g => g[1].includes(b.durum))[0]); } }
@@ -241,6 +249,11 @@ async function kart(b) {
   }
   if (['video_onayli', 'yukleniyor'].includes(d)) x += `<p style="margin-top:10px">${esc(tarih(b.paylasim))}</p>${d === 'video_onayli' ? `<label>Yeni paylaşım saati</label><input type="datetime-local" data-a="yenisaat" value="${yerel(Date.parse(b.paylasim))}"><div class="dz"><button data-i="saat_degis">Saati değiştir</button></div>` : ''}<div class="dz"><button data-i="iptal">Paylaşımı iptal et</button></div>`;
   if (d === 'yayinda') x += b.ig_link ? `<p style="margin-top:8px"><a href="${esc(b.ig_link)}" target="_blank" rel="noopener">Instagram'da aç</a></p>` : '<p class="m">Paylaşıldı.</p>';
+  const y = YT[b.id];
+  if (y?.durum === 'yayinda') x += `<p style="margin-top:8px"><a href="https://www.youtube.com/shorts/${esc(y.yt_id)}" target="_blank" rel="noopener">YouTube'da aç</a></p>`;
+  else if (y?.durum === 'hata') x += `<div class="hata">Shorts: ${esc(y.hata)}</div><div class="dz"><button data-i="yt_tekrar">Shorts'u yeniden dene</button></div>`;
+  else if (y) x += '<p class="m" style="margin-top:8px">Shorts\'a yükleniyor.</p>';
+  else if (d === 'yayinda' && b.video_yol) x += '<p class="m" style="margin-top:8px">Shorts\'a henüz gitmedi. Videoyu silersen gidemez.</p>';
   if (d === 'yayinda') x += b.video_yol ? '<div class="dz"><button data-i="video_sil">Videoyu depodan sil</button></div>' : '<p class="m">Video depodan silindi.</p>';
   if (yeniden) x += `<details style="margin-top:12px" ${d === 'plan' ? 'open' : ''}><summary class="m">${b.video_yol ? 'Videoyu değiştir' : 'Hazır videoyu yükle'}</summary><label>Video</label><input type="file" data-a="video" accept="video/mp4,video/quicktime"><label>Kapak (isteğe bağlı)</label><input type="file" data-a="kapak" accept="image/*"><div class="dz"><button data-i="video_koy">Yükle</button></div></details>`;
   return `<details class="b" data-id="${b.id}" ${acik.has(b.id) ? 'open' : ''}><summary><span>${esc(bas)}</span><span class="m">${d === 'video_onayli' ? esc(tarih(b.paylasim)) : DURUM[d]}</span></summary><div>${x}</div></details>`;
@@ -258,11 +271,13 @@ $('liste').addEventListener('click', async e => {
   try {
     if (a === 'video_sil') {
       if (b.durum !== 'yayinda' || !b.video_yol) throw new Error('Yalnız yayınlanmış bölümün videosu silinir.');
+      if (['bekliyor', 'yukleniyor'].includes(YT[id]?.durum)) throw new Error('Video şu an Shorts\'a yükleniyor. Bitince sil.');
       if (Date.now() - silSor.zaman > 8000 || silSor.id !== id) { silSor = { id, zaman: Date.now() }; mesgul = false; t.disabled = false; t.textContent = 'Emin misin? Geri gelmez, silmek için tekrar bas'; setTimeout(() => { if (t.isConnected && !t.disabled) t.textContent = eski; }, 8000); return; }
       silSor = { id: 0, zaman: 0 }; t.textContent = 'Siliniyor…';
       const { error } = await sb.storage.from('ozel').remove([b.video_yol]); if (error) throw new Error(error.message);
       const { error: h2 } = await sb.rpc('kk_video_silindi', { p_id: id }); if (h2) throw new Error(h2.message);
-    } else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
+    } else if (a === 'yt_tekrar') await fonk({ is: 'tekrar', id }, 'ozel-youtube');
+    else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
     else if (a === 'video_onayla') {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
       if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
@@ -284,7 +299,31 @@ $('liste').addEventListener('click', async e => {
   mesgul = false; if (t.isConnected) { t.disabled = false; t.textContent = eski; }
 });
 
+// ---------- YouTube Shorts ----------
+let ytAcik = false;
+async function ytBak() {
+  try {
+    const d = await fonk({ is: 'durum' }, 'ozel-youtube'); ytAcik = d.acik;
+    $('ytDurum').textContent = d.hata ? 'Hata: ' + d.hata : !d.bagli ? 'Bağlı değil' : `Bağlı kanal: ${d.kanal}\nOtomatik paylaşım: ${d.acik ? 'açık, Instagram ile aynı saatte' : 'kapalı'}` + (d.denendi ? `\nSon video: ${d.gorunur ? 'herkese açık' : 'herkese açık değil, YouTube Studio\'dan bak'}` : '\nKanal doğruysa önce bir deneme videosu gönder. Video herkese açık yayınlanır.');
+    $('ytDene').classList.toggle('gizle', !d.bagli || d.denendi || !!d.hata); $('ytAc').classList.toggle('gizle', !d.bagli || !d.denendi);
+    $('ytAc').textContent = d.acik ? 'Otomatik paylaşımı kapat' : 'Otomatik paylaşımı aç'; $('ytKur').open = !d.bagli || !!d.hata;
+  } catch (x) { $('ytDurum').textContent = 'Bakılamadı: ' + x.message; }
+}
+const ytIs = (id, f) => $(id).onclick = async () => { $(id).disabled = true; try { await f(); } catch (x) { $('ytDurum').textContent = x.message; } $(id).disabled = false; };
+ytIs('ytKaydet', async () => {
+  for (const n of ['kk_yt_id', 'kk_yt_gizli']) { if (!$(n).value.trim()) continue; const { error } = await sb.rpc('kk_anahtar_yaz', { p_ad: n, p_deger: $(n).value }); if (error) throw new Error(error.message); $(n).value = ''; }
+  $('ytDurum').textContent = 'Kaydedildi. Şimdi YouTube\'u bağla düğmesine bas.';
+});
+ytIs('ytBagla', async () => { location.href = (await fonk({ is: 'baglan' }, 'ozel-youtube')).adres; });
+ytIs('ytDene', async () => { const d = await fonk({ is: 'dene' }, 'ozel-youtube'); $('ytDene').classList.add('gizle'); $('ytDurum').textContent = `"${d.baslik}" yükleniyor. Bir iki dakika sürer.`; setTimeout(() => { ytBak(); listele(true); }, 60000); });
+ytIs('ytAc', async () => { await fonk({ is: 'ac', acik: !ytAcik }, 'ozel-youtube'); await ytBak(); });
+const YTDON = { tamam: '', gecersiz: 'Bağlantı süresi dolmuş, yeniden bağla.', 'izin-yok': 'Google\'da izin verilmedi.', 'eksik-izin': 'Google ekranındaki iki izin kutusunu da işaretleyip yeniden bağla.', olmadi: 'YouTube bağlanamadı. Anahtarları ve kanalı kontrol et.' };
+async function ytDondu() {
+  const y = new URLSearchParams(location.search).get('yt'); if (!y) return; history.replaceState(null, '', location.pathname);
+  $('ayar').classList.remove('gizle'); $('ayar').dataset.don = 1; ayarBak(); await ytBak(); delete $('ayar').dataset.don; if (YTDON[y]) $('ytDurum').textContent = YTDON[y]; $('ytDurum').scrollIntoView({ block: 'center' });
+}
 async function ayarBak() {
+  if (!$('ayar').dataset.don) ytBak();
   $('ayarDurum').textContent = 'Bakılıyor…';
   try { const d = await fonk({ is: 'durum' });
     $('ayarDurum').textContent = `Instagram: ${d.ig_hata ? 'hata, ' + d.ig_hata : d.ig ? 'bağlı, @' + d.ig_ad : 'bağlı değil'}\nElevenLabs: ${d.eleven_hata ? 'hata, ' + d.eleven_hata : d.eleven ? 'bağlı, ses: ' + d.ses : 'bağlı değil'}`;
