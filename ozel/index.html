@@ -76,8 +76,8 @@ const URLS = 'https://juzziuloxagsrkyfyrvs.supabase.co', PK = 'sb_publishable_8I
 const sb = supabase.createClient(URLS, PK);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin onayı bekliyor', metin_revize: 'Metin düzeltiliyor', metin_onayli: 'Metin onaylı', ses_hazir: 'Metin onaylı', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
-const GRUP = [['Onayını bekleyenler', ['hata', 'metin_bekliyor', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
+const DURUM = { plan: 'Sırada', metin_bekliyor: 'Metin hazır', metin_revize: 'Metin hazır', metin_onayli: 'Metin hazır', ses_hazir: 'Metin hazır', video_bekliyor: 'Video onayı bekliyor', video_revize: 'Video düzeltiliyor', video_onayli: 'Planlandı', yukleniyor: 'Instagram hazırlıyor', yayinlaniyor: 'Paylaşılıyor', yayinda: 'Yayında', hata: 'Paylaşılamadı' };
+const GRUP = [['Onayını bekleyenler', ['hata', 'video_bekliyor']], ['Planlanan paylaşımlar', ['yayinlaniyor', 'yukleniyor', 'video_onayli']], ['Hazırlananlar', ['metin_bekliyor', 'metin_revize', 'metin_onayli', 'ses_hazir', 'video_revize']], ['Sıradakiler', ['plan']], ['Yayında', ['yayinda']]];
 const tarih = t => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(t));
 let L = [], acik = new Set(), imza = {}, mesgul = false;
 
@@ -137,17 +137,12 @@ async function listele(zorla) {
 }
 async function kart(b, ac) {
   const d = b.durum, bas = `${b.seri} ${b.no}: ${b.baslik}`;
-  const yeniden = ['plan', 'metin_onayli', 'ses_hazir', 'video_bekliyor', 'video_revize', 'hata'].includes(d), baskasi = b.baskasi || [], danis = baskasi.length && !b.kisi_onay;
+  const yeniden = ['plan', 'metin_bekliyor', 'metin_revize', 'metin_onayli', 'ses_hazir', 'video_bekliyor', 'video_revize', 'hata'].includes(d), baskasi = b.baskasi || [], danis = baskasi.length && !b.kisi_onay;
   let x = '';
   if (b.hata) x += `<div class="hata">${esc(b.hata)}</div>`;
-  if (danis) x += `<div class="uyari">Bu bölümde başka kişi de var: ${esc(baskasi.join(', '))}. Sen onaylamadan üretim başlamaz.</div><div class="dz"><button data-i="kisi_onayla">Kişileri onayla</button></div>`;
+  if (danis) x += `<div class="uyari">Bu bölümde başka kişi de var: ${esc(baskasi.join(', '))}. Önce onlara göster, sonra onayla.</div><div class="dz"><button data-i="kisi_onayla">Kişileri onayla</button></div>`;
   if (b.istek) x += `<div class="uyari">İstediğin değişiklik: ${esc(b.istek)}</div>`;
-  if (['metin_bekliyor', 'metin_revize'].includes(d)) {
-    x += `<label>Metin</label><textarea data-a="metin" rows="11">\n${esc(b.metin)}</textarea>`;
-    if (b.sahne) x += `<p class="m" style="margin-top:8px">Sahne: ${esc(b.sahne)}</p>`;
-    x += `<div class="dz"><button class="ana" data-i="metin_onayla" ${danis ? 'disabled' : ''}>Metni onayla</button></div><label>Değişsin istediğin yer</label><textarea data-a="not" style="min-height:60px"></textarea><div class="dz"><button data-i="metin_revize">Değişiklik iste</button></div>`;
-  } else if (b.metin) x += `<div class="metin">${esc(b.metin)}</div>`;
-  if (['metin_onayli', 'ses_hazir'].includes(d)) x += `<p class="m" style="margin-top:10px">Metin onaylı. Seslendirmeyi sen yaparsın, video hazır olunca aşağıdan yükle.</p><div class="dz"><button data-i="metne_don">Metne dön</button></div>`;
+  if (b.metin) x += `<div class="metin">${esc(b.metin)}</div>`;
   if (b.video_yol && d !== 'yayinda') x += `<video controls playsinline preload="metadata" src="${esc(await adres(b.video_yol))}"></video>`;
   if (b.kapak_yol && d !== 'yayinda') x += `<details style="margin-top:10px"><summary>Kapağı gör</summary><img class="kapak" loading="lazy" alt="Kapak" src="${esc(await adres(b.kapak_yol))}"></details>`;
   if (b.video_yol && ['video_bekliyor', 'video_revize', 'hata', 'video_onayli'].includes(d)) x += `<details style="margin-top:10px" ${b.kapak_yol ? '' : 'open'}><summary>${b.kapak_yol ? 'Kapağı değiştir' : 'Kapak ekle (şu an kapak yok)'}</summary><input type="file" data-a="tekkapak" accept="image/*" aria-label="Kapak fotoğrafı"><div class="dz"><button data-i="kapak_koy">Kapağı kaydet</button></div></details>`;
@@ -171,12 +166,7 @@ $('liste').addEventListener('click', async e => {
   const k = t.closest('[data-id]'), id = Number(k.dataset.id), a = t.dataset.i, b = L.find(x => x.id === id), al = n => k.querySelector(`[data-a="${n}"]`);
   const eski = t.textContent; mesgul = true; t.disabled = true; t.textContent = 'Bekle…'; hata(''); k.querySelectorAll('.hata[role=alert]').forEach(x => x.remove());
   try {
-    if (a === 'metin_onayla') {
-      if (al('metin').value.trim() !== (b.metin || '').trim()) await islem(id, 'metin_kaydet', { metin: al('metin').value });
-      await islem(id, a); acik.add(id);
-    }
-    else if (a === 'metin_revize') await islem(id, a, { not: al('not').value });
-    else if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
+    if (a === 'video_revize') await islem(id, a, { not: al('vnot').value });
     else if (a === 'video_onayla') {
       if (!al('zaman').value) throw new Error('Paylaşım saatini seç.');
       if (Date.parse(al('zaman').value + ':00+03:00') < Date.now() + 240000) throw new Error('Bu saat çok yakın ya da geçmiş. En az 5 dakika sonrasını seç.');
