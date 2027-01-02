@@ -47,7 +47,7 @@ a{color:#ff8a85}
 .sb svg{flex:none;transition:transform .2s}.sb[aria-expanded=true] svg{transform:rotate(180deg)}
 .ic{padding:12px 0 6px}.ic h2:first-child{margin-top:4px}
 details.g>summary{cursor:pointer;font-size:14px;color:var(--dim);font-weight:600;padding:12px 2px}
-.ikili{display:flex;gap:8px}.ikili>*{flex:1;min-width:0}
+.ikili{display:flex;gap:8px}.ikili input{padding-left:8px;padding-right:4px}.ikili>*{flex:1;min-width:0}
 .plan{font-size:14px;margin-top:10px;padding:0;list-style:none}.plan li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ciz)}.plan li span:last-child{color:var(--dim);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.sb svg{transition:none}}
 </style>
@@ -179,10 +179,10 @@ function ilkGun(ad) { const p = L.filter(b => b.seri === ad && PLANLI.includes(b
 function araclar(sr, b) {
   const n = b.filter(planlanir).length, an = sr.ad + '|t', yn = sr.ad + '|y', s = sr.saatler;
   return `<details class="b" data-g="${esc(yn)}" ${acikGrup.has(yn) ? 'open' : ''}><summary><span>Toplu yükle</span><span class="m">Video ve kapak</span></summary><div><p class="m">Videoları ve kapakları birlikte seç. Dosya adındaki numaraya göre bölümüne yerleşir.</p><label>Dosyalar</label><input type="file" data-t="dosya" multiple accept="video/mp4,video/quicktime,image/*"><ul class="plan" data-t="eslesme"></ul><div class="dz"><button class="ana" data-t="yukle" disabled>Yükle</button></div></div></details>
-  <details class="b" data-g="${esc(an)}" ${acikGrup.has(an) ? 'open' : ''}><summary><span>Paylaşım saatleri</span><span class="m">${esc(s.join(' ve '))}</span></summary><div><div class="ikili"><div><label>1. saat</label><input type="time" data-t="s1" value="${esc(s[0] || '')}"></div><div><label>2. saat (boş olabilir)</label><input type="time" data-t="s2" value="${esc(s[1] || '')}"></div></div><div class="dz"><button data-t="saat">Saatleri kaydet</button></div>
+  <details class="b" data-g="${esc(an)}" ${acikGrup.has(an) ? 'open' : ''}><summary><span>Paylaşım saatleri</span><span class="m">${esc(s.join(', '))}</span></summary><div><p class="m">Günde kaç video istiyorsan o kadar saat yaz, kalanı boş bırak.</p><div class="ikili">${[1, 2, 3].map(i => `<div><label>${i}. saat</label><input type="time" data-t="s${i}" value="${esc(s[i - 1] || '')}"></div>`).join('')}</div><div class="dz"><button data-t="saat">Saatleri kaydet</button></div>
   ${n ? `<label>Başlangıç günü</label><input type="date" data-t="gun" value="${ilkGun(sr.ad)}"><ul class="plan" data-t="plan"></ul><p class="m" style="margin-top:8px">Onaylamadan önce videoları izle.</p><div class="dz"><button class="ana" data-t="planla">Hepsini onayla ve planla (${n})</button></div>` : '<p class="m" style="margin-top:12px">Onay bekleyen video olunca hepsini buradan tek seferde planlayabilirsin.</p>'}</div></details>`;
 }
-const tb = (k, n) => k.querySelector(`[data-t="${n}"]`), saatOku = k => [...new Set([tb(k, 's1').value, tb(k, 's2').value].filter(Boolean))];
+const tb = (k, n) => k.querySelector(`[data-t="${n}"]`), saatOku = k => [...new Set(['s1', 's2', 's3'].map(n => tb(k, n).value).filter(Boolean))];
 function planHesap(k) { const b = L.filter(x => x.seri === SERI[k.dataset.s].ad && planlanir(x)), g = tb(k, 'gun')?.value; const c = g ? bosSaat(saatOku(k), g, b.length) : []; return b.map((x, i) => [x, c[i]]).filter(x => x[1]); }
 function planCiz(k) { const u = tb(k, 'plan'); if (u) { const p = planHesap(k); u.innerHTML = p.map(([b, m]) => `<li><span>${b.no}. ${esc(b.baslik)}</span><span>${esc(tarih(m))}</span></li>`).join(''); tb(k, 'planla').disabled = !p.length; } }
 // "Seri_3_Konu.mp4" ya da "Kapak_3_Konu.jpg": addaki ilk 1-3 haneli sayı bölüm numarasıdır.
@@ -200,7 +200,7 @@ async function videoKoy(id, v, p) {
   veri.video = await yuk(`video/${id}-${z}.${v.type === 'video/quicktime' ? 'mov' : 'mp4'}`, v, v.type || 'video/mp4');
   await islem(id, 'video_koy', veri);
 }
-$('liste').addEventListener('change', e => { const k = e.target.closest('.seri'), t = e.target.dataset.t; if (t === 'dosya') eslesCiz(k); else if (['s1', 's2', 'gun'].includes(t)) planCiz(k); });
+$('liste').addEventListener('change', e => { const k = e.target.closest('.seri'), t = e.target.dataset.t; if (t === 'dosya') eslesCiz(k); else if (['s1', 's2', 's3', 'gun'].includes(t)) planCiz(k); });
 $('liste').addEventListener('click', async e => {
   const sbt = e.target.closest('.sb');
   if (sbt) { const k = sbt.closest('.seri'), ad = SERI[k.dataset.s].ad, ic = k.querySelector('.ic'), a = ic.hidden; ic.hidden = !a; sbt.setAttribute('aria-expanded', a); a ? acikSeri.add(ad) : acikSeri.delete(ad); if (a && !ic.innerHTML) { ic.innerHTML = '<p class="m">Açılıyor…</p>'; await doldur(k); } if (!a) k.querySelectorAll('video').forEach(v => v.pause()); return; }
